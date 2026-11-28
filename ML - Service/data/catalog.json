@@ -1,0 +1,2734 @@
+[
+  {
+    "produk_id": "P-beras",
+    "nama": "Beras",
+    "kategori": "sembako",
+    "alias": [],
+    "satuan": [
+      "kg",
+      "liter",
+      "karung"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-rojolele",
+        "nama": "Rojolele",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pandan-wangi",
+        "nama": "Pandan Wangi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-topi-koki",
+        "nama": "Topi Koki",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-maknyuss",
+        "nama": "Maknyuss",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-setra-ramos",
+        "nama": "Setra Ramos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-fortune",
+        "nama": "Fortune",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sania",
+        "nama": "Sania",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ayam-jago",
+        "nama": "Ayam Jago",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cap-bunga",
+        "nama": "Cap Bunga",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-minyak-goreng",
+    "nama": "Minyak goreng",
+    "kategori": "sembako",
+    "alias": [],
+    "satuan": [
+      "liter",
+      "pouch"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-bimoli",
+        "nama": "Bimoli",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-filma",
+        "nama": "Filma",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-fortune",
+        "nama": "Fortune",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sania",
+        "nama": "Sania",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-tropical",
+        "nama": "Tropical",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sunco",
+        "nama": "Sunco",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-camar",
+        "nama": "Camar",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-rose-brand",
+        "nama": "Rose Brand",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kunci-mas",
+        "nama": "Kunci Mas",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-minyakita",
+        "nama": "Minyakita",
+        "alias": [
+          "minyak kita"
+        ],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-gula-pasir",
+    "nama": "Gula pasir",
+    "kategori": "sembako",
+    "alias": [],
+    "satuan": [
+      "kg",
+      "setengah kg"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-gulaku",
+        "nama": "Gulaku",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-rose-brand",
+        "nama": "Rose Brand",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cap-tebu",
+        "nama": "Cap Tebu",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sania",
+        "nama": "Sania",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-gula-kita",
+        "nama": "Gula Kita",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-tepung-terigu",
+    "nama": "Tepung terigu",
+    "kategori": "sembako",
+    "alias": [],
+    "satuan": [
+      "kg",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-segitiga-biru",
+        "nama": "Segitiga Biru",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cakra-kembar",
+        "nama": "Cakra Kembar",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kunci-biru",
+        "nama": "Kunci Biru",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-lencana-merah",
+        "nama": "Lencana Merah",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bogasari",
+        "nama": "Bogasari",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kereta-kencana",
+        "nama": "Kereta Kencana",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-telur-ayam-ras",
+    "nama": "Telur ayam ras",
+    "kategori": "sembako",
+    "alias": [
+      "telur negeri",
+      "telur"
+    ],
+    "satuan": [
+      "butir",
+      "kg",
+      "tray"
+    ],
+    "merek": []
+  },
+  {
+    "produk_id": "P-telur-ayam-kampung",
+    "nama": "Telur ayam kampung",
+    "kategori": "sembako",
+    "alias": [],
+    "satuan": [
+      "butir",
+      "kg"
+    ],
+    "merek": []
+  },
+  {
+    "produk_id": "P-telur-bebek",
+    "nama": "Telur bebek",
+    "kategori": "sembako",
+    "alias": [
+      "telur asin"
+    ],
+    "satuan": [
+      "butir"
+    ],
+    "merek": []
+  },
+  {
+    "produk_id": "P-mie-instan",
+    "nama": "Mie instan",
+    "kategori": "mie_instan",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "dus",
+      "cup"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-indomie",
+        "nama": "Indomie",
+        "alias": [
+          "indomi",
+          "mie indomie"
+        ],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Mi Goreng Original",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Rendang",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Ayam Geprek",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Sambal Matah",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Cabe Ijo",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Aceh",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Ayam Panggang",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Mi Goreng Jumbo",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Ayam Spesial",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kaldu Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kari Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto Mie",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto Spesial",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kaldu Udang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Baso Sapi",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto Banjar Limau Kuit",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto Padang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Empal Gentong",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Mie Kocok Bandung",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Cakalang",
+            "tipe": "kuah"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-mie-sedaap",
+        "nama": "Mie Sedaap",
+        "alias": [
+          "sedap",
+          "mie sedap"
+        ],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Goreng Original",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Goreng Ayam Geprek",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Korean Spicy Chicken",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Soto",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kari Spesial",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Baso Sapi",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Korean Spicy Soup",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Singapore Spicy Laksa",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Goreng",
+            "tipe": "cup"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-supermi",
+        "nama": "Supermi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Ayam Spesial",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kari Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Goreng",
+            "tipe": "goreng"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-sarimi",
+        "nama": "Sarimi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Isi 2 Ayam Kecap",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto Koya",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kaldu Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kari Ayam",
+            "tipe": "kuah"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-pop-mie",
+        "nama": "Pop Mie",
+        "alias": [
+          "popmie",
+          "pop mi"
+        ],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Soto Ayam",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Baso Sapi",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Kari Ayam",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Mi Goreng",
+            "tipe": "cup"
+          },
+          {
+            "nama": "Mi Kuah Pedas",
+            "tipe": "cup"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-gaga",
+        "nama": "Gaga",
+        "alias": [],
+        "ambigu": true,
+        "rasa": [
+          {
+            "nama": "Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Soto",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Kari Ayam",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Goreng",
+            "tipe": "goreng"
+          }
+        ]
+      },
+      {
+        "merek_id": "M-lemonilo",
+        "nama": "Lemonilo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Mi Goreng",
+            "tipe": "goreng"
+          },
+          {
+            "nama": "Soto",
+            "tipe": "kuah"
+          },
+          {
+            "nama": "Ayam Bawang",
+            "tipe": "kuah"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "produk_id": "P-bubur-bayi",
+    "nama": "Bubur bayi",
+    "kategori": "bubur_bayi",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "kotak"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-sun",
+        "nama": "SUN",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam Sayur",
+            "tipe": ""
+          },
+          {
+            "nama": "Beras Merah Ayam",
+            "tipe": ""
+          },
+          {
+            "nama": "Kacang Hijau",
+            "tipe": ""
+          },
+          {
+            "nama": "Pisang Susu",
+            "tipe": ""
+          }
+        ]
+      },
+      {
+        "merek_id": "M-milna",
+        "nama": "Milna",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam Wortel",
+            "tipe": ""
+          },
+          {
+            "nama": "Ayam Bayam",
+            "tipe": ""
+          },
+          {
+            "nama": "Kacang Hijau",
+            "tipe": ""
+          },
+          {
+            "nama": "Beras Merah",
+            "tipe": ""
+          }
+        ]
+      },
+      {
+        "merek_id": "M-cerelac",
+        "nama": "Cerelac",
+        "alias": [
+          "nestle cerelac"
+        ],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam Sayur",
+            "tipe": ""
+          },
+          {
+            "nama": "Beras Merah",
+            "tipe": ""
+          },
+          {
+            "nama": "Kacang Hijau",
+            "tipe": ""
+          }
+        ]
+      },
+      {
+        "merek_id": "M-promina",
+        "nama": "Promina",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Bubur Tim Ayam Sayur",
+            "tipe": ""
+          },
+          {
+            "nama": "Ayam Wortel",
+            "tipe": ""
+          },
+          {
+            "nama": "Kacang Hijau",
+            "tipe": ""
+          }
+        ]
+      },
+      {
+        "merek_id": "M-mamamia",
+        "nama": "Mamamia",
+        "alias": [],
+        "ambigu": false,
+        "rasa": [
+          {
+            "nama": "Ayam Sayur",
+            "tipe": ""
+          },
+          {
+            "nama": "Beras Merah",
+            "tipe": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "produk_id": "P-sarden-kaleng",
+    "nama": "Sarden kaleng",
+    "kategori": "makanan_kaleng",
+    "alias": [],
+    "satuan": [
+      "kaleng"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-botan",
+        "nama": "Botan",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-maya",
+        "nama": "Maya",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-gaga",
+        "nama": "Gaga",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-kornet",
+    "nama": "Kornet",
+    "kategori": "makanan_kaleng",
+    "alias": [],
+    "satuan": [
+      "kaleng"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-pronas",
+        "nama": "Pronas",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-penyedap-rasa",
+    "nama": "Penyedap rasa",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-royco",
+        "nama": "Royco",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-masako",
+        "nama": "Masako",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sasa",
+        "nama": "Sasa",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ajinomoto",
+        "nama": "Ajinomoto",
+        "alias": [
+          "micin",
+          "vetsin"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-miwon",
+        "nama": "Miwon",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-totole",
+        "nama": "Totole",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sajiku",
+        "nama": "Sajiku",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-kecap",
+    "nama": "Kecap",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "sachet"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bango",
+        "nama": "Bango",
+        "alias": [
+          "kecap cap bango"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sedaap",
+        "nama": "Sedaap",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-indofood",
+        "nama": "Indofood",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cap-tuna",
+        "nama": "Cap Tuna",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-saus-sambal",
+    "nama": "Saus sambal",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "sachet"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-indofood",
+        "nama": "Indofood",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sedaap",
+        "nama": "Sedaap",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-saus-tomat",
+    "nama": "Saus tomat",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "sachet"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-del-monte",
+        "nama": "Del Monte",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-heinz",
+        "nama": "Heinz",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-garam",
+    "nama": "Garam",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-refina",
+        "nama": "Refina",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cap-kapal",
+        "nama": "Cap Kapal",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dolpin",
+        "nama": "Dolpin",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-daun",
+        "nama": "Daun",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dua-kelinci",
+        "nama": "Dua Kelinci",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-bumbu-instan",
+    "nama": "Bumbu instan",
+    "kategori": "bumbu",
+    "alias": [],
+    "satuan": [
+      "sachet"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-indofood",
+        "nama": "Indofood",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sajiku",
+        "nama": "Sajiku",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-racik",
+        "nama": "Racik",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ladaku",
+        "nama": "Ladaku",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-desaku",
+        "nama": "Desaku",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-koepoe-koepoe",
+        "nama": "Koepoe-Koepoe",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-air-mineral",
+    "nama": "Air mineral",
+    "kategori": "minuman",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "dus",
+      "gelas"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-aqua",
+        "nama": "Aqua",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-le-minerale",
+        "nama": "Le Minerale",
+        "alias": [
+          "leminerale",
+          "le mineral"
+        ],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-club",
+        "nama": "Club",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cleo",
+        "nama": "Cleo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ades",
+        "nama": "Ades",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-vit",
+        "nama": "Vit",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-nestle-pure-life",
+        "nama": "Nestle Pure Life",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-air-galon",
+    "nama": "Air galon",
+    "kategori": "minuman",
+    "alias": [
+      "isi ulang"
+    ],
+    "satuan": [
+      "galon"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-aqua",
+        "nama": "Aqua",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-le-minerale",
+        "nama": "Le Minerale",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-teh",
+    "nama": "Teh",
+    "kategori": "minuman",
+    "alias": [],
+    "satuan": [
+      "kotak",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-tong-tji",
+        "nama": "Tong Tji",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-2-tang",
+        "nama": "2 Tang",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-gopek",
+        "nama": "Gopek",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sariwangi",
+        "nama": "Sariwangi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sosro",
+        "nama": "Sosro",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-teh-botol",
+    "nama": "Teh botol",
+    "kategori": "minuman",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "dus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-sosro",
+        "nama": "Sosro",
+        "alias": [
+          "teh botol",
+          "teh sosro"
+        ],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-teh-pucuk",
+        "nama": "Teh Pucuk",
+        "alias": [
+          "pucuk"
+        ],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-kopi-sachet",
+    "nama": "Kopi sachet",
+    "kategori": "kopi_teh_susu",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "renceng",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-kapal-api",
+        "nama": "Kapal Api",
+        "alias": [
+          "kapi api",
+          "kapal abi"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-nescafe",
+        "nama": "Nescafe",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-good-day",
+        "nama": "Good Day",
+        "alias": [
+          "goday"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-torabika",
+        "nama": "Torabika",
+        "alias": [
+          "tora bika"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-luwak",
+        "nama": "Luwak",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-indocafe",
+        "nama": "Indocafe",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-susu",
+    "nama": "Susu",
+    "kategori": "kopi_teh_susu",
+    "alias": [],
+    "satuan": [
+      "kaleng",
+      "sachet",
+      "kotak",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-dancow",
+        "nama": "Dancow",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-indomilk",
+        "nama": "Indomilk",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-frisian-flag",
+        "nama": "Frisian Flag",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bendera",
+        "nama": "Bendera",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ultra-milk",
+        "nama": "Ultra Milk",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cap-nona",
+        "nama": "Cap Nona",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-minuman-sachet",
+    "nama": "Minuman sachet",
+    "kategori": "minuman",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "renceng"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-marimas",
+        "nama": "Marimas",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-nutrisari",
+        "nama": "Nutrisari",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pop-ice",
+        "nama": "Pop Ice",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-jasjus",
+        "nama": "Jasjus",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-tang",
+        "nama": "Tang",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-milo",
+        "nama": "Milo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-minuman-ringan",
+    "nama": "Minuman ringan",
+    "kategori": "minuman",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "kaleng",
+      "dus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-coca-cola",
+        "nama": "Coca-Cola",
+        "alias": [
+          "coca cola",
+          "coke"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pepsi",
+        "nama": "Pepsi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sprite",
+        "nama": "Sprite",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-fanta",
+        "nama": "Fanta",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pocari-sweat",
+        "nama": "Pocari Sweat",
+        "alias": [
+          "pocari"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-mizone",
+        "nama": "Mizone",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-keripik",
+    "nama": "Keripik",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-chitato",
+        "nama": "Chitato",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-lays",
+        "nama": "Lays",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-qtela",
+        "nama": "Qtela",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-taro",
+        "nama": "Taro",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pilus",
+        "nama": "Pilus",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kusuka",
+        "nama": "Kusuka",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-piattos",
+        "nama": "Piattos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-kerupuk",
+    "nama": "Kerupuk",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "bungkus"
+    ],
+    "merek": []
+  },
+  {
+    "produk_id": "P-biskuit",
+    "nama": "Biskuit",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "renceng",
+      "kaleng"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-roma",
+        "nama": "Roma",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-biskuat",
+        "nama": "Biskuat",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-marie-regal",
+        "nama": "Marie Regal",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-monde",
+        "nama": "Monde",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-oreo",
+        "nama": "Oreo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-khong-guan",
+        "nama": "Khong Guan",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-good-time",
+        "nama": "Good Time",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-wafer",
+    "nama": "Wafer",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-tango",
+        "nama": "Tango",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-superstar",
+        "nama": "Superstar",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-nabati",
+        "nama": "Nabati",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-beng-beng",
+        "nama": "Beng-Beng",
+        "alias": [
+          "beng beng"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-astor",
+        "nama": "Astor",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-permen",
+    "nama": "Permen",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "butir"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-kopiko",
+        "nama": "Kopiko",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-relaxa",
+        "nama": "Relaxa",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-hexos",
+        "nama": "Hexos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-davos",
+        "nama": "Davos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-mentos",
+        "nama": "Mentos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-fisherman-s-friend",
+        "nama": "Fisherman's Friend",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-cokelat",
+    "nama": "Cokelat",
+    "kategori": "snack",
+    "alias": [],
+    "satuan": [
+      "batang",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-silverqueen",
+        "nama": "Silverqueen",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-delfi",
+        "nama": "Delfi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cadbury",
+        "nama": "Cadbury",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-chocolatos",
+        "nama": "Chocolatos",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-rokok",
+    "nama": "Rokok",
+    "kategori": "rokok",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "batang",
+      "slop"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-gudang-garam",
+        "nama": "Gudang Garam",
+        "alias": [
+          "gg"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-djarum-super",
+        "nama": "Djarum Super",
+        "alias": [
+          "djarum",
+          "super"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sampoerna-mild",
+        "nama": "Sampoerna Mild",
+        "alias": [
+          "sampoerna",
+          "a mild"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-marlboro",
+        "nama": "Marlboro",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dji-sam-soe",
+        "nama": "Dji Sam Soe",
+        "alias": [
+          "samsoe",
+          "234"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-la-lights",
+        "nama": "LA Lights",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-surya-12",
+        "nama": "Surya 12",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-esse",
+        "nama": "Esse",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-sabun-mandi",
+    "nama": "Sabun mandi",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "batang"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-lifebuoy",
+        "nama": "Lifebuoy",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-lux",
+        "nama": "Lux",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dettol",
+        "nama": "Dettol",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-nuvo",
+        "nama": "Nuvo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-giv",
+        "nama": "Giv",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-shinzui",
+        "nama": "Shinzui",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dove",
+        "nama": "Dove",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-sampo",
+    "nama": "Sampo",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "renceng",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-pantene",
+        "nama": "Pantene",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-clear",
+        "nama": "Clear",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sunsilk",
+        "nama": "Sunsilk",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-lifebuoy",
+        "nama": "Lifebuoy",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-rejoice",
+        "nama": "Rejoice",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-dove",
+        "nama": "Dove",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-head-shoulders",
+        "nama": "Head & Shoulders",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-pasta-gigi",
+    "nama": "Pasta gigi",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "tube"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-pepsodent",
+        "nama": "Pepsodent",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ciptadent",
+        "nama": "Ciptadent",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-close-up",
+        "nama": "Close Up",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-formula",
+        "nama": "Formula",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sensodyne",
+        "nama": "Sensodyne",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ratz",
+        "nama": "Ratz",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-sikat-gigi",
+    "nama": "Sikat gigi",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "buah"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-formula",
+        "nama": "Formula",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pepsodent",
+        "nama": "Pepsodent",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-oral-b",
+        "nama": "Oral-B",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-ciptadent",
+        "nama": "Ciptadent",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kodomo",
+        "nama": "Kodomo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-pembalut",
+    "nama": "Pembalut",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-laurier",
+        "nama": "Laurier",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-softex",
+        "nama": "Softex",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-charm",
+        "nama": "Charm",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kotex",
+        "nama": "Kotex",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sofy",
+        "nama": "Sofy",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-popok-bayi",
+    "nama": "Popok bayi",
+    "kategori": "mandi",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "pcs"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-mamypoko",
+        "nama": "MamyPoko",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-sweety",
+        "nama": "Sweety",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-pampers",
+        "nama": "Pampers",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-merries",
+        "nama": "Merries",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-huggies",
+        "nama": "Huggies",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-deterjen-bubuk",
+    "nama": "Deterjen bubuk",
+    "kategori": "kebersihan",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "bungkus"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-rinso",
+        "nama": "Rinso",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-daia",
+        "nama": "Daia",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-attack",
+        "nama": "Attack",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-so-klin",
+        "nama": "So Klin",
+        "alias": [
+          "soklin"
+        ],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-surf",
+        "nama": "Surf",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-boom",
+        "nama": "Boom",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-pelembut-pakaian",
+    "nama": "Pelembut pakaian",
+    "kategori": "kebersihan",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-molto",
+        "nama": "Molto",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-so-klin",
+        "nama": "So Klin",
+        "alias": [
+          "soklin"
+        ],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-downy",
+        "nama": "Downy",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-kispray",
+        "nama": "Kispray",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-sabun-cuci-piring",
+    "nama": "Sabun cuci piring",
+    "kategori": "kebersihan",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-sunlight",
+        "nama": "Sunlight",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-mama-lemon",
+        "nama": "Mama Lemon",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-mama-lime",
+        "nama": "Mama Lime",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-vixal",
+        "nama": "Vixal",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cussons",
+        "nama": "Cussons",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-pembersih-lantai",
+    "nama": "Pembersih lantai",
+    "kategori": "kebersihan",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-wipol",
+        "nama": "Wipol",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-super-pell",
+        "nama": "Super Pell",
+        "alias": [
+          "superpel"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-stella",
+        "nama": "Stella",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-vixal",
+        "nama": "Vixal",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-porstex",
+        "nama": "Porstex",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-pewangi-ruangan",
+    "nama": "Pewangi ruangan",
+    "kategori": "kebersihan",
+    "alias": [],
+    "satuan": [
+      "botol",
+      "kaleng"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-stella",
+        "nama": "Stella",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-glade",
+        "nama": "Glade",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bayfresh",
+        "nama": "Bayfresh",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-obat-sakit-kepala",
+    "nama": "Obat sakit kepala",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "strip",
+      "sachet"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-panadol",
+        "nama": "Panadol",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bodrex",
+        "nama": "Bodrex",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-paramex",
+        "nama": "Paramex",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-oskadon",
+        "nama": "Oskadon",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-obat-maag",
+    "nama": "Obat maag",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "strip"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-promag",
+        "nama": "Promag",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-obat-masuk-angin",
+    "nama": "Obat masuk angin",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-antangin",
+        "nama": "Antangin",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-tolak-angin",
+        "nama": "Tolak Angin",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-obat-batuk",
+    "nama": "Obat batuk",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "sachet",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-komix",
+        "nama": "Komix",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-obh-combi",
+        "nama": "OBH Combi",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-balsem-pegal",
+    "nama": "Balsem pegal",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "tube"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-counterpain",
+        "nama": "Counterpain",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-plester",
+    "nama": "Plester",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "bungkus",
+      "buah"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-hansaplast",
+        "nama": "Hansaplast",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-antiseptik",
+    "nama": "Antiseptik",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-betadine",
+        "nama": "Betadine",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-minyak-kayu-putih",
+    "nama": "Minyak kayu putih",
+    "kategori": "obat",
+    "alias": [],
+    "satuan": [
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-caplang",
+        "nama": "Caplang",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-gas-lpg",
+    "nama": "Gas LPG",
+    "kategori": "rumah_tangga",
+    "alias": [],
+    "satuan": [
+      "tabung"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-pertamina",
+        "nama": "Pertamina",
+        "alias": [
+          "gas melon",
+          "gas 3 kg",
+          "elpiji"
+        ],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-bright-gas",
+        "nama": "Bright Gas",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-obat-nyamuk",
+    "nama": "Obat nyamuk",
+    "kategori": "rumah_tangga",
+    "alias": [],
+    "satuan": [
+      "buah",
+      "botol"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-baygon",
+        "nama": "Baygon",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-hit",
+        "nama": "Hit",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-vape",
+        "nama": "Vape",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-fumakilla",
+        "nama": "Fumakilla",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-mortein",
+        "nama": "Mortein",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-baterai",
+    "nama": "Baterai",
+    "kategori": "rumah_tangga",
+    "alias": [],
+    "satuan": [
+      "buah",
+      "pak"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-abc",
+        "nama": "ABC",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-panasonic",
+        "nama": "Panasonic",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-eveready",
+        "nama": "Eveready",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-energizer",
+        "nama": "Energizer",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-lampu",
+    "nama": "Lampu",
+    "kategori": "rumah_tangga",
+    "alias": [],
+    "satuan": [
+      "buah"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-philips",
+        "nama": "Philips",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-hannochs",
+        "nama": "Hannochs",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-osram",
+        "nama": "Osram",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-panasonic",
+        "nama": "Panasonic",
+        "alias": [],
+        "ambigu": true,
+        "rasa": []
+      }
+    ]
+  },
+  {
+    "produk_id": "P-korek-api",
+    "nama": "Korek api",
+    "kategori": "rumah_tangga",
+    "alias": [],
+    "satuan": [
+      "buah"
+    ],
+    "merek": [
+      {
+        "merek_id": "M-tokai",
+        "nama": "Tokai",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-zippo",
+        "nama": "Zippo",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      },
+      {
+        "merek_id": "M-cricket",
+        "nama": "Cricket",
+        "alias": [],
+        "ambigu": false,
+        "rasa": []
+      }
+    ]
+  }
+]

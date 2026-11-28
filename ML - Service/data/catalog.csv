@@ -1,0 +1,252 @@
+produk,kategori,merek,alias,satuan
+Beras,sembako,Rojolele,,kg;liter;karung
+Beras,sembako,Pandan Wangi,,
+Beras,sembako,Topi Koki,,
+Beras,sembako,Maknyuss,,
+Beras,sembako,Setra Ramos,,
+Beras,sembako,Fortune,,
+Beras,sembako,Sania,,
+Beras,sembako,Ayam Jago,,
+Beras,sembako,Cap Bunga,,
+Beras,sembako,,,
+Minyak goreng,sembako,Bimoli,,liter;pouch
+Minyak goreng,sembako,Filma,,
+Minyak goreng,sembako,Fortune,,
+Minyak goreng,sembako,Sania,,
+Minyak goreng,sembako,Tropical,,
+Minyak goreng,sembako,Sunco,,
+Minyak goreng,sembako,Camar,,
+Minyak goreng,sembako,Rose Brand,,
+Minyak goreng,sembako,Kunci Mas,,
+Minyak goreng,sembako,Minyakita,minyak kita,
+Minyak goreng,sembako,,,
+Gula pasir,sembako,Gulaku,,kg;setengah kg
+Gula pasir,sembako,Rose Brand,,
+Gula pasir,sembako,Cap Tebu,,
+Gula pasir,sembako,Sania,,
+Gula pasir,sembako,Gula Kita,,
+Gula pasir,sembako,,,
+Tepung terigu,sembako,Segitiga Biru,,kg;bungkus
+Tepung terigu,sembako,Cakra Kembar,,
+Tepung terigu,sembako,Kunci Biru,,
+Tepung terigu,sembako,Lencana Merah,,
+Tepung terigu,sembako,Bogasari,,
+Tepung terigu,sembako,Kereta Kencana,,
+Telur ayam ras,sembako,,telur negeri;telur,butir;kg;tray
+Telur ayam kampung,sembako,,,butir;kg
+Telur bebek,sembako,,telur asin,butir
+Mie instan,mie_instan,Indomie,indomi;mie indomie,bungkus;dus
+Mie instan,mie_instan,Mie Sedaap,sedap;mie sedap,
+Mie instan,mie_instan,Supermi,,
+Mie instan,mie_instan,Sarimi,,
+Mie instan,mie_instan,Pop Mie,popmie;pop mi,cup;dus
+Mie instan,mie_instan,Gaga,,
+Mie instan,mie_instan,Lemonilo,,
+Bubur bayi,bubur_bayi,SUN,,sachet;kotak
+Bubur bayi,bubur_bayi,Milna,,
+Bubur bayi,bubur_bayi,Cerelac,nestle cerelac,
+Bubur bayi,bubur_bayi,Promina,,
+Bubur bayi,bubur_bayi,Mamamia,,
+Sarden kaleng,makanan_kaleng,ABC,,kaleng
+Sarden kaleng,makanan_kaleng,Botan,,
+Sarden kaleng,makanan_kaleng,Maya,,
+Sarden kaleng,makanan_kaleng,Gaga,,
+Kornet,makanan_kaleng,Pronas,,kaleng
+Penyedap rasa,bumbu,Royco,,sachet;bungkus
+Penyedap rasa,bumbu,Masako,,
+Penyedap rasa,bumbu,Sasa,,
+Penyedap rasa,bumbu,Ajinomoto,micin;vetsin,
+Penyedap rasa,bumbu,Miwon,,
+Penyedap rasa,bumbu,Totole,,
+Penyedap rasa,bumbu,Sajiku,,
+Kecap,bumbu,ABC,,botol;sachet
+Kecap,bumbu,Bango,kecap cap bango,
+Kecap,bumbu,Sedaap,,
+Kecap,bumbu,Indofood,,
+Kecap,bumbu,Cap Tuna,,
+Saus sambal,bumbu,ABC,,botol;sachet
+Saus sambal,bumbu,Indofood,,
+Saus sambal,bumbu,Sedaap,,
+Saus tomat,bumbu,ABC,,botol;sachet
+Saus tomat,bumbu,Del Monte,,
+Saus tomat,bumbu,Heinz,,
+Garam,bumbu,Refina,,bungkus
+Garam,bumbu,Cap Kapal,,
+Garam,bumbu,Dolpin,,
+Garam,bumbu,Daun,,
+Garam,bumbu,Dua Kelinci,,
+Bumbu instan,bumbu,Indofood,,sachet
+Bumbu instan,bumbu,Sajiku,,
+Bumbu instan,bumbu,Racik,,
+Bumbu instan,bumbu,Ladaku,,
+Bumbu instan,bumbu,Desaku,,
+Bumbu instan,bumbu,Koepoe-Koepoe,,
+Air mineral,minuman,Aqua,,botol;dus;gelas
+Air mineral,minuman,Le Minerale,leminerale;le mineral,
+Air mineral,minuman,Club,,
+Air mineral,minuman,Cleo,,
+Air mineral,minuman,Ades,,
+Air mineral,minuman,Vit,,
+Air mineral,minuman,Nestle Pure Life,,
+Air galon,minuman,Aqua,,galon
+Air galon,minuman,Le Minerale,,
+Air galon,minuman,,isi ulang,
+Teh,minuman,Tong Tji,,kotak;bungkus
+Teh,minuman,2 Tang,,
+Teh,minuman,Gopek,,
+Teh,minuman,Sariwangi,,
+Teh,minuman,Sosro,,
+Teh botol,minuman,Sosro,teh botol;teh sosro,botol;dus
+Teh botol,minuman,Teh Pucuk,pucuk,
+Kopi sachet,kopi_teh_susu,Kapal Api,kapi api;kapal abi,sachet;renceng;bungkus
+Kopi sachet,kopi_teh_susu,Nescafe,,
+Kopi sachet,kopi_teh_susu,Good Day,goday,
+Kopi sachet,kopi_teh_susu,ABC,,
+Kopi sachet,kopi_teh_susu,Torabika,tora bika,
+Kopi sachet,kopi_teh_susu,Luwak,,
+Kopi sachet,kopi_teh_susu,Indocafe,,
+Susu,kopi_teh_susu,Dancow,,kaleng;sachet;kotak;bungkus
+Susu,kopi_teh_susu,Indomilk,,
+Susu,kopi_teh_susu,Frisian Flag,,
+Susu,kopi_teh_susu,Bendera,,
+Susu,kopi_teh_susu,Ultra Milk,,
+Susu,kopi_teh_susu,Cap Nona,,
+Minuman sachet,minuman,Marimas,,sachet;renceng
+Minuman sachet,minuman,Nutrisari,,
+Minuman sachet,minuman,Pop Ice,,
+Minuman sachet,minuman,Jasjus,,
+Minuman sachet,minuman,Tang,,
+Minuman sachet,minuman,Milo,,
+Minuman ringan,minuman,Coca-Cola,coca cola;coke,botol;kaleng;dus
+Minuman ringan,minuman,Pepsi,,
+Minuman ringan,minuman,Sprite,,
+Minuman ringan,minuman,Fanta,,
+Minuman ringan,minuman,Pocari Sweat,pocari,
+Minuman ringan,minuman,Mizone,,
+Keripik,snack,Chitato,,bungkus
+Keripik,snack,Lays,,
+Keripik,snack,Qtela,,
+Keripik,snack,Taro,,
+Keripik,snack,Pilus,,
+Keripik,snack,Kusuka,,
+Keripik,snack,Piattos,,
+Kerupuk,snack,,,bungkus
+Biskuit,snack,Roma,,bungkus;renceng;kaleng
+Biskuit,snack,Biskuat,,
+Biskuit,snack,Marie Regal,,
+Biskuit,snack,Monde,,
+Biskuit,snack,Oreo,,
+Biskuit,snack,Khong Guan,,
+Biskuit,snack,Good Time,,
+Wafer,snack,Tango,,bungkus
+Wafer,snack,Superstar,,
+Wafer,snack,Nabati,,
+Wafer,snack,Beng-Beng,beng beng,
+Wafer,snack,Astor,,
+Permen,snack,Kopiko,,bungkus;butir
+Permen,snack,Relaxa,,
+Permen,snack,Hexos,,
+Permen,snack,Davos,,
+Permen,snack,Mentos,,
+Permen,snack,Fisherman's Friend,,
+Cokelat,snack,Silverqueen,,batang;bungkus
+Cokelat,snack,Delfi,,
+Cokelat,snack,Cadbury,,
+Cokelat,snack,Chocolatos,,
+Rokok,rokok,Gudang Garam,gg,bungkus;batang;slop
+Rokok,rokok,Djarum Super,djarum;super,
+Rokok,rokok,Sampoerna Mild,sampoerna;a mild,
+Rokok,rokok,Marlboro,,
+Rokok,rokok,Dji Sam Soe,samsoe;234,
+Rokok,rokok,LA Lights,,
+Rokok,rokok,Surya 12,,
+Rokok,rokok,Esse,,
+Sabun mandi,mandi,Lifebuoy,,batang
+Sabun mandi,mandi,Lux,,
+Sabun mandi,mandi,Dettol,,
+Sabun mandi,mandi,Nuvo,,
+Sabun mandi,mandi,Giv,,
+Sabun mandi,mandi,Shinzui,,
+Sabun mandi,mandi,Dove,,
+Sampo,mandi,Pantene,,sachet;renceng;botol
+Sampo,mandi,Clear,,
+Sampo,mandi,Sunsilk,,
+Sampo,mandi,Lifebuoy,,
+Sampo,mandi,Rejoice,,
+Sampo,mandi,Dove,,
+Sampo,mandi,Head & Shoulders,,
+Pasta gigi,mandi,Pepsodent,,tube
+Pasta gigi,mandi,Ciptadent,,
+Pasta gigi,mandi,Close Up,,
+Pasta gigi,mandi,Formula,,
+Pasta gigi,mandi,Sensodyne,,
+Pasta gigi,mandi,Ratz,,
+Sikat gigi,mandi,Formula,,buah
+Sikat gigi,mandi,Pepsodent,,
+Sikat gigi,mandi,Oral-B,,
+Sikat gigi,mandi,Ciptadent,,
+Sikat gigi,mandi,Kodomo,,
+Pembalut,mandi,Laurier,,bungkus
+Pembalut,mandi,Softex,,
+Pembalut,mandi,Charm,,
+Pembalut,mandi,Kotex,,
+Pembalut,mandi,Sofy,,
+Popok bayi,mandi,MamyPoko,,bungkus;pcs
+Popok bayi,mandi,Sweety,,
+Popok bayi,mandi,Pampers,,
+Popok bayi,mandi,Merries,,
+Popok bayi,mandi,Huggies,,
+Deterjen bubuk,kebersihan,Rinso,,sachet;bungkus
+Deterjen bubuk,kebersihan,Daia,,
+Deterjen bubuk,kebersihan,Attack,,
+Deterjen bubuk,kebersihan,So Klin,soklin,
+Deterjen bubuk,kebersihan,Surf,,
+Deterjen bubuk,kebersihan,Boom,,
+Pelembut pakaian,kebersihan,Molto,,sachet;botol
+Pelembut pakaian,kebersihan,So Klin,soklin,
+Pelembut pakaian,kebersihan,Downy,,
+Pelembut pakaian,kebersihan,Kispray,,
+Sabun cuci piring,kebersihan,Sunlight,,sachet;botol
+Sabun cuci piring,kebersihan,Mama Lemon,,
+Sabun cuci piring,kebersihan,Mama Lime,,
+Sabun cuci piring,kebersihan,Vixal,,
+Sabun cuci piring,kebersihan,Cussons,,
+Pembersih lantai,kebersihan,Wipol,,sachet;botol
+Pembersih lantai,kebersihan,Super Pell,superpel,
+Pembersih lantai,kebersihan,Stella,,
+Pembersih lantai,kebersihan,Vixal,,
+Pembersih lantai,kebersihan,Porstex,,
+Pewangi ruangan,kebersihan,Stella,,botol;kaleng
+Pewangi ruangan,kebersihan,Glade,,
+Pewangi ruangan,kebersihan,Bayfresh,,
+Obat sakit kepala,obat,Panadol,,strip;sachet
+Obat sakit kepala,obat,Bodrex,,
+Obat sakit kepala,obat,Paramex,,
+Obat sakit kepala,obat,Oskadon,,
+Obat maag,obat,Promag,,strip
+Obat masuk angin,obat,Antangin,,sachet;botol
+Obat masuk angin,obat,Tolak Angin,,
+Obat batuk,obat,Komix,,sachet;botol
+Obat batuk,obat,OBH Combi,,
+Balsem pegal,obat,Counterpain,,tube
+Plester,obat,Hansaplast,,bungkus;buah
+Antiseptik,obat,Betadine,,botol
+Minyak kayu putih,obat,Caplang,,botol
+Gas LPG,rumah_tangga,Pertamina,gas melon;gas 3 kg;elpiji,tabung
+Gas LPG,rumah_tangga,Bright Gas,,
+Obat nyamuk,rumah_tangga,Baygon,,buah;botol
+Obat nyamuk,rumah_tangga,Hit,,
+Obat nyamuk,rumah_tangga,Vape,,
+Obat nyamuk,rumah_tangga,Fumakilla,,
+Obat nyamuk,rumah_tangga,Mortein,,
+Baterai,rumah_tangga,ABC,,buah;pak
+Baterai,rumah_tangga,Panasonic,,
+Baterai,rumah_tangga,Eveready,,
+Baterai,rumah_tangga,Energizer,,
+Lampu,rumah_tangga,Philips,,buah
+Lampu,rumah_tangga,Hannochs,,
+Lampu,rumah_tangga,Osram,,
+Lampu,rumah_tangga,Panasonic,,
+Korek api,rumah_tangga,Tokai,,buah
+Korek api,rumah_tangga,Zippo,,
+Korek api,rumah_tangga,Cricket,,

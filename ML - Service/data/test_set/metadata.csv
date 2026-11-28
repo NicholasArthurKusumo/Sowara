@@ -1,0 +1,7 @@
+file_id,original_file,audio_path,source,split,duration_s,transcript_ref,recorded_by
+test_manual_0001,sample_00000.wav,data/test_set/test_manual_0001.wav,manual,test,3.14,,arthur
+test_manual_0002,sample_00001.wav,data/test_set/test_manual_0002.wav,manual,test,2.98,,arthur
+test_manual_0003,sample_00002.wav,data/test_set/test_manual_0003.wav,manual,test,3.01,,arthur
+test_manual_0004,sample_00003.wav,data/test_set/test_manual_0004.wav,manual,test,3.21,,arthur
+test_manual_0005,sample_00004.wav,data/test_set/test_manual_0005.wav,manual,test,2.59,,arthur
+test_manual_0006,sample_00005.wav,data/test_set/test_manual_0006.wav,manual,test,2.44,,arthur
