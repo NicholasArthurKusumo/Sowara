@@ -1,7 +1,10 @@
 file_id,original_file,audio_path,source,split,duration_s,transcript_ref,recorded_by
-test_manual_0001,sample_00000.wav,data/test_set/test_manual_0001.wav,manual,test,3.14,,arthur
-test_manual_0002,sample_00001.wav,data/test_set/test_manual_0002.wav,manual,test,2.98,,arthur
-test_manual_0003,sample_00002.wav,data/test_set/test_manual_0003.wav,manual,test,3.01,,arthur
-test_manual_0004,sample_00003.wav,data/test_set/test_manual_0004.wav,manual,test,3.21,,arthur
-test_manual_0005,sample_00004.wav,data/test_set/test_manual_0005.wav,manual,test,2.59,,arthur
-test_manual_0006,sample_00005.wav,data/test_set/test_manual_0006.wav,manual,test,2.44,,arthur
+test_manual_0001,0.mp4,data/test_set/test_manual_0001.wav,manual,test,2.97,Indomie goreng sepuluh bungkus masuk,arthur
+test_manual_0002,1.mp4,data/test_set/test_manual_0002.wav,manual,test,4.5, Indomie dua sama mi sedap soto tiga laku,arthur
+test_manual_0003,2.mp4,data/test_set/test_manual_0003.wav,manual,test,6.04,Beras Rojolele lima kilo telur satu kilo Bimoli dua liter laku,arthur
+test_manual_0004,3.mp4,data/test_set/test_manual_0004.wav,manual,test,2.37, gorengan lima ribu masuk,arthur
+test_manual_0005,4.mp4,data/test_set/test_manual_0005.wav,manual,test,1.92, gula pasir habis,arthur
+test_manual_0006,5.mp4,data/test_set/test_manual_0006.wav,manual,test,4.37, roma lima bungkus eh tiga bungkus deng,arthur
+test_manual_0007,6.mp4,data/test_set/test_manual_0007.wav,manual,test,1.98, ABC dua laku,arthur
+test_manual_0008,7.mp4,data/test_set/test_manual_0008.wav,manual,test,3.33, Aqua dua botol habis,arthur
+test_manual_0009,8.mp4,data/test_set/test_manual_0009.wav,manual,test,2.84, Kapal api tiga sachet laku,arthur
