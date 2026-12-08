@@ -11,3 +11,7 @@
 # Dataset audio besar (jangan masuk Git, simpan di Drive)
 ML - Service/data/processed/audio/
 ML - Service/data/raw/
+
+.venv/
+.env
+__pycache__/
