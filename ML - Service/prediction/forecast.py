@@ -32,7 +32,7 @@ def rata_rata_7(hist, hari):
 
 
 def rata_rata_hari_sama(hist, hari, minggu=4):
-    sama = hist[hist.index.dayofweek == hari.dayofweek].iloc[-minggu:]
+    sama = hist[hist.index.day_of_week == hari.day_of_week].iloc[-minggu:]
     return sama.mean() if len(sama) else hist.iloc[-7:].mean()
 
 
