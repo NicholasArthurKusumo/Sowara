@@ -11,3 +11,7 @@
 # Dataset audio besar (jangan masuk Git, simpan di Drive)
 ML - Service/data/processed/audio/
 ML - Service/data/raw/
+
+ML - Service/data/manual_16k/
+ML - Service/data/manual_16k_numbered/
+ML - Service/data/syntethic/audio/
