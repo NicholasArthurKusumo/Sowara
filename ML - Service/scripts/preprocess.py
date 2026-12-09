@@ -16,7 +16,7 @@ def preprocess_manual_audio():
     # Ambil semua file audio di data/raw
     audio_files = sorted(
         f for f in RAW_DIR.iterdir()
-        if f.suffix.lower() in {".wav", ".mp3", ".m4a", ".ogg"}
+        if f.suffix.lower() in {".wav", ".mp3", ".m4a", ".ogg", ".mp4"}
     )
 
     if not audio_files:
