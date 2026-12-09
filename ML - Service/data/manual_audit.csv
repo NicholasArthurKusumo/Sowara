@@ -1,0 +1,61 @@
+file,speaker,number,original_path,copy_path,codec,orig_sr,orig_channels,orig_duration_s,copy_sr,copy_duration_s,rms,peak,silent
+arthur_001,arthur,1,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.15.mp4,data/manual_16k/arthur/arthur_001.wav,aac,48000,2,3.73,16000,3.73,0.04608,0.358,False
+arthur_002,arthur,2,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16.mp4,data/manual_16k/arthur/arthur_002.wav,aac,48000,2,2.28,16000,2.28,0.04577,0.344,False
+arthur_003,arthur,3,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16 (1).mp4,data/manual_16k/arthur/arthur_003.wav,aac,48000,2,3.26,16000,3.26,0.03687,0.343,False
+arthur_004,arthur,4,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16 (2).mp4,data/manual_16k/arthur/arthur_004.wav,aac,48000,2,2.5,16000,2.5,0.04673,0.351,False
+arthur_005,arthur,5,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17.mp4,data/manual_16k/arthur/arthur_005.wav,aac,48000,2,5.67,16000,5.67,0.0344,0.34,False
+arthur_006,arthur,6,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17 (1).mp4,data/manual_16k/arthur/arthur_006.wav,aac,48000,2,2.52,16000,2.52,0.0401,0.336,False
+arthur_007,arthur,7,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17 (2).mp4,data/manual_16k/arthur/arthur_007.wav,aac,48000,2,3.09,16000,3.09,0.04532,0.353,False
+arthur_008,arthur,8,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18.mp4,data/manual_16k/arthur/arthur_008.wav,aac,48000,2,3.2,16000,3.2,0.04325,0.362,False
+arthur_009,arthur,9,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18 (1).mp4,data/manual_16k/arthur/arthur_009.wav,aac,48000,2,3.11,16000,3.11,0.04116,0.342,False
+arthur_010,arthur,10,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18 (2).mp4,data/manual_16k/arthur/arthur_010.wav,aac,48000,2,2.77,16000,2.77,0.05145,0.362,False
+arthur_011,arthur,11,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19.mp4,data/manual_16k/arthur/arthur_011.wav,aac,48000,2,4.65,16000,4.65,0.04591,0.355,False
+arthur_012,arthur,12,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (1).mp4,data/manual_16k/arthur/arthur_012.wav,aac,48000,2,3.33,16000,3.33,0.04157,0.38,False
+arthur_013,arthur,13,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (2).mp4,data/manual_16k/arthur/arthur_013.wav,aac,48000,2,4.03,16000,4.03,0.0396,0.347,False
+arthur_014,arthur,14,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (3).mp4,data/manual_16k/arthur/arthur_014.wav,aac,48000,2,2.43,16000,2.43,0.03865,0.34,False
+arthur_015,arthur,15,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20.mp4,data/manual_16k/arthur/arthur_015.wav,aac,48000,2,4.39,16000,4.39,0.03471,0.357,False
+arthur_016,arthur,16,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20 (1).mp4,data/manual_16k/arthur/arthur_016.wav,aac,48000,2,6.17,16000,6.17,0.04224,0.352,False
+arthur_017,arthur,17,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20 (2).mp4,data/manual_16k/arthur/arthur_017.wav,aac,48000,2,5.1,16000,5.1,0.04664,0.361,False
+arthur_018,arthur,18,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21.mp4,data/manual_16k/arthur/arthur_018.wav,aac,48000,2,3.26,16000,3.26,0.03592,0.347,False
+arthur_019,arthur,19,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21 (1).mp4,data/manual_16k/arthur/arthur_019.wav,aac,48000,2,3.2,16000,3.2,0.03906,0.359,False
+arthur_020,arthur,20,data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21 (2).mp4,data/manual_16k/arthur/arthur_020.wav,aac,48000,2,4.42,16000,4.42,0.03874,0.314,False
+brandon_001,brandon,1,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.47 AM.aac,data/manual_16k/brandon/brandon_001.wav,aac,48000,2,2.81,16000,2.82,0.03338,0.285,False
+brandon_002,brandon,2,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM.aac,data/manual_16k/brandon/brandon_002.wav,aac,48000,2,2.76,16000,2.77,0.02664,0.281,False
+brandon_003,brandon,3,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (1).aac,data/manual_16k/brandon/brandon_003.wav,aac,48000,2,3.12,16000,3.14,0.02541,0.219,False
+brandon_004,brandon,4,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (2).aac,data/manual_16k/brandon/brandon_004.wav,aac,48000,2,3.64,16000,3.65,0.02488,0.209,False
+brandon_005,brandon,5,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (3).aac,data/manual_16k/brandon/brandon_005.wav,aac,48000,2,2.65,16000,2.67,0.02753,0.221,False
+brandon_006,brandon,6,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM.aac,data/manual_16k/brandon/brandon_006.wav,aac,48000,2,2.02,16000,2.03,0.04684,0.375,False
+brandon_007,brandon,7,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (1).aac,data/manual_16k/brandon/brandon_007.wav,aac,48000,2,4.0,16000,4.01,0.03121,0.308,False
+brandon_008,brandon,8,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (2).aac,data/manual_16k/brandon/brandon_008.wav,aac,48000,2,4.89,16000,4.91,0.02911,0.24,False
+brandon_009,brandon,9,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (3).aac,data/manual_16k/brandon/brandon_009.wav,aac,48000,2,2.94,16000,2.94,0.02116,0.173,False
+brandon_010,brandon,10,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM.aac,data/manual_16k/brandon/brandon_010.wav,aac,48000,2,2.23,16000,2.24,0.01806,0.135,False
+brandon_011,brandon,11,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (1).aac,data/manual_16k/brandon/brandon_011.wav,aac,48000,2,3.7,16000,3.71,0.0193,0.125,False
+brandon_012,brandon,12,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (2).aac,data/manual_16k/brandon/brandon_012.wav,aac,48000,2,3.5,16000,3.52,0.023,0.179,False
+brandon_013,brandon,13,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (3).aac,data/manual_16k/brandon/brandon_013.wav,aac,48000,2,4.56,16000,4.59,0.0202,0.156,False
+brandon_014,brandon,14,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM.aac,data/manual_16k/brandon/brandon_014.wav,aac,48000,2,2.42,16000,2.43,0.03292,0.31,False
+brandon_015,brandon,15,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (1).aac,data/manual_16k/brandon/brandon_015.wav,aac,48000,2,3.44,16000,3.46,0.03738,0.287,False
+brandon_016,brandon,16,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (2).aac,data/manual_16k/brandon/brandon_016.wav,aac,48000,2,3.25,16000,3.26,0.02314,0.244,False
+brandon_017,brandon,17,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (3).aac,data/manual_16k/brandon/brandon_017.wav,aac,48000,2,3.04,16000,3.05,0.03576,0.349,False
+brandon_018,brandon,18,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (4).aac,data/manual_16k/brandon/brandon_018.wav,aac,48000,2,2.29,16000,2.3,0.02272,0.262,False
+brandon_019,brandon,19,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.52 AM.aac,data/manual_16k/brandon/brandon_019.wav,aac,48000,2,4.13,16000,4.14,0.0213,0.174,False
+brandon_020,brandon,20,data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.52 AM (1).aac,data/manual_16k/brandon/brandon_020.wav,aac,48000,2,4.36,16000,4.37,0.02506,0.175,False
+juan_001,juan,1,data/raw/Juan/Voice 001.m4a,data/manual_16k/juan/juan_001.wav,aac,44100,1,3.46,16000,3.46,0.10336,0.974,False
+juan_002,juan,2,data/raw/Juan/Voice 002.m4a,data/manual_16k/juan/juan_002.wav,aac,44100,1,2.41,16000,2.41,0.1533,1.0,False
+juan_003,juan,3,data/raw/Juan/Voice 003.m4a,data/manual_16k/juan/juan_003.wav,aac,44100,1,2.72,16000,2.72,0.12409,0.989,False
+juan_004,juan,4,data/raw/Juan/Voice 004.m4a,data/manual_16k/juan/juan_004.wav,aac,44100,1,2.83,16000,2.83,0.11297,1.0,False
+juan_005,juan,5,data/raw/Juan/Voice 005.m4a,data/manual_16k/juan/juan_005.wav,aac,44100,1,3.34,16000,3.34,0.10815,1.0,False
+juan_006,juan,6,data/raw/Juan/Voice 006.m4a,data/manual_16k/juan/juan_006.wav,aac,44100,1,3.04,16000,3.04,0.16969,0.957,False
+juan_007,juan,7,data/raw/Juan/Voice 007.m4a,data/manual_16k/juan/juan_007.wav,aac,44100,1,5.74,16000,5.74,0.11037,1.0,False
+juan_008,juan,8,data/raw/Juan/Voice 008.m4a,data/manual_16k/juan/juan_008.wav,aac,44100,1,7.41,16000,7.41,0.11219,0.976,False
+juan_009,juan,9,data/raw/Juan/Voice 009.m4a,data/manual_16k/juan/juan_009.wav,aac,44100,1,7.96,16000,7.96,0.12574,1.0,False
+juan_010,juan,10,data/raw/Juan/Voice 010.m4a,data/manual_16k/juan/juan_010.wav,aac,44100,1,6.13,16000,6.13,0.11187,0.994,False
+juan_011,juan,11,data/raw/Juan/Voice 011.m4a,data/manual_16k/juan/juan_011.wav,aac,44100,1,6.76,16000,6.76,0.09973,1.0,False
+juan_012,juan,12,data/raw/Juan/Voice 012.m4a,data/manual_16k/juan/juan_012.wav,aac,44100,1,3.16,16000,3.16,0.11451,0.984,False
+juan_013,juan,13,data/raw/Juan/Voice 013.m4a,data/manual_16k/juan/juan_013.wav,aac,44100,1,3.13,16000,3.13,0.11189,0.962,False
+juan_014,juan,14,data/raw/Juan/Voice 014.m4a,data/manual_16k/juan/juan_014.wav,aac,44100,1,8.27,16000,8.27,0.11412,0.995,False
+juan_015,juan,15,data/raw/Juan/Voice 015.m4a,data/manual_16k/juan/juan_015.wav,aac,44100,1,7.48,16000,7.48,0.10339,1.0,False
+juan_016,juan,16,data/raw/Juan/Voice 016.m4a,data/manual_16k/juan/juan_016.wav,aac,44100,1,4.13,16000,4.13,0.11222,0.991,False
+juan_017,juan,17,data/raw/Juan/Voice 017.m4a,data/manual_16k/juan/juan_017.wav,aac,44100,1,3.62,16000,3.62,0.14492,0.983,False
+juan_018,juan,18,data/raw/Juan/Voice 018.m4a,data/manual_16k/juan/juan_018.wav,aac,44100,1,2.55,16000,2.55,0.12321,0.985,False
+juan_019,juan,19,data/raw/Juan/Voice 019.m4a,data/manual_16k/juan/juan_019.wav,aac,44100,1,4.16,16000,4.16,0.1367,1.0,False
+juan_020,juan,20,data/raw/Juan/Voice 020.m4a,data/manual_16k/juan/juan_020.wav,aac,44100,1,2.16,16000,2.16,0.17951,0.988,False
