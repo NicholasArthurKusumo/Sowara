@@ -1,0 +1,423 @@
+{
+  "catatan": "Referensi-atas Groq (tanpa prompt, language=id, temperature=0) pada data/splits/test.csv; bukan baseline resmi fine-tune.",
+  "models": {
+    "whisper-large-v3": {
+      "tanggal": "2026-12-10T10:14:50",
+      "test_lock_sha256": "824c1b70ac975f8e95d5504b48502774abb3bfece7fc805d7a4780adc5228ad3",
+      "gabungan": {
+        "n_klip": 15,
+        "jumlah_kata_ref": 86,
+        "jumlah_edit_strict": 22,
+        "jumlah_edit_ejaan": 21,
+        "wer_gabungan_strict": 0.2558139534883721,
+        "wer_gabungan_ejaan": 0.2441860465116279,
+        "wer_rata2_klip_strict": 0.24753246753246752,
+        "wer_rata2_klip_ejaan": 0.2341991341991342,
+        "brand_hit": 9,
+        "brand_total": 15,
+        "brand_accuracy": 0.6
+      },
+      "per_speaker": {
+        "arthur": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 25,
+          "jumlah_edit_strict": 8,
+          "jumlah_edit_ejaan": 7,
+          "wer_gabungan_strict": 0.32,
+          "wer_gabungan_ejaan": 0.28,
+          "wer_rata2_klip_strict": 0.3438095238095238,
+          "wer_rata2_klip_ejaan": 0.3038095238095238,
+          "brand_hit": 2,
+          "brand_total": 6,
+          "brand_accuracy": 0.3333333333333333
+        },
+        "brandon": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 26,
+          "jumlah_edit_strict": 4,
+          "jumlah_edit_ejaan": 4,
+          "wer_gabungan_strict": 0.15384615384615385,
+          "wer_gabungan_ejaan": 0.15384615384615385,
+          "wer_rata2_klip_strict": 0.12000000000000002,
+          "wer_rata2_klip_ejaan": 0.12000000000000002,
+          "brand_hit": 3,
+          "brand_total": 4,
+          "brand_accuracy": 0.75
+        },
+        "juan": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 35,
+          "jumlah_edit_strict": 10,
+          "jumlah_edit_ejaan": 10,
+          "wer_gabungan_strict": 0.2857142857142857,
+          "wer_gabungan_ejaan": 0.2857142857142857,
+          "wer_rata2_klip_strict": 0.27878787878787875,
+          "wer_rata2_klip_ejaan": 0.27878787878787875,
+          "brand_hit": 4,
+          "brand_total": 5,
+          "brand_accuracy": 0.8
+        }
+      },
+      "per_kategori": {
+        "batal": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 3,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.6,
+          "wer_gabungan_ejaan": 0.4,
+          "wer_rata2_klip_strict": 0.6,
+          "wer_rata2_klip_ejaan": 0.4,
+          "brand_hit": 0,
+          "brand_total": 1,
+          "brand_accuracy": 0.0
+        },
+        "bonus": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 2,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.3333333333333333,
+          "wer_gabungan_ejaan": 0.3333333333333333,
+          "wer_rata2_klip_strict": 0.3333333333333333,
+          "wer_rata2_klip_ejaan": 0.3333333333333333,
+          "brand_hit": 0,
+          "brand_total": 1,
+          "brand_accuracy": 0.0
+        },
+        "koreksi": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 11,
+          "jumlah_edit_strict": 5,
+          "jumlah_edit_ejaan": 5,
+          "wer_gabungan_strict": 0.45454545454545453,
+          "wer_gabungan_ejaan": 0.45454545454545453,
+          "wer_rata2_klip_strict": 0.45454545454545453,
+          "wer_rata2_klip_ejaan": 0.45454545454545453,
+          "brand_hit": 1,
+          "brand_total": 1,
+          "brand_accuracy": 1.0
+        },
+        "lain": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 0,
+          "jumlah_edit_ejaan": 0,
+          "wer_gabungan_strict": 0.0,
+          "wer_gabungan_ejaan": 0.0,
+          "wer_rata2_klip_strict": 0.0,
+          "wer_rata2_klip_ejaan": 0.0,
+          "brand_hit": 0,
+          "brand_total": 0,
+          "brand_accuracy": null
+        },
+        "multi": {
+          "n_klip": 3,
+          "jumlah_kata_ref": 28,
+          "jumlah_edit_strict": 7,
+          "jumlah_edit_ejaan": 7,
+          "wer_gabungan_strict": 0.25,
+          "wer_gabungan_ejaan": 0.25,
+          "wer_rata2_klip_strict": 0.2528138528138528,
+          "wer_rata2_klip_ejaan": 0.2528138528138528,
+          "brand_hit": 3,
+          "brand_total": 4,
+          "brand_accuracy": 0.75
+        },
+        "pendek": {
+          "n_klip": 2,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 2,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.3333333333333333,
+          "wer_gabungan_ejaan": 0.3333333333333333,
+          "wer_rata2_klip_strict": 0.3333333333333333,
+          "wer_rata2_klip_ejaan": 0.3333333333333333,
+          "brand_hit": 1,
+          "brand_total": 2,
+          "brand_accuracy": 0.5
+        },
+        "single": {
+          "n_klip": 3,
+          "jumlah_kata_ref": 14,
+          "jumlah_edit_strict": 2,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.14285714285714285,
+          "wer_gabungan_ejaan": 0.14285714285714285,
+          "wer_rata2_klip_strict": 0.13333333333333333,
+          "wer_rata2_klip_ejaan": 0.13333333333333333,
+          "brand_hit": 2,
+          "brand_total": 3,
+          "brand_accuracy": 0.6666666666666666
+        },
+        "stok_habis": {
+          "n_klip": 2,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 1,
+          "jumlah_edit_ejaan": 1,
+          "wer_gabungan_strict": 0.2,
+          "wer_gabungan_ejaan": 0.2,
+          "wer_rata2_klip_strict": 0.25,
+          "wer_rata2_klip_ejaan": 0.25,
+          "brand_hit": 1,
+          "brand_total": 2,
+          "brand_accuracy": 0.5
+        },
+        "ubah_jumlah": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 0,
+          "jumlah_edit_ejaan": 0,
+          "wer_gabungan_strict": 0.0,
+          "wer_gabungan_ejaan": 0.0,
+          "wer_rata2_klip_strict": 0.0,
+          "wer_rata2_klip_ejaan": 0.0,
+          "brand_hit": 1,
+          "brand_total": 1,
+          "brand_accuracy": 1.0
+        }
+      },
+      "terburuk_ejaan": [
+        {
+          "file": "juan_013",
+          "wer_ejaan": 0.6666666666666666,
+          "transcript_ref": "Gaga laku lima",
+          "hipotesis": "Gagal aku 5"
+        },
+        {
+          "file": "arthur_018",
+          "wer_ejaan": 0.5,
+          "transcript_ref": "Pepsodent abis",
+          "hipotesis": "Pepsoden abis."
+        },
+        {
+          "file": "juan_014",
+          "wer_ejaan": 0.45454545454545453,
+          "transcript_ref": "Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong",
+          "hipotesis": "Hai Hai kapal api aku 5 saset eh ganti jadi 3 saset dong"
+        },
+        {
+          "file": "arthur_015",
+          "wer_ejaan": 0.4,
+          "transcript_ref": "Pantene lima sachet ga jadi",
+          "hipotesis": "pentin 5 saset gak jadi"
+        },
+        {
+          "file": "brandon_002",
+          "wer_ejaan": 0.4,
+          "transcript_ref": "Pocari Sweat masuk dua botol",
+          "hipotesis": "Boka risuet masuk 2 botol"
+        }
+      ]
+    },
+    "whisper-large-v3-turbo": {
+      "tanggal": "2026-12-10T10:14:50",
+      "test_lock_sha256": "824c1b70ac975f8e95d5504b48502774abb3bfece7fc805d7a4780adc5228ad3",
+      "gabungan": {
+        "n_klip": 15,
+        "jumlah_kata_ref": 86,
+        "jumlah_edit_strict": 26,
+        "jumlah_edit_ejaan": 26,
+        "wer_gabungan_strict": 0.3023255813953488,
+        "wer_gabungan_ejaan": 0.3023255813953488,
+        "wer_rata2_klip_strict": 0.3225829725829726,
+        "wer_rata2_klip_ejaan": 0.3225829725829726,
+        "brand_hit": 6,
+        "brand_total": 15,
+        "brand_accuracy": 0.4
+      },
+      "per_speaker": {
+        "arthur": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 25,
+          "jumlah_edit_strict": 11,
+          "jumlah_edit_ejaan": 11,
+          "wer_gabungan_strict": 0.44,
+          "wer_gabungan_ejaan": 0.44,
+          "wer_rata2_klip_strict": 0.4704761904761905,
+          "wer_rata2_klip_ejaan": 0.4704761904761905,
+          "brand_hit": 1,
+          "brand_total": 6,
+          "brand_accuracy": 0.16666666666666666
+        },
+        "brandon": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 26,
+          "jumlah_edit_strict": 5,
+          "jumlah_edit_ejaan": 5,
+          "wer_gabungan_strict": 0.19230769230769232,
+          "wer_gabungan_ejaan": 0.19230769230769232,
+          "wer_rata2_klip_strict": 0.18666666666666668,
+          "wer_rata2_klip_ejaan": 0.18666666666666668,
+          "brand_hit": 2,
+          "brand_total": 4,
+          "brand_accuracy": 0.5
+        },
+        "juan": {
+          "n_klip": 5,
+          "jumlah_kata_ref": 35,
+          "jumlah_edit_strict": 10,
+          "jumlah_edit_ejaan": 10,
+          "wer_gabungan_strict": 0.2857142857142857,
+          "wer_gabungan_ejaan": 0.2857142857142857,
+          "wer_rata2_klip_strict": 0.3106060606060606,
+          "wer_rata2_klip_ejaan": 0.3106060606060606,
+          "brand_hit": 3,
+          "brand_total": 5,
+          "brand_accuracy": 0.6
+        }
+      },
+      "per_kategori": {
+        "batal": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 4,
+          "jumlah_edit_ejaan": 4,
+          "wer_gabungan_strict": 0.8,
+          "wer_gabungan_ejaan": 0.8,
+          "wer_rata2_klip_strict": 0.8,
+          "wer_rata2_klip_ejaan": 0.8,
+          "brand_hit": 0,
+          "brand_total": 1,
+          "brand_accuracy": 0.0
+        },
+        "bonus": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 1,
+          "jumlah_edit_ejaan": 1,
+          "wer_gabungan_strict": 0.16666666666666666,
+          "wer_gabungan_ejaan": 0.16666666666666666,
+          "wer_rata2_klip_strict": 0.16666666666666666,
+          "wer_rata2_klip_ejaan": 0.16666666666666666,
+          "brand_hit": 0,
+          "brand_total": 1,
+          "brand_accuracy": 0.0
+        },
+        "koreksi": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 11,
+          "jumlah_edit_strict": 4,
+          "jumlah_edit_ejaan": 4,
+          "wer_gabungan_strict": 0.36363636363636365,
+          "wer_gabungan_ejaan": 0.36363636363636365,
+          "wer_rata2_klip_strict": 0.36363636363636365,
+          "wer_rata2_klip_ejaan": 0.36363636363636365,
+          "brand_hit": 1,
+          "brand_total": 1,
+          "brand_accuracy": 1.0
+        },
+        "lain": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 0,
+          "jumlah_edit_ejaan": 0,
+          "wer_gabungan_strict": 0.0,
+          "wer_gabungan_ejaan": 0.0,
+          "wer_rata2_klip_strict": 0.0,
+          "wer_rata2_klip_ejaan": 0.0,
+          "brand_hit": 0,
+          "brand_total": 0,
+          "brand_accuracy": null
+        },
+        "multi": {
+          "n_klip": 3,
+          "jumlah_kata_ref": 28,
+          "jumlah_edit_strict": 7,
+          "jumlah_edit_ejaan": 7,
+          "wer_gabungan_strict": 0.25,
+          "wer_gabungan_ejaan": 0.25,
+          "wer_rata2_klip_strict": 0.2528138528138528,
+          "wer_rata2_klip_ejaan": 0.2528138528138528,
+          "brand_hit": 3,
+          "brand_total": 4,
+          "brand_accuracy": 0.75
+        },
+        "pendek": {
+          "n_klip": 2,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 2,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.3333333333333333,
+          "wer_gabungan_ejaan": 0.3333333333333333,
+          "wer_rata2_klip_strict": 0.3333333333333333,
+          "wer_rata2_klip_ejaan": 0.3333333333333333,
+          "brand_hit": 1,
+          "brand_total": 2,
+          "brand_accuracy": 0.5
+        },
+        "single": {
+          "n_klip": 3,
+          "jumlah_kata_ref": 14,
+          "jumlah_edit_strict": 6,
+          "jumlah_edit_ejaan": 6,
+          "wer_gabungan_strict": 0.42857142857142855,
+          "wer_gabungan_ejaan": 0.42857142857142855,
+          "wer_rata2_klip_strict": 0.4166666666666667,
+          "wer_rata2_klip_ejaan": 0.4166666666666667,
+          "brand_hit": 0,
+          "brand_total": 3,
+          "brand_accuracy": 0.0
+        },
+        "stok_habis": {
+          "n_klip": 2,
+          "jumlah_kata_ref": 5,
+          "jumlah_edit_strict": 2,
+          "jumlah_edit_ejaan": 2,
+          "wer_gabungan_strict": 0.4,
+          "wer_gabungan_ejaan": 0.4,
+          "wer_rata2_klip_strict": 0.41666666666666663,
+          "wer_rata2_klip_ejaan": 0.41666666666666663,
+          "brand_hit": 0,
+          "brand_total": 2,
+          "brand_accuracy": 0.0
+        },
+        "ubah_jumlah": {
+          "n_klip": 1,
+          "jumlah_kata_ref": 6,
+          "jumlah_edit_strict": 0,
+          "jumlah_edit_ejaan": 0,
+          "wer_gabungan_strict": 0.0,
+          "wer_gabungan_ejaan": 0.0,
+          "wer_rata2_klip_strict": 0.0,
+          "wer_rata2_klip_ejaan": 0.0,
+          "brand_hit": 1,
+          "brand_total": 1,
+          "brand_accuracy": 1.0
+        }
+      },
+      "terburuk_ejaan": [
+        {
+          "file": "arthur_015",
+          "wer_ejaan": 0.8,
+          "transcript_ref": "Pantene lima sachet ga jadi",
+          "hipotesis": "Pentin 5 saset tidak terjadi"
+        },
+        {
+          "file": "juan_013",
+          "wer_ejaan": 0.6666666666666666,
+          "transcript_ref": "Gaga laku lima",
+          "hipotesis": "Gagal aku lima"
+        },
+        {
+          "file": "arthur_005",
+          "wer_ejaan": 0.6,
+          "transcript_ref": "Ultra Milk laku lima kotak",
+          "hipotesis": "Ultramilk, aku lima kotak"
+        },
+        {
+          "file": "arthur_018",
+          "wer_ejaan": 0.5,
+          "transcript_ref": "Pepsodent abis",
+          "hipotesis": "Pepsoden abis"
+        },
+        {
+          "file": "brandon_002",
+          "wer_ejaan": 0.4,
+          "transcript_ref": "Pocari Sweat masuk dua botol",
+          "hipotesis": "Buka risuet masuk 2 botol"
+        }
+      ]
+    }
+  }
+}
