@@ -1,0 +1,61 @@
+file,speaker,kategori,split,transcript_ref,transcript_skrip,audio_path,alasan_seleksi
+arthur_001,arthur,single,train,Sarimi laku tiga bungkus,Sarimi laku tiga bungkus,data/manual_16k_numbered/arthur/arthur_001.wav,sisa (train)
+arthur_002,arthur,single,train,Le Minerale masuk satu dus,Le Minerale masuk satu dus,data/manual_16k_numbered/arthur/arthur_002.wav,sisa (train)
+arthur_003,arthur,single,val,Gulaku laku satu kilo,Gulaku laku satu kilo,data/manual_16k_numbered/arthur/arthur_003.wav,val: kategori single belum ada di val speaker ini
+arthur_004,arthur,single,train,Good Day masuk dua renceng,Good Day masuk dua renceng,data/manual_16k_numbered/arthur/arthur_004.wav,sisa (train)
+arthur_005,arthur,single,test,Ultra Milk laku lima kotak,Ultra Milk laku lima kotak,data/manual_16k_numbered/arthur/arthur_005.wav,cakupan kategori single
+arthur_006,arthur,single,train,Gudang Garam satu slop masuk,Gudang Garam satu slop masuk,data/manual_16k_numbered/arthur/arthur_006.wav,sisa (train)
+arthur_007,arthur,single,train,Rinso dua bungkus laku,Rinso dua bungkus laku,data/manual_16k_numbered/arthur/arthur_007.wav,sisa (train)
+arthur_008,arthur,multi,val,Supermi dua sama Pop Mie tiga laku,Supermi dua sama Pop Mie tiga laku,data/manual_16k_numbered/arthur/arthur_008.wav,val: kategori multi belum ada di val speaker ini
+arthur_009,arthur,multi,train,Telur satu kilo dan Minyakita dua liter laku,Telur satu kilo dan Minyakita dua liter laku,data/manual_16k_numbered/arthur/arthur_009.wav,sisa (train)
+arthur_010,arthur,multi,train,Teh Pucuk dua botol Oreo tiga bungkus masuk,Teh Pucuk dua botol Oreo tiga bungkus masuk,data/manual_16k_numbered/arthur/arthur_010.wav,sisa (train)
+arthur_011,arthur,multi,test,Sunlight satu botol Molto dua sachet laku,Sunlight satu botol Molto dua sachet laku,data/manual_16k_numbered/arthur/arthur_011.wav,cakupan kategori multi
+arthur_012,arthur,pendek,val,Mi Sedap dua laku,Sedaap dua laku,data/manual_16k_numbered/arthur/arthur_012.wav,val: kategori pendek belum ada di val speaker ini
+arthur_013,arthur,pendek,train,Sania dua laku,Sania laku dua,data/manual_16k_numbered/arthur/arthur_013.wav,sisa (train)
+arthur_014,arthur,koreksi,train,Oreo laku tiga bungkus eh dua bungkus deng,Oreo laku tiga bungkus eh dua bungkus deng,data/manual_16k_numbered/arthur/arthur_014.wav,sisa (train)
+arthur_015,arthur,batal,test,Pantene lima sachet ga jadi,Pantene lima sachet ga jadi,data/manual_16k_numbered/arthur/arthur_015.wav,cakupan kategori batal
+arthur_016,arthur,bonus,test,Beli dua bungkus Sarimi gratis satu,Beli dua bungkus Sarimi gratis satu,data/manual_16k_numbered/arthur/arthur_016.wav,cakupan kategori bonus
+arthur_017,arthur,ubah_jumlah,train,Stok Le Minerale jadi dua belas dus,Stok Le Minerale jadi dua belas dus,data/manual_16k_numbered/arthur/arthur_017.wav,sisa (train)
+arthur_018,arthur,stok_habis,test,Pepsodent abis,Pepsodent habis,data/manual_16k_numbered/arthur/arthur_018.wav,cakupan kategori stok_habis
+arthur_019,arthur,lain,train,Es jeruk laku satu gelas,Es jeruk laku satu gelas,data/manual_16k_numbered/arthur/arthur_019.wav,sisa (train)
+arthur_020,arthur,lain,excluded,Tahu bulat laku lima ribu,Tahu bulat laku lima ribu,data/manual_16k_numbered/arthur/arthur_020.wav,exclude_reason=uang
+brandon_001,brandon,single,train,Pop Mie laku satu cup,Pop Mie laku satu cup,data/manual_16k_numbered/brandon/brandon_001.wav,sisa (train)
+brandon_002,brandon,single,test,Pocari Sweat masuk dua botol,Pocari Sweat masuk dua botol,data/manual_16k_numbered/brandon/brandon_002.wav,isi slot seeded (single)
+brandon_003,brandon,single,train,Segitiga Biru laku dua kilo,Segitiga Biru laku dua kilo,data/manual_16k_numbered/brandon/brandon_003.wav,sisa (train)
+brandon_004,brandon,single,train,Luwak masuk tiga sachet,Luwak masuk tiga sachet,data/manual_16k_numbered/brandon/brandon_004.wav,sisa (train)
+brandon_005,brandon,single,train,Dancow laku satu kaleng,Dancow laku satu kaleng,data/manual_16k_numbered/brandon/brandon_005.wav,sisa (train)
+brandon_006,brandon,single,val,Djarum Super tiga bungkus laku,Djarum Super tiga bungkus laku,data/manual_16k_numbered/brandon/brandon_006.wav,val: kategori single belum ada di val speaker ini
+brandon_007,brandon,single,train,Close Up dua tube laku,Close Up dua tube laku,data/manual_16k_numbered/brandon/brandon_007.wav,sisa (train)
+brandon_008,brandon,multi,val,Indomie soto tiga dan Sarimi ayam bawang dua laku,Indomie soto tiga dan Sarimi ayam bawang dua laku,data/manual_16k_numbered/brandon/brandon_008.wav,val: kategori multi belum ada di val speaker ini
+brandon_009,brandon,multi,test,Telur dua kilo sama beras Topi Koki lima kilo masuk,Telur dua kilo sama beras Topi Koki lima kilo masuk,data/manual_16k_numbered/brandon/brandon_009.wav,isi slot seeded (multi)
+brandon_010,brandon,multi,train,Coca-Cola satu dus Sprite dua botol laku,Coca-Cola satu dus Sprite dua botol laku,data/manual_16k_numbered/brandon/brandon_010.wav,sisa (train)
+brandon_011,brandon,multi,train,Tango dua bungkus Qtela tiga bungkus masuk,Tango dua bungkus Qtela tiga bungkus masuk,data/manual_16k_numbered/brandon/brandon_011.wav,sisa (train)
+brandon_012,brandon,pendek,test,Fortune dua laku,Fortune dua laku,data/manual_16k_numbered/brandon/brandon_012.wav,cakupan kategori pendek
+brandon_013,brandon,pendek,val,Lifebuoy laku dua,Lifebuoy laku dua,data/manual_16k_numbered/brandon/brandon_013.wav,val: kategori pendek belum ada di val speaker ini
+brandon_014,brandon,koreksi,train,Silverqueen laku lima batang eh tiga batang deng,Silverqueen laku lima batang eh tiga batang deng,data/manual_16k_numbered/brandon/brandon_014.wav,sisa (train)
+brandon_015,brandon,batal,train,"Yang tadi ga jadi, ga jadi",Yang tadi ga jadi,data/manual_16k_numbered/brandon/brandon_015.wav,sisa (train)
+brandon_016,brandon,bonus,train,Taro laku dua bungkus gratis satu,Taro laku dua bungkus gratis satu,data/manual_16k_numbered/brandon/brandon_016.wav,sisa (train)
+brandon_017,brandon,ubah_jumlah,train,Stok gula pasir jadi sepuluh kilo,Stok gula pasir jadi sepuluh kilo,data/manual_16k_numbered/brandon/brandon_017.wav,sisa (train)
+brandon_018,brandon,stok_habis,test,Aduh Aqua habis,Aqua habis,data/manual_16k_numbered/brandon/brandon_018.wav,isi slot seeded (stok_habis)
+brandon_019,brandon,lain,train,Nasi uduk laku satu bungkus,Nasi uduk laku satu bungkus,data/manual_16k_numbered/brandon/brandon_019.wav,sisa (train)
+brandon_020,brandon,lain,test,Kopi Gayo masuk dua bungkus,Kopi Gayo masuk dua bungkus,data/manual_16k_numbered/brandon/brandon_020.wav,cakupan kategori lain
+juan_001,juan,single,train,Indomie kari ayam laku lima bungkus,Indomie kari ayam laku lima bungkus,data/manual_16k_numbered/juan/juan_001.wav,sisa (train)
+juan_002,juan,single,test,Aqua laku satu galon,Aqua laku satu galon,data/manual_16k_numbered/juan/juan_002.wav,isi slot seeded (single)
+juan_003,juan,single,train,Filma masuk dua liter,Filma masuk dua liter,data/manual_16k_numbered/juan/juan_003.wav,sisa (train)
+juan_004,juan,single,train,Nescafe laku tiga sachet,Nescafe laku tiga sachet,data/manual_16k_numbered/juan/juan_004.wav,sisa (train)
+juan_005,juan,single,train,Frisian Flag masuk dua kaleng,Frisian Flag masuk dua kaleng,data/manual_16k_numbered/juan/juan_005.wav,sisa (train)
+juan_006,juan,single,val,Dji Sam Soe dua bungkus laku,Dji Sam Soe dua bungkus laku,data/manual_16k_numbered/juan/juan_006.wav,val: kategori single belum ada di val speaker ini
+juan_007,juan,single,train,Wipol satu botol masuk,Wipol satu botol masuk,data/manual_16k_numbered/juan/juan_007.wav,sisa (train)
+juan_008,juan,multi,train,Indomie goreng dua dan Mie Sedaap goreng tiga laku,Indomie goreng dua dan Mie Sedaap goreng tiga laku,data/manual_16k_numbered/juan/juan_008.wav,sisa (train)
+juan_009,juan,multi,test,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku,data/manual_16k_numbered/juan/juan_009.wav,isi slot seeded (multi)
+juan_010,juan,multi,train,Roma satu renceng dan Beng lima bungkus masuk,Roma satu renceng Beng-Beng lima bungkus masuk,data/manual_16k_numbered/juan/juan_010.wav,sisa (train)
+juan_011,juan,multi,val,Pop Ice dua renceng Marimas tiga renceng laku,Pop Ice dua renceng Marimas tiga renceng laku,data/manual_16k_numbered/juan/juan_011.wav,val: kategori multi belum ada di val speaker ini
+juan_012,juan,pendek,val,ABC tiga masuk,ABC tiga masuk,data/manual_16k_numbered/juan/juan_012.wav,val: kategori pendek belum ada di val speaker ini
+juan_013,juan,pendek,test,Gaga laku lima,Gaga laku lima,data/manual_16k_numbered/juan/juan_013.wav,isi slot seeded (pendek)
+juan_014,juan,koreksi,test,"Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong","Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong",data/manual_16k_numbered/juan/juan_014.wav,cakupan kategori koreksi
+juan_015,juan,batal,train,Gas melon satu tabung ga jadi deh,Gas melon satu tabung ga jadi deng,data/manual_16k_numbered/juan/juan_015.wav,sisa (train)
+juan_016,juan,bonus,train,Nescafe promo beli tiga gratis satu,Nescafe promo beli tiga gratis satu,data/manual_16k_numbered/juan/juan_016.wav,sisa (train)
+juan_017,juan,ubah_jumlah,test,Stok Indomie goreng jadi dua dus,Stok Indomie goreng jadi dua dus,data/manual_16k_numbered/juan/juan_017.wav,cakupan kategori ubah_jumlah
+juan_018,juan,stok_habis,train,Minyak goreng abis,Minyak goreng habis,data/manual_16k_numbered/juan/juan_018.wav,sisa (train)
+juan_019,juan,lain,train,Kopi hitam laku satu gelas,Kopi hitam laku satu gelas,data/manual_16k_numbered/juan/juan_019.wav,sisa (train)
+juan_020,juan,lain,excluded,Telur gulung laku dua ribu,Telur gulung laku dua ribu,data/manual_16k_numbered/juan/juan_020.wav,exclude_reason=uang

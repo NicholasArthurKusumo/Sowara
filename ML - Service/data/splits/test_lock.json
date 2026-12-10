@@ -1,0 +1,22 @@
+{
+  "seed": 42,
+  "files": [
+    "arthur_005",
+    "arthur_011",
+    "arthur_015",
+    "arthur_016",
+    "arthur_018",
+    "brandon_002",
+    "brandon_009",
+    "brandon_012",
+    "brandon_018",
+    "brandon_020",
+    "juan_002",
+    "juan_009",
+    "juan_013",
+    "juan_014",
+    "juan_017"
+  ],
+  "sha256": "824c1b70ac975f8e95d5504b48502774abb3bfece7fc805d7a4780adc5228ad3",
+  "sha256_definisi": "sha256 dari daftar file test terurut, digabung dengan '\\n' (UTF-8)"
+}
