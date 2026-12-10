@@ -1,0 +1,42 @@
+{
+  "catatan": "Rescore dari hipotesis tersimpan (tanpa API). WER ortografi = pendamping post-hoc.",
+  "alias_ortografi": {
+    "kg": "kilo",
+    "saset": "sachet",
+    "ultramilk": "ultra milk"
+  },
+  "models": {
+    "whisper-large-v3": {
+      "n_klip": 15,
+      "jumlah_kata_ref": 86,
+      "jumlah_edit_strict": 22,
+      "wer_strict": 0.2558139534883721,
+      "wer_rata2_klip_strict": 0.24753246753246752,
+      "jumlah_edit_ejaan": 21,
+      "wer_ejaan": 0.2441860465116279,
+      "wer_rata2_klip_ejaan": 0.2341991341991342,
+      "jumlah_edit_ortografi": 13,
+      "wer_ortografi": 0.1511627906976744,
+      "wer_rata2_klip_ortografi": 0.17376623376623376,
+      "brand_hit": 9,
+      "brand_total": 15,
+      "brand_accuracy": 0.6
+    },
+    "whisper-large-v3-turbo": {
+      "n_klip": 15,
+      "jumlah_kata_ref": 86,
+      "jumlah_edit_strict": 26,
+      "wer_strict": 0.3023255813953488,
+      "wer_rata2_klip_strict": 0.3225829725829726,
+      "jumlah_edit_ejaan": 26,
+      "wer_ejaan": 0.3023255813953488,
+      "wer_rata2_klip_ejaan": 0.3225829725829726,
+      "jumlah_edit_ortografi": 16,
+      "wer_ortografi": 0.18604651162790697,
+      "wer_rata2_klip_ortografi": 0.23548340548340546,
+      "brand_hit": 6,
+      "brand_total": 15,
+      "brand_accuracy": 0.4
+    }
+  }
+}

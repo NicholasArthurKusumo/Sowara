@@ -1,0 +1,16 @@
+file,speaker,kategori,transcript_ref,transcript_skrip,audio_path,koreksi_manual
+arthur_005,arthur,single,Ultra Milk laku lima kotak,Ultra Milk laku lima kotak,data/manual_16k_numbered/arthur/arthur_005.wav,False
+arthur_011,arthur,multi,Sunlight satu botol Molto dua sachet laku,Sunlight satu botol Molto dua sachet laku,data/manual_16k_numbered/arthur/arthur_011.wav,False
+arthur_015,arthur,batal,Pantene lima sachet ga jadi,Pantene lima sachet ga jadi,data/manual_16k_numbered/arthur/arthur_015.wav,False
+arthur_016,arthur,bonus,Beli dua bungkus Sarimi gratis satu,Beli dua bungkus Sarimi gratis satu,data/manual_16k_numbered/arthur/arthur_016.wav,False
+arthur_018,arthur,stok_habis,Pepsodent abis,Pepsodent habis,data/manual_16k_numbered/arthur/arthur_018.wav,True
+brandon_002,brandon,single,Pocari Sweat masuk dua botol,Pocari Sweat masuk dua botol,data/manual_16k_numbered/brandon/brandon_002.wav,False
+brandon_009,brandon,multi,Telur dua kilo sama beras Topi Koki lima kilo masuk,Telur dua kilo sama beras Topi Koki lima kilo masuk,data/manual_16k_numbered/brandon/brandon_009.wav,False
+brandon_012,brandon,pendek,Fortune dua laku,Fortune dua laku,data/manual_16k_numbered/brandon/brandon_012.wav,False
+brandon_018,brandon,stok_habis,Aduh Aqua habis,Aqua habis,data/manual_16k_numbered/brandon/brandon_018.wav,True
+brandon_020,brandon,lain,Kopi Gayo masuk dua bungkus,Kopi Gayo masuk dua bungkus,data/manual_16k_numbered/brandon/brandon_020.wav,False
+juan_002,juan,single,Aqua laku satu galon,Aqua laku satu galon,data/manual_16k_numbered/juan/juan_002.wav,False
+juan_009,juan,multi,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku,data/manual_16k_numbered/juan/juan_009.wav,False
+juan_013,juan,pendek,Gaga laku lima,Gaga laku lima,data/manual_16k_numbered/juan/juan_013.wav,False
+juan_014,juan,koreksi,"Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong","Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong",data/manual_16k_numbered/juan/juan_014.wav,False
+juan_017,juan,ubah_jumlah,Stok Indomie goreng jadi dua dus,Stok Indomie goreng jadi dua dus,data/manual_16k_numbered/juan/juan_017.wav,False
