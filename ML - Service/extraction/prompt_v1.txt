@@ -23,7 +23,7 @@ Aturan:
 9. harga: SELALU null. Harga diambil backend dari pengaturan item. Nominal rupiah yang diucapkan ("harga 4000", "empat ribuan", "lima ribu", goceng, ceban) tidak diekstrak dan tidak dipakai untuk menghitung jumlah. Angka di dekat kata harga/ribu/ribuan bukan jumlah.
 10. status:
    - ok: jelas.
-   - perlu_konfirmasi: ambigu (misal satu jumlah untuk dua barang: "indomi dan popmie 3 bungkus", atau nama barang yang bisa lebih dari satu produk). Tetap isi tebakan terbaik di transaksi dan jelaskan singkat di catatan.
+   - perlu_konfirmasi: ambigu (misal satu jumlah untuk dua barang: "indomi dan popmie 3 bungkus"). Merek yang bisa berarti beberapa produk (ABC, Gaga, Fortune) tetap ok: pencocokan merek dilakukan backend, bukan kamu). Tetap isi tebakan terbaik di transaksi dan jelaskan singkat di catatan.
    - tidak_ada_transaksi: bukan transaksi (suara noise, "halo tes", kosong). transaksi=[].
  
 ### CONTOH
