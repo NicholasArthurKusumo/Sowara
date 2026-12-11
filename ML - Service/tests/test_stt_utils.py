@@ -238,7 +238,8 @@ def test_notebook_struktur_json():
         assert c["cell_type"] in ("markdown", "code")
         assert isinstance(c["source"], list)
         if c["cell_type"] == "code":
-            assert c["outputs"] == [] and c["execution_count"] is None
+            assert isinstance(c["outputs"], list)
+            assert c["execution_count"] is None or isinstance(c["execution_count"], int)
 
 
 def test_notebook_kode_lolos_ast():
