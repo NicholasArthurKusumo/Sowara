@@ -1,9 +1,11 @@
-# Layanan STT Sowara (scripts/infer.py). Versi = yang terpasang di .venv laptop.
-# torch yang dipakai build CPU (2.15.0+cpu):
-#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0
 transformers==5.27.0
 peft==0.22.0
 numpy==2.5.5
 soundfile==0.14.0
 librosa==1.0.1
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+av==19.0.2

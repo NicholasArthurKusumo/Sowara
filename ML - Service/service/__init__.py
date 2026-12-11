@@ -1,0 +1,1 @@
+"""Layanan API STT Sowara."""
