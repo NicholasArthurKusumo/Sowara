@@ -1,0 +1,23 @@
+[
+  {
+    "tag": "baseline_small",
+    "waktu": "2026-12-10T04:49:55",
+    "checkpoint": "openai/whisper-small",
+    "force": false,
+    "catatan": ""
+  },
+  {
+    "tag": "final_lora_r16_k10_seed42",
+    "waktu": "2026-12-10T05:26:27",
+    "checkpoint": "/content/drive/MyDrive/Sowara/checkpoints/lora_r16_k10_seed42/checkpoint-800",
+    "force": false,
+    "catatan": ""
+  },
+  {
+    "tag": "final_lora_r16_k0_seed42",
+    "waktu": "2026-12-11T08:17:50",
+    "checkpoint": "/content/drive/MyDrive/Sowara/checkpoints/lora_r16_k0_seed42/checkpoint-600",
+    "force": false,
+    "catatan": ""
+  }
+]
