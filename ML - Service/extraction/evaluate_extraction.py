@@ -318,6 +318,8 @@ def main(argv=None):
                     help="ignore satuan (the synthetic gold fills in units that were never spoken)")
     ap.add_argument("--lenient-batal-target", action="store_true",
                     help="treat target null and 'terakhir' as equal for jenis batal")
+    ap.add_argument("--only-predicted", action="store_true",
+                    help="score only sentences that have a prediction (for a --sample run)")
     ap.add_argument("--out-json")
     ap.add_argument("--errors-csv")
     a = ap.parse_args(argv)
@@ -326,7 +328,12 @@ def main(argv=None):
     gold = load_gold(a.gold, splits, a.split_file)
     if not gold:
         sys.exit("No gold rows after filtering. Check --gold and --split.")
-    summary, errors = evaluate(gold, load_preds(a.pred), a.skip_satuan, a.lenient_batal_target)
+    preds = load_preds(a.pred)
+    if a.only_predicted:
+        gold = [g for g in gold if g["file"] in preds]
+        if not gold:
+            sys.exit("No gold row has a prediction. Check --pred.")
+    summary, errors = evaluate(gold, preds, a.skip_satuan, a.lenient_batal_target)
     print_report(summary)
     if a.out_json:
         with open(a.out_json, "w", encoding="utf-8") as fh:
