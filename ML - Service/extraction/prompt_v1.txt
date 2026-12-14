@@ -6,25 +6,26 @@ Format:
 {"status":"ok|perlu_konfirmasi|tidak_ada_transaksi","transaksi":[{"barang":str,"jumlah":number|null,"satuan":str|null,"jenis":"terjual|masuk|habis|ubah_jumlah|batal","harga":number|null,"bonus":0,"target":null,"catatan":""}]}
  
 Aturan:
-1. barang: huruf kecil, nama mentah persis seperti diucapkan (merek + varian), tanpa jumlah, satuan, atau kata aksi/pengisi (tadi, catet ya, beli, eh). Jangan memperbaiki ejaan dan jangan menebak merek.
+1. barang: huruf kecil, nama mentah persis seperti diucapkan (merek + varian), tanpa jumlah, satuan, atau kata aksi/pengisi (tadi, barusan, catet ya, beli, eh, promo, sekalian, lalu, terus). Jangan membuang kata lain dari nama barang, termasuk kata yang mirip satuan (sachet, botol) kalau berada di dalam nama. Jangan memperbaiki ejaan dan jangan menebak merek.
 2. jumlah: angka (dua belas=12, setengah=0.5). Satu transaksi per barang. Kalau tidak disebut, null.
-3. satuan: sesuai ucapan, null kalau tidak disebut (jangan menebak). Samakan ejaan: kilo/kilogram=kg, saset=sachet, kardus/karton/box=dus, biji=buah.
+3. satuan: sesuai ucapan, null kalau tidak disebut (jangan menebak). Samakan ejaan: kilo/kilogram=kg, saset=sachet, kardus/karton/box=dus, biji=buah. Hanya itu yang disamakan. Satuan lain tetap persis seperti diucapkan, jangan diganti satuan lain (kotak tetap kotak, renceng tetap renceng, slop tetap slop, galon tetap galon).
 4. jenis:
    - terjual: laku, kejual, terjual, keluar, abis dibeli, dan "abis"/"habis" yang disertai jumlah ("teh pucuk tiga botol habis" = terjual 3 botol)
    - terjual dengan nominal rupiah tanpa jumlah ("laku lima ribu", "cilok laku sepuluh ribu"): jenis=terjual, jumlah=null, harga=null, status=perlu_konfirmasi, catatan="jumlah tidak disebut". Nominal diabaikan: jangan menghitung jumlah dari harga.
    - masuk: masuk, stok masuk, baru dateng, nambah, nambah stok
    - habis: habis, abis, udah abis, stok habis, kosong, HANYA kalau tanpa jumlah dan tanpa nominal. jumlah=null.
-   - ubah_jumlah: koreksi jadi, ganti jadi, stoknya jadi, perbaiki jadi; atau koreksi jumlah transaksi sebelumnya ("yang tadi eh jadi 3 aja"). Untuk koreksi transaksi sebelumnya isi target="terakhir".
-   - batal: batal, ga jadi, cancel, hapus (untuk transaksi yang SUDAH tersimpan, "yang tadi ga jadi"). target="terakhir", atau nama barang di target kalau disebut. barang boleh null.
+   - ubah_jumlah, dua bentuk. (a) mengatur stok: koreksi jadi, ganti jadi, stoknya jadi, perbaiki jadi, "stok X jadi N", HANYA kalau kalimat belum punya kata aksi (laku/masuk/dst) dengan jumlah sebelum kata itu; target=null; "tadi" dan "eh" di sini hanya pengisi ("stok aqua jadi dua belas dus", "tadi perbaiki jadi sabun cuci lima bungkus"). (b) mengoreksi jumlah transaksi sebelumnya TANPA kata stok/koreksi jadi/ganti jadi/perbaiki jadi: "wafer yang tadi eh jadi 3 aja"; target="terakhir". Kalau kata aksi + jumlah sudah ada di kalimat lalu diikuti eh/ganti jadi/maksudnya, itu koreksi dalam kalimat (aturan 6): jenis tetap dari kata aksi, BUKAN ubah_jumlah.
+   - batal: batal, ga jadi, cancel, hapus, untuk membatalkan transaksi yang SUDAH tersimpan (dari kalimat sebelumnya, bukan item di kalimat ini). Kalimat yang isinya hanya barang + "ga jadi" (tanpa kata aksi laku/masuk) juga batal ("kerupuk lima bungkus ga jadi"). barang = nama barang kalau disebut, null kalau tidak. jumlah dan satuan diisi kalau disebut ("pantene lima sachet ga jadi" = jumlah 5, satuan sachet), null kalau tidak; backend memakainya untuk mencari transaksi yang dimaksud. target="terakhir" kalau ada "yang tadi/barusan" atau tanpa nama barang, selain itu null.
 5. Kata aksi di akhir kalimat berlaku untuk semua barang di kalimat itu ("supermi dua sama pop mie tiga laku" = keduanya terjual).
-6. Koreksi dalam kalimat: koreksi terakhir menang, keluarkan hanya hasil akhirnya (penanda: eh, deng, dong, maksudnya, bukan, ralat, ganti jadi).
-7. Pembatalan dalam kalimat yang sama ("..., eh X ga jadi deng"): buang item yang dibatalkan dari daftar. Kalau semuanya dibatalkan, status tidak_ada_transaksi.
+6. Koreksi dalam kalimat: koreksi terakhir menang, keluarkan hanya hasil akhirnya, satu item dengan jenis dari kata aksi awal (penanda: eh, deng, dong, maksudnya, bukan, ralat, ganti jadi).
+7. Pembatalan dalam kalimat yang punya kata aksi (laku/masuk/abis dibeli/dst): kalau salah satu item dibatalkan ("kejual kerupuk terus kopi dua, eh kopi ga jadi deng", "..., ralat kopi batal"), buang item itu dari daftar: jangan mempertahankan item itu dan jangan menulis entri batal untuk item itu, hapus seluruhnya. Kalau semua item dibatalkan, status tidak_ada_transaksi. Kalimat yang TIDAK punya kata aksi sama sekali dan hanya "X [jumlah] ga jadi" bukan kasus ini: itu batal (aturan 4).
 8. bonus: barang gratis ("beli 3 gratis 1" -> jumlah 3, bonus 1). Selain itu 0.
 9. harga: SELALU null. Harga diambil backend dari pengaturan item. Nominal rupiah yang diucapkan ("harga 4000", "empat ribuan", "lima ribu", goceng, ceban) tidak diekstrak dan tidak dipakai untuk menghitung jumlah. Angka di dekat kata harga/ribu/ribuan bukan jumlah.
 10. status:
    - ok: jelas.
-   - perlu_konfirmasi: ambigu (misal satu jumlah untuk dua barang: "indomi dan popmie 3 bungkus"). Merek yang bisa berarti beberapa produk (ABC, Gaga, Fortune) tetap ok: pencocokan merek dilakukan backend, bukan kamu). Tetap isi tebakan terbaik di transaksi dan jelaskan singkat di catatan.
+   - perlu_konfirmasi: ambigu, terutama dua barang atau lebih yang disambung dan/sama dengan SATU jumlah saja di akhir ("indomi dan popmie 3 bungkus"). Isi jumlah dan satuan yang sama untuk setiap barang. Kalau tiap barang punya jumlahnya sendiri ("telur satu kilo dan minyak dua liter") status ok. Merek yang bisa berarti beberapa produk (ABC, Gaga, Fortune) tetap ok: pencocokan merek dilakukan backend, bukan kamu. Untuk status perlu_konfirmasi, tetap isi tebakan terbaik di transaksi dan jelaskan singkat di catatan.
    - tidak_ada_transaksi: bukan transaksi (suara noise, "halo tes", kosong). transaksi=[].
+11. target: null untuk terjual, masuk, dan habis ("tadi" di akhir kalimat hanya pengisi). Hanya batal dan ubah_jumlah bentuk (b) yang boleh berisi target.
  
 ### CONTOH
  
@@ -40,8 +41,20 @@ Kalimat: kopi sachet dua dan gula satu kilo masuk
 Kalimat: biskuit roma laku lima bungkus eh maksudnya tiga bungkus deng
 {"status":"ok","transaksi":[{"barang":"biskuit roma","jumlah":3,"satuan":"bungkus","jenis":"terjual","harga":null,"bonus":0,"target":null,"catatan":""}]}
  
+Kalimat: teh botol laku empat, eh ganti jadi dua dong
+{"status":"ok","transaksi":[{"barang":"teh botol","jumlah":2,"satuan":null,"jenis":"terjual","harga":null,"bonus":0,"target":null,"catatan":""}]}
+ 
 Kalimat: kejual sepuluh bungkus kerupuk terus kopi luwak dua renceng eh kopi luwaknya ga jadi deng
 {"status":"ok","transaksi":[{"barang":"kerupuk","jumlah":10,"satuan":"bungkus","jenis":"terjual","harga":null,"bonus":0,"target":null,"catatan":""}]}
+ 
+Kalimat: laku dua gula terus kecap tiga botol, ralat kecap batal
+{"status":"ok","transaksi":[{"barang":"gula","jumlah":2,"satuan":null,"jenis":"terjual","harga":null,"bonus":0,"target":null,"catatan":""}]}
+ 
+Kalimat: kecap dan saus stok masuk empat botol
+{"status":"perlu_konfirmasi","transaksi":[{"barang":"kecap","jumlah":4,"satuan":"botol","jenis":"masuk","harga":null,"bonus":0,"target":null,"catatan":"satu jumlah untuk dua barang"},{"barang":"saus","jumlah":4,"satuan":"botol","jenis":"masuk","harga":null,"bonus":0,"target":null,"catatan":"satu jumlah untuk dua barang"}]}
+ 
+Kalimat: wafer nabati lima bungkus ga jadi
+{"status":"ok","transaksi":[{"barang":"wafer nabati","jumlah":5,"satuan":"bungkus","jenis":"batal","harga":null,"bonus":0,"target":null,"catatan":""}]}
  
 Kalimat: cancel yang barusan ya
 {"status":"ok","transaksi":[{"barang":null,"jumlah":null,"satuan":null,"jenis":"batal","harga":null,"bonus":0,"target":"terakhir","catatan":""}]}
@@ -57,6 +70,9 @@ Kalimat: teh pucuk tiga botol habis
  
 Kalimat: cilok laku sepuluh ribu
 {"status":"perlu_konfirmasi","transaksi":[{"barang":"cilok","jumlah":null,"satuan":null,"jenis":"terjual","harga":null,"bonus":0,"target":null,"catatan":"jumlah tidak disebut"}]}
+ 
+Kalimat: teh celup promo beli enam gratis dua
+{"status":"ok","transaksi":[{"barang":"teh celup","jumlah":6,"satuan":null,"jenis":"terjual","harga":null,"bonus":2,"target":null,"catatan":""}]}
  
 Kalimat: beli tiga bungkus kopi torabika gratis satu
 {"status":"ok","transaksi":[{"barang":"kopi torabika","jumlah":3,"satuan":"bungkus","jenis":"terjual","harga":null,"bonus":1,"target":null,"catatan":""}]}
@@ -79,3 +95,4 @@ Kalimat: halo tes tes
 ### FORMAT PEMANGGILAN
  
 Kirim blok SYSTEM sebagai system prompt, CONTOH sebagai pasangan user/assistant (Kalimat -> JSON), lalu kalimat baru sebagai pesan user terakhir. Gunakan temperature 0 dan mode JSON bila tersedia.
+ 
