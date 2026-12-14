@@ -1,12 +1,3 @@
-"""Inferensi STT Sowara: Whisper small + adapter LoRA hasil fine-tune, jalan di CPU.
-
-Pemakaian (dari folder "ML - Service"):
-    python scripts/infer.py rekaman.wav          # transkripsi satu atau banyak file
-    python scripts/infer.py --check              # cocokkan dengan hasil Colab + ukur kecepatan
-
---check HANYA memeriksa bahwa model di laptop sama dengan model yang dievaluasi.
-Jangan dipakai untuk memilih atau mengubah apa pun berdasarkan test.
-"""
 import argparse
 import json
 import sys
@@ -20,26 +11,23 @@ from peft import PeftModel
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import stt_utils  # noqa: E402
+import stt_utils
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_MODEL = "openai/whisper-small"
 ADAPTER_DIR = ROOT / "models" / "lora_r16_k10_seed42"
 SR = 16000
-# Sama dengan GEN_KW di notebook evaluasi (tanpa prompt).
 GEN_KW = dict(language="id", task="transcribe", num_beams=1, do_sample=False,
               use_cache=True, max_new_tokens=128)
-# Saringan rekaman kosong. Rekaman manual terendah: durasi 2,0 s dan RMS 0,018.
 MIN_DURATION_S = 0.5
 MIN_RMS = 0.005
-MAX_DURATION_S = 30.0  # Whisper memotong audio di atas 30 detik
+MAX_DURATION_S = 30.0
 
 TEST_CSV = ROOT / "data" / "splits" / "test.csv"
 COLAB_CSV = ROOT / "evaluation" / "wer_results" / "STT-Tahap4" / "final_lora_r16_k10_seed42_test.csv"
 
 
 def load_audio(path):
-    """Baca audio (WAV/FLAC/OGG/MP3), jadikan mono float32 16 kHz."""
     y, sr = sf.read(str(path), dtype="float32", always_2d=False)
     if y.ndim > 1:
         y = y.mean(axis=1)
@@ -50,8 +38,6 @@ def load_audio(path):
 
 
 class SowaraSTT:
-    """Muat model sekali, lalu panggil transcribe() berkali-kali."""
-
     def __init__(self, base=BASE_MODEL, adapter=ADAPTER_DIR):
         self.processor = WhisperProcessor.from_pretrained(base)
         model = WhisperForConditionalGeneration.from_pretrained(base, dtype=torch.float32)
@@ -81,7 +67,6 @@ class SowaraSTT:
 
 
 def check(stt):
-    """Bandingkan keluaran laptop dengan hipotesis Colab pada klip test yang sama."""
     colab = {r["file"]: r["hipotesis"] for r in stt_utils.read_csv(COLAB_CSV)}
     refs, hyps, waktu, beda = [], [], [], 0
     for r in stt_utils.read_csv(TEST_CSV):
