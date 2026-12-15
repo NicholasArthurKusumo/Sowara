@@ -1,5 +1,5 @@
 import { barangStore } from '../store/index.js'
-import { cariKatalog } from './katalog.js'
+import { KATALOG, cariKatalog } from './katalog.js'
 
 export function daftarBarang() {
   return barangStore.ambil()
@@ -34,4 +34,15 @@ export function ubahBarang(id, perubahan) {
   barangStore.ubah((daftar) =>
     daftar.map((b) => (b.id === id ? { ...b, ...perubahan } : b)),
   )
+}
+
+export function terapkanKelola(idsDicentang) {
+  const dipilih = new Set(idsDicentang)
+  const ada = new Set(barangStore.ambil().map((b) => b.id))
+  const idKatalog = KATALOG.map((k) => k.produkId)
+  const tambah = idKatalog.filter((id) => dipilih.has(id) && !ada.has(id))
+  const kurang = idKatalog.filter((id) => !dipilih.has(id) && ada.has(id))
+  tambahDariKatalog(tambah)
+  hapusDariDaftar(kurang)
+  return { ditambah: tambah.length, dikurangi: kurang.length }
 }

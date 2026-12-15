@@ -84,6 +84,12 @@ const BENTUK = {
       <path d="M9 20v-6h6v6" />
     </>
   ),
+  cari: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
   pemuat: <path d="M12 3a9 9 0 1 0 9 9" />,
   info: (
     <>

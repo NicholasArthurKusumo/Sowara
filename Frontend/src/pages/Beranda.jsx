@@ -3,7 +3,8 @@ import PanelMikrofon from '../components/beranda/PanelMikrofon.jsx'
 import DaftarAntrean from '../components/beranda/DaftarAntrean.jsx'
 import PenjualanHariIni from '../components/beranda/PenjualanHariIni.jsx'
 import DialogAturBarang from '../components/DialogAturBarang.jsx'
-import DialogKelolaBarang from '../components/DialogKelolaBarang.jsx'
+import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
+import { terapkanKelola } from '../services/barang.js'
 import Tombol from '../components/ui/Tombol.jsx'
 import { useRecorder } from '../useRecorder.js'
 import { ekstrak } from '../services/ekstraksi.js'
@@ -186,15 +187,18 @@ export default function Beranda() {
           setSunting(null)
         }}
       />
-      <DialogKelolaBarang
-        terbuka={kelola !== null}
-        onTutup={() => setKelola(null)}
-        dicentangAwal={kelola?.ids ?? []}
-        onSelesai={() => {
-          if (kelola) cocokkanUlang(kelola.catatanId)
-          setKelola(null)
-        }}
-      />
+      {kelola ? (
+        <DialogKelolaBarang
+          barangAda={daftarBarang.map((b) => b.id)}
+          awalDicentang={[...daftarBarang.map((b) => b.id), ...kelola.ids]}
+          onBatal={() => setKelola(null)}
+          onSimpan={(ids) => {
+            terapkanKelola(ids)
+            cocokkanUlang(kelola.catatanId)
+            setKelola(null)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

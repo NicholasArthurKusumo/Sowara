@@ -8,6 +8,7 @@ import './styles/shell.css'
 import './styles/beranda.css'
 import './styles/penjualan.css'
 import './styles/halaman.css'
+import './styles/barang.css'
 import App from './App.jsx'
 import { terapkanRingan } from './lib/ringan.js'
 

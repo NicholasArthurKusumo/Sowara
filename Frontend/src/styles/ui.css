@@ -73,7 +73,7 @@
 
 .kelompok-tombol .tombol {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: max-content;
   padding-inline: var(--s3);
 }
 
@@ -279,6 +279,10 @@
   padding: var(--s3) var(--s5) var(--s5);
   overflow-y: auto;
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 0;
   gap: var(--s4);
 }
 
@@ -289,8 +293,8 @@
 }
 
 .dialog-kaki .tombol {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   padding-inline: var(--s3);
 }
 

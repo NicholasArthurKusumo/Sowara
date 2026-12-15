@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import DialogKelolaBarang from '../components/DialogKelolaBarang.jsx'
+import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
+import { terapkanKelola } from '../services/barang.js'
 import Tombol from '../components/ui/Tombol.jsx'
 import { pindah } from '../lib/router.jsx'
 import { simpanWarung } from '../services/auth.js'
@@ -29,7 +30,17 @@ export default function OnboardingBarang() {
           Selesai
         </Tombol>
       </div>
-      <DialogKelolaBarang terbuka={buka} onTutup={() => setBuka(false)} onSelesai={() => setBuka(false)} />
+      {buka ? (
+        <DialogKelolaBarang
+          barangAda={barang.map((b) => b.id)}
+          awalDicentang={barang.map((b) => b.id)}
+          onBatal={() => setBuka(false)}
+          onSimpan={(ids) => {
+            terapkanKelola(ids)
+            setBuka(false)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

@@ -99,10 +99,55 @@ function Formulir({ awal, onTutup, onSimpan }) {
   )
 }
 
-export default function DialogAturBarang({ terbuka, onTutup, awal, onSimpan, judul = 'Ubah catatan' }) {
+function angkaDari(teks) {
+  return Number(String(teks).replace(/\./g, '').replace(',', '.'))
+}
+
+function FormulirKelola({ awal, onTutup, onSimpan }) {
+  const [satuan, setSatuan] = useState(awal.satuan ?? '')
+  const [harga, setHarga] = useState(String(awal.harga ?? 0))
+  const [stok, setStok] = useState(String(awal.stok ?? 0))
+  const [galat, setGalat] = useState({})
+
+  function simpan(event) {
+    event.preventDefault()
+    const baru = {}
+    if (!satuan.trim()) baru.satuan = 'Isi satuannya dulu.'
+    if (!(angkaDari(harga) >= 0)) baru.harga = 'Harga harus berupa angka.'
+    if (!(Number(String(stok).replace(',', '.')) >= 0)) baru.stok = 'Stok harus berupa angka.'
+    setGalat(baru)
+    if (Object.keys(baru).length) return
+    onSimpan({
+      satuan: satuan.trim(),
+      harga: angkaDari(harga),
+      stok: Number(String(stok).replace(',', '.')),
+    })
+  }
+
   return (
-    <Dialog terbuka={terbuka} onTutup={onTutup} judul={judul}>
-      <Formulir awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} />
+    <form className="form-atur" onSubmit={simpan} noValidate>
+      <Input label="Satuan" value={satuan} onChange={(e) => setSatuan(e.target.value)} galat={galat.satuan} />
+      <Input label="Harga (Rp)" inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value)} galat={galat.harga} />
+      <Input label="Stok sekarang" inputMode="decimal" value={stok} onChange={(e) => setStok(e.target.value)} galat={galat.stok} />
+      <div className="dialog-kaki form-atur-kaki">
+        <Tombol onClick={onTutup}>Batal</Tombol>
+        <Tombol varian="primer" type="submit">
+          Simpan
+        </Tombol>
+      </div>
+    </form>
+  )
+}
+
+export default function DialogAturBarang({ terbuka, onTutup, awal, onSimpan, judul, mode = 'catatan' }) {
+  const kelola = mode === 'kelola'
+  return (
+    <Dialog terbuka={terbuka} onTutup={onTutup} judul={judul ?? (kelola ? 'Atur satuan dan harga' : 'Ubah catatan')}>
+      {kelola ? (
+        <FormulirKelola awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} />
+      ) : (
+        <Formulir awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} />
+      )}
     </Dialog>
   )
 }

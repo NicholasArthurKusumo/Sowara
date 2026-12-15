@@ -56,3 +56,8 @@ export function buatId(awalan) {
     `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
   return `${awalan}-${acak}`
 }
+
+export function namaKategori(kategori) {
+  const teks = String(kategori ?? '').replace(/_/g, ' ')
+  return teks.charAt(0).toUpperCase() + teks.slice(1)
+}

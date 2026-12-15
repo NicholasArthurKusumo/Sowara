@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import Ikon from './Ikon.jsx'
 
-export default function Dialog({ terbuka, onTutup, judul, children, kaki }) {
+export default function Dialog({ terbuka, onTutup, judul, children, kaki, kelas = '' }) {
   const ref = useRef(null)
   const judulId = useId()
 
@@ -15,7 +15,7 @@ export default function Dialog({ terbuka, onTutup, judul, children, kaki }) {
   return (
     <dialog
       ref={ref}
-      className="dialog kaca"
+      className={`dialog kaca ${kelas}`.trim()}
       aria-labelledby={judulId}
       onCancel={(event) => {
         event.preventDefault()
