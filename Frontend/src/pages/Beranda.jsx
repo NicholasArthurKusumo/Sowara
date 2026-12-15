@@ -4,7 +4,7 @@ import DaftarAntrean from '../components/beranda/DaftarAntrean.jsx'
 import PenjualanHariIni from '../components/beranda/PenjualanHariIni.jsx'
 import DialogAturBarang from '../components/DialogAturBarang.jsx'
 import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
-import { terapkanKelola } from '../services/barang.js'
+import { terapkanKelola, useDaftarBarang } from '../services/barang.js'
 import Tombol from '../components/ui/Tombol.jsx'
 import { useRecorder } from '../useRecorder.js'
 import { ekstrak } from '../services/ekstraksi.js'
@@ -19,7 +19,7 @@ import {
   pulihkan,
   tambahDariEkstraksi,
 } from '../services/antrean.js'
-import { antreanStore, barangStore, penjualanStore, warungStore } from '../store/index.js'
+import { antreanStore, penjualanStore, warungStore } from '../store/index.js'
 import { tampilkan, tutup } from '../store/notifikasi.js'
 import { awalHari } from '../lib/format.js'
 import { useStore } from '../store/buatStore.js'
@@ -40,7 +40,7 @@ function bacaPaksa() {
 export default function Beranda() {
   const warung = useStore(warungStore)
   const antrean = useStore(antreanStore)
-  const daftarBarang = useStore(barangStore)
+  const daftarBarang = useDaftarBarang()
   const penjualan = useStore(penjualanStore)
   const rekam = useRecorder()
   const [fase, setFase] = useState('diam')

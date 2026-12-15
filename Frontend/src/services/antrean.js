@@ -3,19 +3,15 @@ import {
   barangStore,
   masukStore,
   penjualanStore,
+  stokMerekStore,
 } from '../store/index.js'
-import { awalHari, buatId } from '../lib/format.js'
-import { cocokkan } from './pencocokan.js'
+import { awalHari, bulat3, buatId, formatAngka } from '../lib/format.js'
+import { cocokkan, cocokkanTeks, namaMerek } from './pencocokan.js'
+import { infoBarang, selaraskanTotal } from './barang.js'
 
 function barangDari(id) {
-  return barangStore.ambil().find((b) => b.id === id) ?? null
-}
-
-function jumlahDasar(item, barang) {
-  if (item.satuan === 'dus' && barang.isiPerDus > 1) {
-    return item.jumlah * barang.isiPerDus
-  }
-  return item.jumlah
+  const barang = barangStore.ambil().find((b) => b.id === id)
+  return barang ? infoBarang(barang) : null
 }
 
 function dasarCatatan(transaksi, ucapan, sekarang) {
@@ -29,27 +25,68 @@ function dasarCatatan(transaksi, ucapan, sekarang) {
     jumlah: transaksi.jumlah ?? null,
     satuan: transaksi.satuan || '',
     namaUcapan: transaksi.barang,
+    produkId: null,
+    merekId: null,
+    rasa: null,
+    merekNama: null,
+    tambahMerek: false,
+    produkKandidat: [],
+    tipe: 'pasti',
     ragu: false,
     alasan: '',
   }
 }
 
+function belumAda(hasil, transaksi, produkId = null) {
+  hasil.produkId = produkId
+  hasil.tipe = produkId ? 'belum_dijual' : 'tidak_ada'
+  hasil.ragu = true
+  hasil.alasan = `Barang “${transaksi.barang}” belum ada di daftarmu.`
+}
+
 function terapkanPencocokan(catatan, transaksi, semuaRagu) {
-  const daftar = barangStore.ambil()
-  const cocok = cocokkan(transaksi.barang, daftar)
-  const hasil = { ...catatan }
+  const toko = barangStore.ambil()
+  const cocok = cocokkan(transaksi.barang)
+  const hasil = {
+    ...catatan,
+    rasa: cocok.rasa,
+    merekId: cocok.merekId,
+    merekNama: namaMerek(cocok.merekId),
+  }
 
   if (cocok.status === 'satu') {
-    const barang = daftar.find((b) => b.id === cocok.ids[0])
-    hasil.barangId = barang.id
-    hasil.satuan = hasil.satuan || barang.satuan
-  } else if (cocok.status === 'banyak') {
-    hasil.kandidatIds = cocok.ids
-    hasil.ragu = true
-    hasil.alasan = `Kata “${transaksi.barang}” cocok dengan lebih dari satu barang.`
+    hasil.produkId = cocok.produkId
+    const dijual = toko.find((b) => b.produkId === cocok.produkId)
+    if (dijual) hasil.barangId = dijual.id
+    else belumAda(hasil, transaksi, cocok.produkId)
+  } else if (cocok.status === 'banyak' || cocok.status === 'mirip') {
+    const milik = toko.filter((b) => cocok.ids.includes(b.produkId))
+    if (cocok.status === 'banyak' && milik.length === 1) {
+      hasil.barangId = milik[0].id
+      hasil.produkId = milik[0].produkId
+    } else if (milik.length > 0) {
+      hasil.tipe = 'pilih_kandidat'
+      hasil.kandidatIds = milik.map((b) => b.id)
+      hasil.ragu = true
+      hasil.alasan =
+        cocok.status === 'mirip'
+          ? cocok.pesan
+          : `Kata “${transaksi.barang}” cocok dengan lebih dari satu barang.`
+    } else {
+      belumAda(hasil, transaksi, cocok.status === 'mirip' ? cocok.produkId : null)
+      if (cocok.status === 'mirip') hasil.alasan = cocok.pesan
+      if (cocok.status === 'banyak' && cocok.merekId) {
+        hasil.tipe = 'belum_dijual'
+        hasil.produkKandidat = cocok.ids
+      }
+    }
   } else {
-    hasil.ragu = true
-    hasil.alasan = `Barang “${transaksi.barang}” belum ada di daftarmu.`
+    belumAda(hasil, transaksi)
+  }
+
+  if (hasil.barangId) {
+    const barang = toko.find((b) => b.id === hasil.barangId)
+    hasil.satuan = hasil.satuan || barang.satuan
   }
 
   if (!hasil.ragu && transaksi.jenis === 'ubah_jumlah') {
@@ -66,9 +103,9 @@ function terapkanPencocokan(catatan, transaksi, semuaRagu) {
 
   if (!hasil.ragu && hasil.jenis === 'terjual') {
     const barang = barangDari(hasil.barangId)
-    if (barang && hasil.jumlah != null && jumlahDasar(hasil, barang) > barang.stok) {
+    if (barang && hasil.jumlah != null && hasil.jumlah > barang.stok) {
       hasil.ragu = true
-      hasil.alasan = `Stok di daftar hanya ${barang.stok} ${barang.satuan}, kurang dari yang kamu sebut.`
+      hasil.alasan = `Stok di daftar hanya ${formatAngka(barang.stok)} ${barang.satuan}, kurang dari yang kamu sebut.`
     }
   }
   return hasil
@@ -87,11 +124,11 @@ export function tambahDariEkstraksi(hasil, ucapan, sekarang = Date.now()) {
       if (!transaksi.target || transaksi.target === 'terakhir') {
         sasaran = urut[0] ?? null
       } else {
-        const cocok = cocokkan(transaksi.target, antrean, (item) => {
+        const cocok = cocokkanTeks(transaksi.target, antrean, (item) => {
           const barang = barangDari(item.barangId)
-          return barang ? barang.nama : item.namaUcapan
+          return barang ? barang.label : item.namaUcapan
         })
-        sasaran = urut.find((item) => cocok.ids.includes(item.id)) ?? null
+        sasaran = urut.find((item) => cocok.some((c) => c.id === item.id)) ?? null
       }
       if (sasaran) {
         antreanStore.ubah((daftar) => daftar.filter((c) => c.id !== sasaran.id))
@@ -116,52 +153,81 @@ export function butuhPengaturan(catatan) {
 function terapkanKonfirmasi(catatan, waktu) {
   const barang = barangDari(catatan.barangId)
   if (!barang) return null
-  const satuanBarang = barang.satuan
+  const satuan = catatan.satuan || barang.satuan
+
+  const keterangan = catatan.merekNama ?? undefined
+
+  const ubahMerek = (selisih) => {
+    if (!catatan.merekId) return
+    const ada = stokMerekStore
+      .ambil()
+      .some((r) => r.barangId === barang.id && r.merekId === catatan.merekId)
+    if (!ada && !catatan.tambahMerek) return
+    stokMerekStore.ubah((daftar) => {
+      const dasar = ada
+        ? daftar
+        : [...daftar, { barangId: barang.id, merekId: catatan.merekId, stok: 0 }]
+      return dasar.map((r) =>
+        r.barangId === barang.id && r.merekId === catatan.merekId
+          ? { ...r, stok: bulat3(Math.max(0, r.stok + selisih)) }
+          : r,
+      )
+    })
+    selaraskanTotal(barang.id, waktu)
+  }
 
   if (catatan.jenis === 'habis') {
     barangStore.ubah((daftar) =>
       daftar.map((b) => (b.id === barang.id ? { ...b, stok: 0 } : b)),
     )
-    return `Stok ${barang.nama} ditandai habis.`
+    stokMerekStore.ubah((daftar) =>
+      daftar.map((r) => (r.barangId === barang.id ? { ...r, stok: 0 } : r)),
+    )
+    return `Stok ${barang.label} ditandai habis.`
   }
 
-  const dasar = jumlahDasar(catatan, barang)
   if (catatan.jenis === 'terjual') {
     barangStore.ubah((daftar) =>
       daftar.map((b) =>
-        b.id === barang.id ? { ...b, stok: Math.max(0, b.stok - dasar) } : b,
+        b.id === barang.id ? { ...b, stok: bulat3(Math.max(0, b.stok - catatan.jumlah)) } : b,
       ),
     )
+    ubahMerek(-catatan.jumlah)
     penjualanStore.ubah((daftar) => [
       ...daftar,
       {
         id: buatId('jual'),
         waktu,
         barangId: barang.id,
-        nama: barang.nama,
+        nama: barang.label,
         jumlah: catatan.jumlah,
-        satuan: catatan.satuan || satuanBarang,
+        satuan,
         hargaSatuan: barang.harga,
+        keterangan,
       },
     ])
-    return `Tercatat: ${barang.nama} ${catatan.jumlah} ${catatan.satuan || satuanBarang}.`
+    return `Tercatat: ${barang.label} ${formatAngka(catatan.jumlah)} ${satuan}.`
   }
 
   barangStore.ubah((daftar) =>
-    daftar.map((b) => (b.id === barang.id ? { ...b, stok: b.stok + dasar } : b)),
+    daftar.map((b) =>
+      b.id === barang.id ? { ...b, stok: bulat3(b.stok + catatan.jumlah) } : b,
+    ),
   )
+  ubahMerek(catatan.jumlah)
   masukStore.ubah((daftar) => [
     ...daftar,
     {
       id: buatId('masuk'),
       waktu,
       barangId: barang.id,
-      nama: barang.nama,
+      nama: barang.label,
       jumlah: catatan.jumlah,
-      satuan: catatan.satuan || satuanBarang,
+      satuan,
+      keterangan,
     },
   ])
-  return `Stok ${barang.nama} bertambah ${catatan.jumlah} ${catatan.satuan || satuanBarang}.`
+  return `Stok ${barang.label} bertambah ${formatAngka(catatan.jumlah)} ${satuan}.`
 }
 
 export function konfirmasi(id, sekarang = Date.now()) {
@@ -211,11 +277,18 @@ export function aturCatatan(id, { barangId, jumlah, jenis }) {
         jumlah: jenis === 'habis' ? 0 : jumlah,
         jenis,
         kandidatIds: [],
+        tipe: 'pasti',
         satuan: berubahBarang ? (barang?.satuan ?? c.satuan) : c.satuan,
         ragu: false,
         alasan: '',
       }
     }),
+  )
+}
+
+export function aturTambahMerek(id, tambah) {
+  antreanStore.ubah((daftar) =>
+    daftar.map((c) => (c.id === id ? { ...c, tambahMerek: Boolean(tambah) } : c)),
   )
 }
 
@@ -228,6 +301,8 @@ export function pilihKandidat(id, barangId) {
             ...c,
             barangId,
             kandidatIds: [],
+            tipe: 'pasti',
+            produkId: barang?.produkId ?? c.produkId,
             satuan: c.satuan || barang?.satuan || '',
             ragu: false,
             alasan: '',
@@ -240,6 +315,21 @@ export function pilihKandidat(id, barangId) {
 export function cocokkanUlang(id) {
   const catatan = antreanStore.ambil().find((c) => c.id === id)
   if (!catatan) return
-  const cocok = cocokkan(catatan.namaUcapan, barangStore.ambil())
-  if (cocok.status === 'satu') pilihKandidat(id, cocok.ids[0])
+  const dasar = {
+    ...catatan,
+    barangId: null,
+    kandidatIds: [],
+    produkId: null,
+    merekId: null,
+    merekNama: null,
+    tambahMerek: false,
+    tipe: 'pasti',
+    ragu: false,
+    alasan: '',
+  }
+  const baru = terapkanPencocokan(dasar, {
+    barang: catatan.namaUcapan,
+    jenis: catatan.jenis,
+  }, false)
+  antreanStore.ubah((daftar) => daftar.map((c) => (c.id === id ? baru : c)))
 }

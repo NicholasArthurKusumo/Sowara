@@ -4,14 +4,14 @@ import Input from '../components/ui/Input.jsx'
 import KartuBarang from '../components/KartuBarang.jsx'
 import DetailBarang from '../components/barang/DetailBarang.jsx'
 import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
-import { barangStore, penjualanStore } from '../store/index.js'
-import { terapkanKelola } from '../services/barang.js'
+import { penjualanStore } from '../store/index.js'
+import { terapkanKelola, useDaftarBarang } from '../services/barang.js'
 import { normalisasi } from '../services/pencocokan.js'
 import { tampilkan } from '../store/notifikasi.js'
 import { useStore } from '../store/buatStore.js'
 
 export default function Barang() {
-  const daftar = useStore(barangStore)
+  const daftar = useDaftarBarang()
   const penjualan = useStore(penjualanStore)
   const [cari, setCari] = useState('')
   const [dipilih, setDipilih] = useState(null)
@@ -27,7 +27,7 @@ export default function Barang() {
   const tampil =
     daftar.length > 12 && kata.length
       ? daftar.filter((b) => {
-          const nama = normalisasi(b.nama).join(' ')
+          const nama = normalisasi(b.label).join(' ')
           return kata.every((x) => nama.includes(x))
         })
       : daftar

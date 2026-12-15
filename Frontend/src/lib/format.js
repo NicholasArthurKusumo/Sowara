@@ -14,10 +14,20 @@ const BULAN = [
   'Des',
 ]
 
-const angka = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
+const angka = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 })
+
+export function bulat3(nilai) {
+  return Math.round((Number(nilai) + Number.EPSILON) * 1000) / 1000
+}
 
 export function formatAngka(nilai) {
-  return angka.format(nilai)
+  return angka.format(bulat3(nilai))
+}
+
+export function uraiAngka(teks) {
+  const bersih = String(teks ?? '').trim().replace(',', '.')
+  if (!/^\d+(\.\d+)?$/.test(bersih)) return NaN
+  return bulat3(Number(bersih))
 }
 
 export function formatRupiah(nilai) {

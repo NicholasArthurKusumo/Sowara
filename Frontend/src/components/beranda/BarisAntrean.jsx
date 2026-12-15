@@ -4,8 +4,9 @@ import Tag from '../ui/Tag.jsx'
 import Tombol from '../ui/Tombol.jsx'
 import KartuBarang from '../KartuBarang.jsx'
 import { formatAngka, formatJam, formatRupiah } from '../../lib/format.js'
-import { cocokkan } from '../../services/pencocokan.js'
-import { KATALOG } from '../../services/katalog.js'
+import { stokMerekStore } from '../../store/index.js'
+import { useStore } from '../../store/buatStore.js'
+import { aturTambahMerek } from '../../services/antrean.js'
 
 const KATA_JENIS = { terjual: 'Terjual', masuk: 'Masuk', habis: 'Stok habis', ubah_jumlah: 'Ubah jumlah' }
 
@@ -27,13 +28,22 @@ export default function BarisAntrean({
 }) {
   const [pilihan, setPilihan] = useState(null)
   const [tidakAda, setTidakAda] = useState(false)
-  const nama = barang ? barang.nama : kapital(catatan.namaUcapan)
+  const stokMerek = useStore(stokMerekStore)
+  const nama = barang ? barang.label : kapital(catatan.namaUcapan)
   const satuan = catatan.satuan || barang?.satuan || ''
-  const ambigu = !barang && catatan.kandidatIds.length > 1
-  const tidakKetemu = !barang && !ambigu
+  const tipe = barang ? 'pasti' : (catatan.tipe ?? 'tidak_ada')
+  const ambigu = tipe === 'pilih_kandidat'
+  const tidakKetemu = tipe === 'belum_dijual' || tipe === 'tidak_ada'
   const kandidat = catatan.kandidatIds
     .map((id) => daftarBarang.find((b) => b.id === id))
     .filter(Boolean)
+
+  const merekBelumAda =
+    Boolean(barang && catatan.merekId && catatan.jenis !== 'habis') &&
+    !stokMerek.some((r) => r.barangId === barang.id && r.merekId === catatan.merekId)
+
+  const judulKandidat =
+    catatan.kandidatIds.length > 1 ? `${kapital(catatan.namaUcapan)} yang mana?` : 'Pakai barang ini?'
 
   const rincian =
     catatan.jenis === 'habis'
@@ -45,16 +55,13 @@ export default function BarisAntrean({
       : null
 
   function tambahKeDaftar() {
-    const cocok = cocokkan(
-      catatan.namaUcapan,
-      KATALOG.map((k) => ({ id: k.produkId, nama: k.nama })),
-    )
-    if (cocok.status === 'tidak') {
+    const produk = catatan.produkId ? [catatan.produkId] : (catatan.produkKandidat ?? [])
+    if (produk.length === 0) {
       setTidakAda(true)
       return
     }
     setTidakAda(false)
-    onTambahKeDaftar(catatan, cocok.status === 'satu' ? cocok.ids : [])
+    onTambahKeDaftar(catatan, produk)
   }
 
   return (
@@ -69,6 +76,32 @@ export default function BarisAntrean({
         <span>{rincian}</span>
         {harga ? <span className="angka">{harga}</span> : null}
       </div>
+      {catatan.merekNama || catatan.rasa ? (
+        <p className="baris-rasa">{[catatan.merekNama, catatan.rasa].filter(Boolean).join(' ')}</p>
+      ) : null}
+      {merekBelumAda ? (
+        <div className="blok-merek">
+          <p className="baris-rasa">{`Merek ${catatan.merekNama} belum ada di stok merek`}</p>
+          <div className="kelompok-tombol">
+            <button
+              type="button"
+              className="tombol tombol-sekunder"
+              aria-pressed={Boolean(catatan.tambahMerek)}
+              onClick={() => aturTambahMerek(catatan.id, true)}
+            >
+              Tambahkan ke stok merek
+            </button>
+            <button
+              type="button"
+              className="tombol tombol-sekunder"
+              aria-pressed={!catatan.tambahMerek}
+              onClick={() => aturTambahMerek(catatan.id, false)}
+            >
+              Total saja
+            </button>
+          </div>
+        </div>
+      ) : null}
       {ragu && alasan ? <p className="baris-alasan">{alasan}</p> : null}
 
       {tidakKetemu ? (
@@ -94,8 +127,8 @@ export default function BarisAntrean({
 
       {ambigu ? (
         <div className="blok">
-          <p className="blok-judul">{kapital(catatan.namaUcapan)} yang mana?</p>
-          <div className="daftar-kartu" role="group" aria-label={`${kapital(catatan.namaUcapan)} yang mana?`}>
+          <p className="blok-judul">{judulKandidat}</p>
+          <div className="daftar-kartu" role="group" aria-label={judulKandidat}>
             {kandidat.map((b) => (
               <KartuBarang
                 key={b.id}

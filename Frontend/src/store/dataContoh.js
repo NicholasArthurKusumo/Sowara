@@ -4,25 +4,53 @@ import {
   barangStore,
   masukStore,
   penjualanStore,
+  penyesuaianStore,
   prediksiStore,
   sesiStore,
+  stokMerekStore,
   warungStore,
 } from './index.js'
 import { buatHash, ke64 } from '../services/auth.js'
+import { cariKatalog } from '../services/katalog.js'
+import { infoBarang } from '../services/barang.js'
 
 const HARI_MS = 24 * 60 * 60 * 1000
 const GARAM = new Uint8Array(16).fill(7)
 
-const BARANG = [
-  { id: 'P-beras', nama: 'Beras', foto: '/assets/barang/beras.png', satuan: 'kg', isiPerDus: 1, harga: 15000, stok: 20 },
-  { id: 'P-minyak-goreng', nama: 'Minyak goreng', foto: '/assets/barang/minyak-goreng.png', satuan: 'liter', isiPerDus: 1, harga: 18000, stok: 12 },
-  { id: 'P-gula-pasir', nama: 'Gula pasir', foto: '/assets/barang/gula-pasir.png', satuan: 'kg', isiPerDus: 1, harga: 17000, stok: 15 },
-  { id: 'P-telur-ayam-ras', nama: 'Telur ayam ras', foto: '/assets/barang/telur-ayam-ras.png', satuan: 'butir', isiPerDus: 1, harga: 2500, stok: 60 },
-  { id: 'P-mie-instan', nama: 'Indomie goreng', foto: '/assets/barang/mie-instan.png', satuan: 'bungkus', isiPerDus: 40, harga: 3500, stok: 40 },
-  { id: 'contoh-indomie-soto', nama: 'Indomie soto', foto: '/assets/barang/mie-instan.png', satuan: 'bungkus', isiPerDus: 40, harga: 3300, stok: 25 },
-  { id: 'P-kopi-sachet', nama: 'Kopi sachet', foto: '/assets/barang/kopi-sachet.png', satuan: 'sachet', isiPerDus: 1, harga: 1500, stok: 80 },
-  { id: 'P-air-mineral', nama: 'Air mineral', foto: '/assets/barang/air-mineral.png', satuan: 'botol', isiPerDus: 24, harga: 4000, stok: 30 },
+const ISI = [
+  ['P-beras', 15000, 20],
+  ['P-minyak-goreng', 18000, 12],
+  ['P-gula-pasir', 17000, 15],
+  ['P-telur-ayam-ras', 2500, 60],
+  ['P-mie-instan', 3500, 40],
+  ['P-kopi-sachet', 1500, 80],
+  ['P-air-mineral', 3000, 48],
+  ['P-teh', 12000, 18],
 ]
+
+const BARANG = ISI.filter(([produkId]) => cariKatalog(produkId)).map(([produkId, harga, stok]) => ({
+  id: produkId,
+  produkId,
+  satuan: cariKatalog(produkId).satuan,
+  harga,
+  stok,
+}))
+
+const STOK_MEREK = [
+  { barangId: 'P-gula-pasir', merekId: 'M-gulaku', stok: 8 },
+  { barangId: 'P-gula-pasir', merekId: 'M-rose-brand', stok: 7 },
+  { barangId: 'P-mie-instan', merekId: 'M-indomie', stok: 25 },
+  { barangId: 'P-mie-instan', merekId: 'M-mie-sedaap', stok: 15 },
+]
+
+const ID = {
+  beras: 'P-beras',
+  minyak: 'P-minyak-goreng',
+  gula: 'P-gula-pasir',
+  telur: 'P-telur-ayam-ras',
+  mie: 'P-mie-instan',
+  kopi: 'P-kopi-sachet',
+}
 
 function acak(benih) {
   let x = benih
@@ -46,7 +74,7 @@ function bangunRiwayat() {
   for (let hari = 13; hari >= 0; hari -= 1) {
     const banyak = 6 + Math.floor(rand() * 7)
     for (let i = 0; i < banyak; i += 1) {
-      const barang = BARANG[Math.floor(rand() * BARANG.length)]
+      const barang = infoBarang(BARANG[Math.floor(rand() * BARANG.length)])
       const jam = 7 + Math.floor(rand() * 13)
       const menit = Math.floor(rand() * 60)
       const waktu = pada(hari, jam, menit)
@@ -55,19 +83,19 @@ function bangunRiwayat() {
         id: `contoh-jual-${hari}-${i}`,
         waktu,
         barangId: barang.id,
-        nama: barang.nama,
+        nama: barang.label,
         jumlah: 1 + Math.floor(rand() * 4),
         satuan: barang.satuan,
         hargaSatuan: barang.harga,
       })
     }
     if (hari % 3 === 0) {
-      const barang = BARANG[Math.floor(rand() * BARANG.length)]
+      const barang = infoBarang(BARANG[Math.floor(rand() * BARANG.length)])
       masuk.push({
         id: `contoh-masuk-${hari}`,
         waktu: pada(hari, 8, 15),
         barangId: barang.id,
-        nama: barang.nama,
+        nama: barang.label,
         jumlah: 10 + Math.floor(rand() * 20),
         satuan: barang.satuan,
       })
@@ -87,7 +115,7 @@ function bangunPrediksi(penjualan) {
       id: `contoh-prediksi-${b.id}`,
       dibuat: Date.now(),
       barangId: b.id,
-      nama: b.nama,
+      nama: infoBarang(b).label,
       rataHarian,
       hariHabis: rataHarian > 0 ? Math.floor(b.stok / rataHarian) : null,
       nilai: Array.from({ length: 7 }, () => rataHarian),
@@ -106,6 +134,11 @@ function catatan(id, dibuat, perubahan) {
     jumlah: 1,
     satuan: '',
     namaUcapan: '',
+    produkId: null,
+    merekId: null,
+    merekNama: null,
+    rasa: null,
+    tipe: 'pasti',
     ragu: false,
     alasan: '',
     ...perubahan,
@@ -117,29 +150,38 @@ function antreanHariIni() {
   return [
     catatan('contoh-a1', sekarang - 6 * 60000, {
       ucapan: 'tiga indomie goreng',
-      barangId: 'P-mie-instan',
+      barangId: ID.mie,
+      produkId: 'P-mie-instan',
+      merekId: 'M-indomie',
+      merekNama: 'Indomie',
+      rasa: 'Mi Goreng Original',
       jumlah: 3,
       satuan: 'bungkus',
       namaUcapan: 'indomie goreng',
     }),
     catatan('contoh-a2', sekarang - 5 * 60000, {
       ucapan: 'dua telur',
-      barangId: 'P-telur-ayam-ras',
+      barangId: ID.telur,
+      produkId: 'P-telur-ayam-ras',
       jumlah: 2,
       satuan: 'butir',
       namaUcapan: 'telur',
     }),
     catatan('contoh-a3', sekarang - 4 * 60000, {
       jenis: 'masuk',
-      ucapan: 'gula masuk sepuluh kilo',
-      barangId: 'P-gula-pasir',
+      ucapan: 'gulaku masuk sepuluh kilo',
+      barangId: ID.gula,
+      produkId: 'P-gula-pasir',
+      merekId: 'M-gulaku',
+      merekNama: 'Gulaku',
       jumlah: 10,
       satuan: 'kg',
-      namaUcapan: 'gula',
+      namaUcapan: 'gulaku',
     }),
     catatan('contoh-a4', sekarang - 3 * 60000, {
       ucapan: 'beras laku lima puluh kilo',
-      barangId: 'P-beras',
+      barangId: ID.beras,
+      produkId: 'P-beras',
       jumlah: 50,
       satuan: 'kg',
       namaUcapan: 'beras',
@@ -148,7 +190,8 @@ function antreanHariIni() {
     }),
     catatan('contoh-a5', sekarang - 2 * 60000, {
       ucapan: 'kopi lima sachet',
-      barangId: 'P-kopi-sachet',
+      barangId: ID.kopi,
+      produkId: 'P-kopi-sachet',
       jumlah: 5,
       satuan: 'sachet',
       namaUcapan: 'kopi',
@@ -157,7 +200,10 @@ function antreanHariIni() {
 }
 
 export async function muatContoh() {
-  const sudah = warungStore.ambil().nama === 'Warung Maju Jaya' && barangStore.ambil().length > 0
+  const sudah =
+    warungStore.ambil().nama === 'Warung Maju Jaya' &&
+    barangStore.ambil().some((b) => b.produkId && !('merekId' in b)) &&
+    stokMerekStore.ambil().length > 0
   if (sudah) return
   const { penjualan, masuk } = bangunRiwayat()
   const akun = {
@@ -171,6 +217,18 @@ export async function muatContoh() {
   sesiStore.atur({ akunId: akun.id })
   warungStore.atur({ nama: 'Warung Maju Jaya', lokasi: 'Bandung', onboardingSelesai: true })
   barangStore.atur(BARANG)
+  stokMerekStore.atur(STOK_MEREK)
+  penyesuaianStore.atur([
+    {
+      id: 'contoh-sesuai-1',
+      jenis: 'penyesuaian',
+      waktu: pada(4, 17, 30),
+      barangId: 'P-gula-pasir',
+      nama: 'Gula pasir',
+      selisih: -2,
+      satuan: cariKatalog('P-gula-pasir').satuan,
+    },
+  ])
   penjualanStore.atur(penjualan)
   masukStore.atur(masuk)
   prediksiStore.atur(bangunPrediksi(penjualan))
@@ -185,7 +243,8 @@ export async function terapkanState(nama) {
     antreanStore.atur([
       catatan('kemarin-1', sekarang - HARI_MS, {
         ucapan: 'dua telur',
-        barangId: 'P-telur-ayam-ras',
+        barangId: ID.telur,
+        produkId: 'P-telur-ayam-ras',
         jumlah: 2,
         satuan: 'butir',
         namaUcapan: 'telur',
@@ -195,7 +254,8 @@ export async function terapkanState(nama) {
       catatan('kemarin-2', sekarang - HARI_MS + 60000, {
         jenis: 'masuk',
         ucapan: 'minyak masuk lima liter',
-        barangId: 'P-minyak-goreng',
+        barangId: ID.minyak,
+        produkId: 'P-minyak-goreng',
         jumlah: 5,
         satuan: 'liter',
         namaUcapan: 'minyak',
@@ -209,6 +269,8 @@ export async function terapkanState(nama) {
         ucapan: 'sabun cuci dua',
         jumlah: 2,
         namaUcapan: 'sabun cuci',
+        produkId: 'P-sabun-cuci-piring',
+        tipe: 'belum_dijual',
         ragu: true,
         alasan: 'Barang “sabun cuci” belum ada di daftarmu.',
       }),
@@ -218,12 +280,14 @@ export async function terapkanState(nama) {
   if (nama === 'ambigu') {
     antreanStore.atur([
       catatan('ambigu-1', sekarang - 60000, {
-        ucapan: 'indomie tiga',
-        jumlah: 3,
-        namaUcapan: 'indomie',
-        kandidatIds: ['P-mie-instan', 'contoh-indomie-soto'],
+        ucapan: 'sania dua kilo laku',
+        jumlah: 2,
+        satuan: 'kg',
+        namaUcapan: 'sania',
+        tipe: 'pilih_kandidat',
+        kandidatIds: [ID.beras, ID.minyak, ID.gula],
         ragu: true,
-        alasan: 'Kata “indomie” cocok dengan lebih dari satu barang.',
+        alasan: 'Pilih barang yang kamu maksud.',
       }),
       ...antreanHariIni().slice(1, 3),
     ])

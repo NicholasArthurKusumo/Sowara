@@ -111,6 +111,8 @@ function bacaAngka(token, sebelumnya) {
     if (nilai === 'belas') return sebelumnya + 10
     return sebelumnya * 100
   }
+  if (nilai === 0.5 && sebelumnya !== null && Number.isInteger(sebelumnya) && sebelumnya < 10)
+    return sebelumnya + 0.5
   if (sebelumnya !== null && sebelumnya % 10 === 0 && sebelumnya >= 10 && nilai < 10)
     return sebelumnya + nilai
   return nilai

@@ -192,10 +192,17 @@ html[data-ringan] .kartu-lepas .kartu-foto img {
 
 .kelola-baris {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   align-items: center;
-  gap: var(--s3);
-  padding: var(--s2) var(--s3);
+  gap: var(--s2) var(--s3);
+  padding: var(--s3);
+}
+
+.kelola-merek {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
 }
 
 .kelola-foto {
@@ -221,6 +228,7 @@ html[data-ringan] .kartu-lepas .kartu-foto img {
 
 .kelola-tombol {
   padding-inline: var(--s3);
+  font-size: 0.9375rem;
 }
 
 .kelola-tombol[aria-pressed='true'] {
@@ -357,13 +365,12 @@ html[data-ringan] .kartu-lepas .kartu-foto img {
   }
 }
 
-@media (max-width: 479px) {
-  .kelola-baris {
-    grid-template-columns: 2.5rem minmax(0, 1fr);
-  }
+.kartu-merek {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
 
-  .kelola-tombol {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
+.detail-merek {
+  grid-template-columns: minmax(0, 1fr);
 }

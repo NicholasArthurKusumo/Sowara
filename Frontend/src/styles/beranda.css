@@ -553,3 +553,14 @@ select.isian-kontrol {
     max-height: none;
   }
 }
+
+.baris-rasa {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.blok-merek {
+  display: grid;
+  gap: var(--s2);
+}

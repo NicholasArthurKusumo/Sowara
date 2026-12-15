@@ -11,8 +11,10 @@ import './styles/halaman.css'
 import './styles/barang.css'
 import App from './App.jsx'
 import { terapkanRingan } from './lib/ringan.js'
+import { migrasiData } from './store/migrasi.js'
 
 terapkanRingan()
+migrasiData()
 
 async function mulai() {
   const params = new URLSearchParams(window.location.search)

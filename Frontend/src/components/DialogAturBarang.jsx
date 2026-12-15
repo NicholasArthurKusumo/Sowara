@@ -3,8 +3,8 @@ import Dialog from './ui/Dialog.jsx'
 import Tombol from './ui/Tombol.jsx'
 import Input from './ui/Input.jsx'
 import KartuBarang from './KartuBarang.jsx'
-import { barangStore } from '../store/index.js'
-import { useStore } from '../store/buatStore.js'
+import { useDaftarBarang } from '../services/barang.js'
+import { uraiAngka } from '../lib/format.js'
 
 const JENIS = [
   { nilai: 'terjual', label: 'Terjual' },
@@ -13,10 +13,10 @@ const JENIS = [
 ]
 
 function Formulir({ awal, onTutup, onSimpan }) {
-  const daftar = useStore(barangStore)
+  const daftar = useDaftarBarang()
   const jenisId = useId()
   const [barangId, setBarangId] = useState(awal.barangId ?? null)
-  const [jumlah, setJumlah] = useState(awal.jumlah == null ? '' : String(awal.jumlah))
+  const [jumlah, setJumlah] = useState(awal.jumlah == null ? '' : String(awal.jumlah).replace('.', ','))
   const [jenis, setJenis] = useState(
     awal.jenis === 'ubah_jumlah' ? 'terjual' : (awal.jenis ?? 'terjual'),
   )
@@ -28,7 +28,7 @@ function Formulir({ awal, onTutup, onSimpan }) {
       setGalat('Pilih barang dulu.')
       return
     }
-    const angka = Number(String(jumlah).replace(',', '.'))
+    const angka = uraiAngka(jumlah)
     if (jenis !== 'habis' && !(angka > 0)) {
       setGalat('Isi jumlah lebih dari 0.')
       return
@@ -106,7 +106,7 @@ function angkaDari(teks) {
 function FormulirKelola({ awal, onTutup, onSimpan }) {
   const [satuan, setSatuan] = useState(awal.satuan ?? '')
   const [harga, setHarga] = useState(String(awal.harga ?? 0))
-  const [stok, setStok] = useState(String(awal.stok ?? 0))
+  const [stok, setStok] = useState(String(awal.stok ?? 0).replace('.', ','))
   const [galat, setGalat] = useState({})
 
   function simpan(event) {
@@ -114,13 +114,13 @@ function FormulirKelola({ awal, onTutup, onSimpan }) {
     const baru = {}
     if (!satuan.trim()) baru.satuan = 'Isi satuannya dulu.'
     if (!(angkaDari(harga) >= 0)) baru.harga = 'Harga harus berupa angka.'
-    if (!(Number(String(stok).replace(',', '.')) >= 0)) baru.stok = 'Stok harus berupa angka.'
+    if (!(uraiAngka(stok) >= 0)) baru.stok = 'Stok harus berupa angka.'
     setGalat(baru)
     if (Object.keys(baru).length) return
     onSimpan({
       satuan: satuan.trim(),
       harga: angkaDari(harga),
-      stok: Number(String(stok).replace(',', '.')),
+      stok: uraiAngka(stok),
     })
   }
 
