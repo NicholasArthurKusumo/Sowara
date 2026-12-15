@@ -8,6 +8,7 @@ import OnboardingWarung from './pages/OnboardingWarung.jsx'
 import OnboardingBarang from './pages/OnboardingBarang.jsx'
 import Beranda from './pages/Beranda.jsx'
 import Barang from './pages/Barang.jsx'
+import Analisa from './pages/Analisa.jsx'
 import Pengaturan from './pages/Pengaturan.jsx'
 import { pindah, useRute } from './lib/router.jsx'
 import { useHead } from './lib/head.js'
@@ -23,7 +24,7 @@ const RUTE = {
   '/onboarding/barang': { akses: 'masuk', hero: true, judul: 'Barang warung | Sowara', deskripsi: 'Pilih barang yang dijual di warungmu.', tampil: () => <OnboardingBarang /> },
   '/beranda': { akses: 'app', judul: 'Catat transaksi | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat penjualan hari ini.', tampil: () => <Beranda /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
-  '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Kosong judul="Analisa penjualan" /> },
+  '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Analisa /> },
   '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tampil: () => <Pengaturan /> },
 }
 
