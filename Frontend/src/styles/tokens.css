@@ -1,0 +1,96 @@
+:root {
+  --ink-deep: #0b1712;
+  --ink: #12241c;
+  --text: #f4f7f3;
+  --text-muted: #b9c7bd;
+  --gold: #e9b44c;
+  --gold-hover: #f2c872;
+  --text-on-gold: #0b1712;
+  --danger: #ff9c8f;
+  --glass-tint: rgba(11, 23, 18, 0.58);
+  --glass-line: rgba(255, 255, 255, 0.22);
+  --glass-hi: rgba(255, 255, 255, 0.38);
+  --field-line: rgba(255, 255, 255, 0.45);
+  --field-bg: rgba(11, 23, 18, 0.62);
+  --hair: rgba(255, 255, 255, 0.2);
+  --sorot: rgba(233, 180, 76, 0.14);
+  --sorot-netral: rgba(255, 255, 255, 0.07);
+  --bayangan: rgba(3, 24, 16, 0.45);
+  --radius-pil: 9999px;
+  --radius-m: 1rem;
+
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-kode: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+  --s12: 3rem;
+  --s16: 4rem;
+
+  --tombol-min: 3rem;
+  --sentuh: 2.75rem;
+  --isian: 3.5rem;
+  --dock: 4rem;
+  --sidebar: 15rem;
+  --sidebar-geser: 18rem;
+  --gutter: 1rem;
+  --wadah: 82rem;
+
+  --scrim-hero: linear-gradient(
+    180deg,
+    rgba(11, 23, 18, 0.46),
+    rgba(11, 23, 18, 0.465),
+    rgba(11, 23, 18, 0.5),
+    rgba(11, 23, 18, 0.58),
+    rgba(11, 23, 18, 0.7),
+    rgba(11, 23, 18, 0.78),
+    rgba(11, 23, 18, 0.8)
+  );
+  --scrim-kerja: linear-gradient(
+    180deg,
+    rgba(11, 23, 18, 0.78),
+    rgba(11, 23, 18, 0.782),
+    rgba(11, 23, 18, 0.795),
+    rgba(11, 23, 18, 0.831),
+    rgba(11, 23, 18, 0.889),
+    rgba(11, 23, 18, 0.925),
+    rgba(11, 23, 18, 0.94)
+  );
+  --kilau: radial-gradient(
+    circle at var(--lx) var(--ly),
+    rgba(255, 255, 255, 0.38),
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0.17),
+    rgba(255, 255, 255, 0.09),
+    rgba(255, 255, 255, 0.04),
+    rgba(255, 255, 255, 0.01),
+    rgba(255, 255, 255, 0)
+  );
+
+  --durasi-warna: 150ms;
+}
+
+@property --lx {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 30%;
+}
+
+@property --ly {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 26%;
+}
+
+@property --sx {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0.75rem;
+}

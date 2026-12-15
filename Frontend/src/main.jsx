@@ -1,10 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import '@fontsource-variable/plus-jakarta-sans'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/ui.css'
+import './styles/shell.css'
+import './styles/beranda.css'
+import './styles/penjualan.css'
+import './styles/halaman.css'
 import App from './App.jsx'
+import { terapkanRingan } from './lib/ringan.js'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+terapkanRingan()
+
+async function mulai() {
+  const params = new URLSearchParams(window.location.search)
+  const state = params.get('state')
+  if (import.meta.env.DEV && state) {
+    const { terapkanState } = await import('./store/dataContoh.js')
+    await terapkanState(state)
+  } else if (params.get('contoh') === '1') {
+    const { muatContoh } = await import('./store/dataContoh.js')
+    await muatContoh()
+  }
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+mulai()

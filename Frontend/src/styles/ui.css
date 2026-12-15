@@ -1,0 +1,311 @@
+.tombol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: var(--tombol-min);
+  padding: 0 var(--s6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pil);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--durasi-warna),
+    color var(--durasi-warna),
+    border-color var(--durasi-warna);
+}
+
+.tombol:disabled,
+.tombol[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tombol-primer {
+  background: var(--gold);
+  color: var(--text-on-gold);
+}
+
+.tombol-primer:hover:not(:disabled) {
+  background: var(--gold-hover);
+}
+
+.tombol-sekunder {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--field-line);
+}
+
+.tombol-sekunder:hover:not(:disabled) {
+  background: var(--sorot-netral);
+  border-color: var(--text);
+}
+
+.tombol-teks {
+  background: transparent;
+  color: var(--text);
+}
+
+.tombol-teks:hover:not(:disabled) {
+  color: var(--gold);
+}
+
+.tombol-penuh {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+.tombol-ikon {
+  width: var(--sentuh);
+  height: var(--sentuh);
+  min-height: var(--sentuh);
+  padding: 0;
+}
+
+.kelompok-tombol {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--s2);
+}
+
+.kelompok-tombol .tombol {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: var(--s3);
+}
+
+@media (min-width: 768px) {
+  .kelompok-tombol .tombol {
+    flex: 0 0 auto;
+    padding-inline: var(--s5);
+  }
+}
+
+@media (max-width: 359px) {
+  .tombol,
+  .kelompok-tombol .tombol {
+    padding-inline: 0.625rem;
+  }
+}
+
+.ikon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.isian {
+  display: grid;
+  gap: var(--s2);
+}
+
+.isian-label {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.isian-kotak {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.isian-ikon {
+  position: absolute;
+  left: var(--s4);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.isian-kontrol {
+  width: 100%;
+  height: var(--isian);
+  padding: 0 var(--s4);
+  background: var(--field-bg);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-m);
+  font-size: 1rem;
+}
+
+.isian-kotak[data-ikon] .isian-kontrol {
+  padding-left: 3.25rem;
+}
+
+.isian-kotak[data-aksi] .isian-kontrol {
+  padding-right: 3.5rem;
+}
+
+.isian-kontrol::placeholder {
+  color: var(--text-muted);
+}
+
+.isian[data-galat] .isian-kontrol {
+  border-color: var(--danger);
+}
+
+.isian-aksi {
+  position: absolute;
+  right: var(--s1);
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pil);
+  color: var(--text-muted);
+}
+
+.isian-aksi:hover {
+  color: var(--text);
+}
+
+.isian-galat {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  color: var(--danger);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.isian-galat .ikon {
+  margin-top: 0.125rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 1.75rem;
+  padding: 0 var(--s3);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-pil);
+  background: var(--ink);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tag-emas {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.tag-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.pita {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--s3);
+  padding: var(--s4);
+  background: var(--ink);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-m);
+}
+
+.pita-emas {
+  border-color: var(--gold);
+}
+
+.pita-danger {
+  border-color: var(--danger);
+}
+
+.pita-ikon {
+  margin-top: 0.125rem;
+}
+
+.pita-emas .pita-ikon {
+  color: var(--gold);
+}
+
+.pita-danger .pita-ikon {
+  color: var(--danger);
+}
+
+.pita-judul {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.pita-isi {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.pita-aksi {
+  align-self: center;
+}
+
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  padding: 0;
+  margin: auto;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog::backdrop {
+  background: rgba(3, 24, 16, 0.72);
+}
+
+.dialog-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s5) var(--s5) var(--s3);
+}
+
+.dialog-badan {
+  padding: var(--s3) var(--s5) var(--s5);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--s4);
+}
+
+.dialog-kaki {
+  display: flex;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5) var(--s5);
+}
+
+.dialog-kaki .tombol {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--s3);
+}
+
+.notif {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--dock) + var(--s8));
+  z-index: 50;
+  width: min(34rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+}
+
+@media (min-width: 1024px) {
+  .notif {
+    bottom: var(--s8);
+    left: calc(50% + 8rem);
+  }
+}

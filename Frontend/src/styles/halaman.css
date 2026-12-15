@@ -1,0 +1,28 @@
+.halaman-kosong {
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
+  max-width: var(--wadah);
+  margin-inline: auto;
+}
+
+.form-kartu {
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s6);
+}
+
+.tautan {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.hanya-hp {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .hanya-hp {
+    display: none;
+  }
+}

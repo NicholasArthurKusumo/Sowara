@@ -1,0 +1,111 @@
+.penjualan {
+  display: grid;
+  gap: var(--s6);
+}
+
+.penjualan-kepala {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+
+.penjualan-catatan {
+  margin-top: var(--s1);
+  color: var(--text-muted);
+}
+
+.penjualan-kosong {
+  padding: var(--s6);
+  color: var(--text-muted);
+}
+
+.ekspor {
+  display: grid;
+  gap: var(--s2);
+}
+
+.ekspor-pesan {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.ekspor-pesan:empty {
+  display: none;
+}
+
+.nota {
+  padding: var(--s4);
+}
+
+.nota-judul {
+  margin-bottom: var(--s3);
+}
+
+.nota-baris {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'jam nama nama'
+    'jumlah jumlah harga';
+  gap: var(--s1) var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--hair);
+}
+
+.nota-jam {
+  grid-area: jam;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.nota-nama {
+  grid-area: nama;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.nota-jumlah {
+  grid-area: jumlah;
+  color: var(--text-muted);
+}
+
+.nota-harga {
+  grid-area: harga;
+  text-align: right;
+}
+
+.nota-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--hair);
+  font-size: 1.125rem;
+}
+
+.nota-total strong {
+  font-weight: 800;
+}
+
+.nota-ringkasan {
+  margin-top: var(--s3);
+  color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .penjualan-kepala {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+
+  .nota {
+    padding: var(--s6);
+  }
+
+  .nota-baris {
+    grid-template-columns: 4rem minmax(0, 1fr) 9rem 9rem;
+    grid-template-areas: 'jam nama jumlah harga';
+    align-items: baseline;
+  }
+}

@@ -3,6 +3,11 @@ import { transcribe } from './transcribe.js'
 
 const MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4']
 const MIN_RECORDING_MS = 600
+const MAX_RECORDING_MS = 30000
+const SILENCE_MS = 1500
+const VOICE_RMS = 0.015
+const QUIET_RMS = 0.008
+const POLL_MS = 50
 
 const TOO_SHORT =
   'Rekamannya terlalu pendek. Ucapkan transaksinya sampai selesai, baru tekan Berhenti.'
@@ -32,18 +37,46 @@ function releaseMic(stream) {
   stream.getTracks().forEach((track) => track.stop())
 }
 
+function rmsOf(analyser, buffer) {
+  analyser.getByteTimeDomainData(buffer)
+  let sum = 0
+  for (let i = 0; i < buffer.length; i += 1) {
+    const v = (buffer[i] - 128) / 128
+    sum += v * v
+  }
+  return Math.sqrt(sum / buffer.length)
+}
+
 export function useRecorder() {
   const [status, setStatus] = useState('siap')
   const [seconds, setSeconds] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
+  const [errorKind, setErrorKind] = useState(null)
+  const [analyser, setAnalyser] = useState(null)
   const recorderRef = useRef(null)
   const mountedRef = useRef(true)
+  const cancelRef = useRef(false)
+  const audioRef = useRef({ context: null, timer: null })
+
+  function closeAudio() {
+    const audio = audioRef.current
+    clearInterval(audio.timer)
+    audio.timer = null
+    if (audio.context && audio.context.state !== 'closed') {
+      audio.context.close().catch(() => {})
+    }
+    audio.context = null
+    setAnalyser(null)
+  }
 
   useEffect(() => {
     mountedRef.current = true
     return () => {
       mountedRef.current = false
+      clearInterval(audioRef.current.timer)
+      const context = audioRef.current.context
+      if (context && context.state !== 'closed') context.close().catch(() => {})
       const recorder = recorderRef.current
       if (recorder) {
         recorder.onstop = null
@@ -62,20 +95,28 @@ export function useRecorder() {
     return () => clearInterval(timer)
   }, [status])
 
-  function fail(message) {
+  function fail(message, kind = 'lainnya') {
     setError(message)
+    setErrorKind(kind)
     setStatus('siap')
   }
 
   async function finish(recorder, chunks, durationMs) {
     releaseMic(recorder.stream)
     recorderRef.current = null
+    closeAudio()
+
+    if (cancelRef.current) {
+      cancelRef.current = false
+      setStatus('siap')
+      return
+    }
 
     const blob = new Blob(chunks, {
       type: recorder.mimeType || chunks[0]?.type,
     })
     if (durationMs < MIN_RECORDING_MS || blob.size === 0) {
-      fail(TOO_SHORT)
+      fail(TOO_SHORT, 'tidak_jelas')
       return
     }
 
@@ -83,7 +124,12 @@ export function useRecorder() {
     try {
       const data = await transcribe(blob)
       if (data.ditolak) {
-        fail(REJECTED_MESSAGES[data.ditolak] ?? 'Rekaman tidak bisa diproses.')
+        const kind = data.ditolak === 'terlalu_panjang' ? 'lainnya' : 'tidak_jelas'
+        fail(REJECTED_MESSAGES[data.ditolak] ?? 'Rekaman tidak bisa diproses.', kind)
+        return
+      }
+      if (!data.text || !data.text.trim()) {
+        fail('Tidak ada kata yang terdengar jelas.', 'tidak_jelas')
         return
       }
       setResult(data)
@@ -95,8 +141,10 @@ export function useRecorder() {
 
   async function start() {
     setError('')
+    setErrorKind(null)
     setResult(null)
     setSeconds(0)
+    cancelRef.current = false
 
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       fail(
@@ -108,9 +156,20 @@ export function useRecorder() {
     setStatus('meminta')
     let stream
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          channelCount: 1,
+        },
+      })
     } catch (cause) {
-      fail(MIC_MESSAGES[cause.name] ?? 'Mikrofon tidak bisa dipakai.')
+      const denied = cause.name === 'NotAllowedError' || cause.name === 'SecurityError'
+      fail(
+        MIC_MESSAGES[cause.name] ?? 'Mikrofon tidak bisa dipakai.',
+        denied ? 'izin' : 'lainnya',
+      )
       return
     }
 
@@ -135,6 +194,7 @@ export function useRecorder() {
       recorder.onstop = () => finish(recorder, chunks, Date.now() - startedAt)
       recorder.start()
       recorderRef.current = recorder
+      watchVoice(stream, startedAt)
       setStatus('merekam')
     } catch {
       releaseMic(stream)
@@ -142,9 +202,55 @@ export function useRecorder() {
     }
   }
 
+  function watchVoice(stream, startedAt) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) return
+    try {
+      const context = new AudioCtx()
+      const node = context.createAnalyser()
+      node.fftSize = 512
+      context.createMediaStreamSource(stream).connect(node)
+      const buffer = new Uint8Array(node.fftSize)
+      let heard = false
+      let quietSince = 0
+      audioRef.current.context = context
+      setAnalyser(node)
+      audioRef.current.timer = setInterval(() => {
+        const now = Date.now()
+        if (now - startedAt >= MAX_RECORDING_MS) {
+          stop()
+          return
+        }
+        const rms = rmsOf(node, buffer)
+        if (rms > VOICE_RMS) {
+          heard = true
+          quietSince = 0
+        } else if (heard && rms < QUIET_RMS) {
+          if (!quietSince) quietSince = now
+          if (now - quietSince >= SILENCE_MS) stop()
+        }
+      }, POLL_MS)
+    } catch {
+      closeAudio()
+    }
+  }
+
+  function batal() {
+    const recorder = recorderRef.current
+    if (recorder?.state === 'recording') {
+      cancelRef.current = true
+      recorder.stop()
+      return
+    }
+    setError('')
+    setErrorKind(null)
+    setResult(null)
+    setStatus('siap')
+  }
+
   function stop() {
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
   }
 
-  return { status, seconds, result, error, start, stop }
+  return { status, seconds, result, error, errorKind, analyser, start, stop, batal }
 }
