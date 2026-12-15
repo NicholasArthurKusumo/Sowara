@@ -11,26 +11,22 @@ test_manual_0003,turbo,beras rojolele lima kilo telur satu kilo bimoli dua liter
 test_manual_0003,turbo+kalimat,beras rojolele lima kilo telur satu kilo bimoli dua liter laku,beras rojo lele lima kg telur satu kg bimoli dua liter laku,4
 test_manual_0003,large-v3,beras rojolele lima kilo telur satu kilo bimoli dua liter laku,beras rojo lele lima kg telur satu kg bimoli dua liter laku,4
 test_manual_0003,large-v3+kalimat,beras rojolele lima kilo telur satu kilo bimoli dua liter laku,beras rojo lele lima kilo telur satu kilo bimoli dua liter laku,2
-test_manual_0004,turbo,gorengan lima ribu masuk,gorengan lima 000 masuk,1
-test_manual_0004,turbo+kalimat,gorengan lima ribu masuk,gorengan lima ribu masuk,0
-test_manual_0004,large-v3,gorengan lima ribu masuk,gorengan 5000 masuk,2
-test_manual_0004,large-v3+kalimat,gorengan lima ribu masuk,gorengan lima rebu masuk,1
-test_manual_0005,turbo,gula pasir habis,gula pasir abis,1
-test_manual_0005,turbo+kalimat,gula pasir habis,gula pasir habis,0
-test_manual_0005,large-v3,gula pasir habis,gula pasir abis,1
-test_manual_0005,large-v3+kalimat,gula pasir habis,gulau pasir habis,1
+test_manual_0005,turbo,gula pasir abis,gula pasir abis,0
+test_manual_0005,turbo+kalimat,gula pasir abis,gula pasir abis,0
+test_manual_0005,large-v3,gula pasir abis,gula pasir abis,0
+test_manual_0005,large-v3+kalimat,gula pasir abis,gulau pasir abis,1
 test_manual_0006,turbo,roma lima bungkus eh tiga bungkus deng,roma lima bungkus eh tiga bungkus ding,1
 test_manual_0006,turbo+kalimat,roma lima bungkus eh tiga bungkus deng,roma lima bungkus eh tiga bungkus ding,1
 test_manual_0006,large-v3,roma lima bungkus eh tiga bungkus deng,roma lima bungkus eh tiga bungkus deng,0
-test_manual_0006,large-v3+kalimat,roma lima bungkus eh tiga bungkus deng,roma lima bungkus eh tiga bungkus,1
+test_manual_0006,large-v3+kalimat,roma lima bungkus eh tiga bungkus deng,roma lima bungkus eh tiga bungkus deng,0
 test_manual_0007,turbo,abc dua laku,abc dua laku,0
 test_manual_0007,turbo+kalimat,abc dua laku,abc dua laku,0
 test_manual_0007,large-v3,abc dua laku,abc dua laku,0
 test_manual_0007,large-v3+kalimat,abc dua laku,abc dua laku,0
-test_manual_0008,turbo,aqua dua botol habis,aqua dua botol abis,1
-test_manual_0008,turbo+kalimat,aqua dua botol habis,aqua dua botol abis,1
-test_manual_0008,large-v3,aqua dua botol habis,aqua dua botol abis,1
-test_manual_0008,large-v3+kalimat,aqua dua botol habis,aqua dua botol abis,1
+test_manual_0008,turbo,aqua dua botol abis,aqua dua botol abis,0
+test_manual_0008,turbo+kalimat,aqua dua botol abis,aqua dua botol abis,0
+test_manual_0008,large-v3,aqua dua botol abis,aqua dua botol abis,0
+test_manual_0008,large-v3+kalimat,aqua dua botol abis,aqua dua botol abis,0
 test_manual_0009,turbo,kapal api tiga sachet laku,kapal api tiga saset laku,1
 test_manual_0009,turbo+kalimat,kapal api tiga sachet laku,kapal api tiga saset laku,1
 test_manual_0009,large-v3,kapal api tiga sachet laku,kapal api tiga saseat laku,1

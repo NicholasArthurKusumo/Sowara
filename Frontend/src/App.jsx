@@ -1,121 +1,92 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useRecorder } from './useRecorder.js'
 import './App.css'
 
+const BUTTON_LABELS = {
+  siap: 'Rekam',
+  meminta: 'Menunggu izin mikrofon…',
+  merekam: 'Berhenti',
+  mengirim: 'Memproses…',
+}
+
+const STATUS_TEXT = {
+  siap: '',
+  meminta: 'Menunggu izin mikrofon.',
+  merekam: 'Sedang merekam.',
+  mengirim: 'Rekaman sedang diubah menjadi teks.',
+}
+
+const numberFormat = new Intl.NumberFormat('id-ID', {
+  maximumFractionDigits: 2,
+})
+
 function App() {
-  const [count, setCount] = useState(0)
+  const { status, seconds, result, error, start, stop } = useRecorder()
+  const recording = status === 'merekam'
+  const busy = status === 'meminta' || status === 'mengirim'
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="page">
+      <header className="masthead">
+        <span className="wordmark">Sowara</span>
+      </header>
+
+      <main className="content">
+        <h1>Ucapkan transaksinya</h1>
+        <p className="lead">
+          Contoh: “Sarimi laku tiga bungkus”. Satu rekaman maksimal 30 detik.
+        </p>
+
+        <div className="controls">
+          <button
+            type="button"
+            className={recording ? 'record record-active' : 'record'}
+            onClick={recording ? stop : start}
+            disabled={busy}
+          >
+            {BUTTON_LABELS[status]}
+          </button>
+          {recording && (
+            <span className="indicator">
+              <span className="dot" aria-hidden="true" />
+              Merekam {seconds} dtk
+            </span>
+          )}
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+
+        <p className="visually-hidden" role="status">
+          {STATUS_TEXT[status]}
+        </p>
+
+        {error && (
+          <p className="notice" role="alert">
+            {error}
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        )}
 
-      <div className="ticks"></div>
+        {result && (
+          <section className="result" aria-live="polite">
+            <h2>Hasil</h2>
+            <p className="transcript">
+              {result.text || 'Tidak ada kata yang terdengar jelas.'}
+            </p>
+            <dl>
+              <div>
+                <dt>Durasi rekaman</dt>
+                <dd>{numberFormat.format(result.durasi_s)} detik</dd>
+              </div>
+              <div>
+                <dt>Waktu proses</dt>
+                <dd>{numberFormat.format(result.waktu_s)} detik</dd>
+              </div>
+            </dl>
+          </section>
+        )}
+      </main>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer className="colophon">
+        Rekaman dikirim ke server untuk diubah menjadi teks.
+      </footer>
+    </div>
   )
 }
 

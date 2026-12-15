@@ -1,0 +1,61 @@
+original_path,timestamp_no,match_no,wer,second_wer,flag,whisper_hyp,ref
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.15.mp4,1,17,0.429,0.857,wer>0.40|beda_timestamp,Stock lay mineral jadi 12 dus.,Stok Le Minerale jadi dua belas dus
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16.mp4,2,6,0.4,0.875,beda_timestamp,Udang garam 1 slob masuk,Gudang Garam satu slop masuk
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16 (1).mp4,3,5,0.0,0.6,beda_timestamp,Ultra Milk laku 5 kotak,Ultra Milk laku lima kotak
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.16 (2).mp4,4,12,0.333,0.5,beda_timestamp,Sanya Dua Laku,Sedaap dua laku
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17.mp4,5,8,0.429,0.875,wer>0.40|beda_timestamp,Super Mii 2 sama Pop Mii 3 laku.,Supermi dua sama Pop Mie tiga laku
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17 (1).mp4,6,7,0.0,0.667,beda_timestamp,RINSO 2 BUNGKUS LAKU,Rinso dua bungkus laku
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.17 (2).mp4,7,14,0.125,0.875,beda_timestamp,"Oreo laku 3 bungkus, eh 2 bungkus nih",Oreo laku tiga bungkus eh dua bungkus deng
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18.mp4,8,13,1.0,0.667,wer>0.40|margin<0.15|beda_timestamp,Mie Sedap 2 Laku,Sania laku dua
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18 (1).mp4,9,3,0.5,0.8,wer>0.40|beda_timestamp,Gula kulaku 1 kilo,Gulaku laku satu kilo
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.18 (2).mp4,10,2,0.4,0.75,beda_timestamp,Lemineral masuk satu dus,Le Minerale masuk satu dus
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19.mp4,11,11,0.286,0.625,,"Sunlight 1 botol, Molotow 2 saset laku.",Sunlight satu botol Molto dua sachet laku
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (1).mp4,12,20,0.6,1.0,wer>0.40|beda_timestamp,Hai tahu bulat laku 5000,Tahu bulat laku lima ribu
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (2).mp4,13,15,0.6,1.0,wer>0.40|beda_timestamp,pentin 5 saset gak jadi,Pantene lima sachet ga jadi
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.19 (3).mp4,14,18,1.0,1.0,wer>0.40|margin<0.15|beda_timestamp,Pepsoden abis.,Pepsodent habis
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20.mp4,15,19,0.0,0.75,beda_timestamp,Es jeruk laku 1 gelas,Es jeruk laku satu gelas
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20 (1).mp4,16,9,0.25,0.857,beda_timestamp,telur 1 kilo dan minyak kita 2 liter laku,Telur satu kilo dan Minyakita dua liter laku
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.20 (2).mp4,17,10,0.25,1.0,beda_timestamp,"Masuk teh pucuk 2 botol, oreo 3 bungkus",Teh Pucuk dua botol Oreo tiga bungkus masuk
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21.mp4,18,1,0.5,0.75,wer>0.40|beda_timestamp,Pesari mie laku 3 bungkus,Sarimi laku tiga bungkus
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21 (1).mp4,19,4,0.0,0.8,beda_timestamp,Good day masuk dua renceng,Good Day masuk dua renceng
+data/raw/Arthur/WhatsApp Audio 2026-12-08 at 10.29.21 (2).mp4,20,16,0.333,0.714,beda_timestamp,Beli 2 bungkus sari mie gratis 1,Beli dua bungkus Sarimi gratis satu
+data/raw/Juan/Voice 001.m4a,1,1,0.333,0.75,,Indomie karya ayam melakukan lima bungkus,Indomie kari ayam laku lima bungkus
+data/raw/Juan/Voice 002.m4a,2,2,0.0,0.6,,Aqua laku 1 galon,Aqua laku satu galon
+data/raw/Juan/Voice 003.m4a,3,3,0.0,0.6,,Filma masuk 2 liter,Filma masuk dua liter
+data/raw/Juan/Voice 004.m4a,4,4,0.25,0.667,,Nescafe laku tiga sacet,Nescafe laku tiga sachet
+data/raw/Juan/Voice 005.m4a,5,5,0.2,0.75,,Friesen Flag masuk dua kaleng,Frisian Flag masuk dua kaleng
+data/raw/Juan/Voice 006.m4a,6,6,0.5,0.75,wer>0.40,Jisamsu 2 bungkus laku,Dji Sam Soe dua bungkus laku
+data/raw/Juan/Voice 007.m4a,7,7,0.0,0.75,,WIPOL Satu botol masuk,Wipol satu botol masuk
+data/raw/Juan/Voice 008.m4a,8,8,0.111,0.875,,Indomie goreng 2 dan mie sedap goreng 3 laku,Indomie goreng dua dan Mie Sedaap goreng tiga laku
+data/raw/Juan/Voice 009.m4a,9,9,0.273,1.0,,Hai beras pandan wangi 5 kg sama gula pasir 2 kg laku,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku
+data/raw/Juan/Voice 010.m4a,10,10,0.375,1.0,,Hai Roma satu renceng bank-bank lima bungkus masuk,Roma satu renceng Beng-Beng lima bungkus masuk
+data/raw/Juan/Voice 011.m4a,11,11,0.25,0.778,,pop ice dua renceng mati mas tiga renceng laku,Pop Ice dua renceng Marimas tiga renceng laku
+data/raw/Juan/Voice 012.m4a,12,12,0.0,0.75,,ABC 3 masuk,ABC tiga masuk
+data/raw/Juan/Voice 013.m4a,13,13,0.667,0.833,wer>0.40,Gagal aku 5,Gaga laku lima
+data/raw/Juan/Voice 014.m4a,14,14,0.455,1.091,wer>0.40,Hai Hai kapal api aku 5 saset eh ganti jadi 3 saset dong,"Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong"
+data/raw/Juan/Voice 015.m4a,15,15,0.429,0.909,wer>0.40,gas melon satu tabung gak jadi deh oke,Gas melon satu tabung ga jadi deng
+data/raw/Juan/Voice 016.m4a,16,16,0.0,0.875,,Nescafe promo beli 3 gratis 1,Nescafe promo beli tiga gratis satu
+data/raw/Juan/Voice 017.m4a,17,17,0.0,0.889,,stok indomie goreng jadi 2 dus,Stok Indomie goreng jadi dua dus
+data/raw/Juan/Voice 018.m4a,18,18,0.667,1.0,wer>0.40,minyak orang abis,Minyak goreng habis
+data/raw/Juan/Voice 019.m4a,19,19,0.2,1.0,,Kopi hitam melaku 1 gelas,Kopi hitam laku satu gelas
+data/raw/Juan/Voice 020.m4a,20,20,0.6,0.8,wer>0.40,Lord Gulung laku 2000,Telur gulung laku dua ribu
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.47 AM.aac,1,20,0.0,0.6,beda_timestamp,Kopi Gayo masuk 2 bungkus,Kopi Gayo masuk dua bungkus
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM.aac,2,18,0.5,1.0,wer>0.40|beda_timestamp,"Aduh, Aqua habis",Aqua habis
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (1).aac,3,19,0.4,0.8,beda_timestamp,Nasi Widuk Telakku Satu Bungkus,Nasi uduk laku satu bungkus
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (2).aac,4,17,0.0,0.9,beda_timestamp,Stok gula pasir jadi 10 kilo.,Stok gula pasir jadi sepuluh kilo
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.48 AM (3).aac,5,15,0.75,0.833,wer>0.40|margin<0.15|beda_timestamp,"Yang tadi gak jadi, gak jadi",Yang tadi ga jadi
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM.aac,6,12,0.0,0.6,beda_timestamp,Fortune 2 laku.,Fortune dua laku
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (1).aac,7,16,0.333,0.875,beda_timestamp,"taro laku 2, 2 bungkus kratis 1",Taro laku dua bungkus gratis satu
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (2).aac,8,14,0.375,1.0,beda_timestamp,"Saya VKVIN, laku 5 batang, eh 3 batang deh",Silverqueen laku lima batang eh tiga batang deng
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.49 AM (3).aac,9,5,0.5,0.6,wer>0.40|margin<0.15|beda_timestamp,Dan kau laku satu kaleng,Dancow laku satu kaleng
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM.aac,10,2,0.4,0.6,beda_timestamp,Boka risuet masuk 2 botol,Pocari Sweat masuk dua botol
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (1).aac,11,11,0.286,0.8,,"Tenggu 2 bungkus, kutela 3 bungkus masuk",Tango dua bungkus Qtela tiga bungkus masuk
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (2).aac,12,13,0.333,0.6,beda_timestamp,Liveboy laku dua,Lifebuoy laku dua
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.50 AM (3).aac,13,9,0.2,1.111,beda_timestamp,"Telur 2 kg, sama beras, topi, koki 5 kg masuk.",Telur dua kilo sama beras Topi Koki lima kilo masuk
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM.aac,14,1,0.6,0.75,wer>0.40|beda_timestamp,Popmil aku satu cup,Pop Mie laku satu cup
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (1).aac,15,3,0.0,0.8,beda_timestamp,Segitiga biru laku 2 kilo,Segitiga Biru laku dua kilo
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (2).aac,16,7,0.2,0.8,beda_timestamp,Close-up dual tube laku,Close Up dua tube laku
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (3).aac,17,6,0.2,0.714,beda_timestamp,Jarum Super 3 Bungkus Laku,Djarum Super tiga bungkus laku
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.51 AM (4).aac,18,4,0.25,0.8,beda_timestamp,Luwak masuk 3 saset,Luwak masuk tiga sachet
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.52 AM.aac,19,10,0.0,0.889,beda_timestamp,"Coca-cola, 1 dus, sprite, 2 botol, laku.",Coca-Cola satu dus Sprite dua botol laku
+data/raw/Brandon/WhatsApp Audio 2026-12-05 at 11.44.52 AM (1).aac,20,8,0.333,1.0,beda_timestamp,Indomie Soto 3 dan Sari Mie Ayam Bawang 2,Indomie soto tiga dan Sarimi ayam bawang dua laku

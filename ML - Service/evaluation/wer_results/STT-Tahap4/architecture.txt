@@ -1,0 +1,150 @@
+Model dasar     : openai/whisper-small
+Encoder layers  : 12
+Decoder layers  : 12
+d_model         : 768
+Attention heads : 12
+Mel bins        : 80
+LoRA            : r=16, alpha=32, dropout=0.05, target=['q_proj', 'v_proj'], bias=none
+Parameter dilatih: 1,769,472 dari 243,504,384 (0.73%)
+
+PeftModel(
+  (base_model): LoraModel(
+    (model): WhisperForConditionalGeneration(
+      (model): WhisperModel(
+        (encoder): WhisperEncoder(
+          (conv1): Conv1d(80, 768, kernel_size=(3,), stride=(1,), padding=(1,))
+          (conv2): Conv1d(768, 768, kernel_size=(3,), stride=(2,), padding=(1,))
+          (embed_positions): Embedding(1500, 768)
+          (layers): ModuleList(
+            (0-11): 12 x WhisperEncoderLayer(
+              (self_attn): WhisperAttention(
+                (k_proj): Linear(in_features=768, out_features=768, bias=False)
+                (v_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (q_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (out_proj): Linear(in_features=768, out_features=768, bias=True)
+              )
+              (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+              (activation_fn): GELUActivation()
+              (fc1): Linear(in_features=768, out_features=3072, bias=True)
+              (fc2): Linear(in_features=3072, out_features=768, bias=True)
+              (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+            )
+          )
+          (layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+        )
+        (decoder): WhisperDecoder(
+          (embed_tokens): Embedding(51865, 768, padding_idx=50257)
+          (embed_positions): WhisperPositionalEmbedding(448, 768)
+          (layers): ModuleList(
+            (0-11): 12 x WhisperDecoderLayer(
+              (self_attn): WhisperAttention(
+                (k_proj): Linear(in_features=768, out_features=768, bias=False)
+                (v_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (q_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (out_proj): Linear(in_features=768, out_features=768, bias=True)
+              )
+              (activation_fn): GELUActivation()
+              (self_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+              (encoder_attn): WhisperAttention(
+                (k_proj): Linear(in_features=768, out_features=768, bias=False)
+                (v_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (q_proj): lora.Linear(
+                  (base_layer): Linear(in_features=768, out_features=768, bias=True)
+                  (lora_dropout): ModuleDict(
+                    (default): Dropout(p=0.05, inplace=False)
+                  )
+                  (lora_A): ModuleDict(
+                    (default): Linear(in_features=768, out_features=16, bias=False)
+                  )
+                  (lora_B): ModuleDict(
+                    (default): Linear(in_features=16, out_features=768, bias=False)
+                  )
+                  (lora_embedding_A): ParameterDict()
+                  (lora_embedding_B): ParameterDict()
+                  (lora_magnitude_vector): ModuleDict()
+                )
+                (out_proj): Linear(in_features=768, out_features=768, bias=True)
+              )
+              (encoder_attn_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+              (fc1): Linear(in_features=768, out_features=3072, bias=True)
+              (fc2): Linear(in_features=3072, out_features=768, bias=True)
+              (final_layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+            )
+          )
+          (layer_norm): LayerNorm((768,), eps=1e-05, elementwise_affine=True, bias=True)
+        )
+      )
+      (proj_out): Linear(in_features=768, out_features=51865, bias=False)
+    )
+  )
+)

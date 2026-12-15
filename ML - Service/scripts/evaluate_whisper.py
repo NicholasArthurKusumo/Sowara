@@ -16,7 +16,8 @@ OUT_CSV = Path("data/test_set/hasil_whisper.csv")
 
 # Prompt TIDAK boleh memuat merek/barang yang ada di kalimat uji (kebocoran jawaban).
 # Merek di kalimat uji: Indomie, Mi Sedap, Rojolele, Bimoli, Roma, ABC, Aqua, Kapal Api.
-PROMPT_KALIMAT = "Laku Torabika dua renceng, Chitato tiga bungkus masuk, Sampoerna Mild satu bungkus."
+# Kata "abis" dimasukkan agar Whisper terbiasa menulis ejaan "abis" (bukan "habis").
+PROMPT_KALIMAT = "Laku Torabika dua renceng, Chitato tiga bungkus masuk, Sampoerna Mild abis."
 
 COMBOS = [
     ("turbo", "whisper-large-v3-turbo", None),

@@ -2,19 +2,24 @@ import os
 import sys
 from groq import Groq
 
-# Buat client, key diambil dari environment variable
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
-def transcribe(filepath: str) -> str:
-    # Buka file audio dalam mode binary ("rb")
+PROMPT_DAFTAR = (
+    "Catatan warung: Indomie goreng, Mie Sedaap, Pop Mie, Kapal Api, Good Day, "
+    "Torabika, Aqua, Le Minerale, Bimoli, Chitato, Sampoerna Mild, Gudang Garam, "
+    "ABC, Fortune, Sania, gula pasir, minyak goreng, beras, telur."
+)
+PROMPT_KALIMAT = "Laku Indomie goreng dua bungkus, Kapal Api tiga sachet masuk, Aqua satu dus."
+
+PROMPTS = {"tanpa prompt": None, "daftar": PROMPT_DAFTAR, "kalimat": PROMPT_KALIMAT}
+MODELS = ["whisper-large-v3-turbo", "whisper-large-v3"]
+
+def transcribe(filepath, model, prompt=None):
     with open(filepath, "rb") as audio_file:
-        result = client.audio.transcriptions.create(
-            model="whisper-large-v3-turbo",
-            file=audio_file,
-            language="id",          # paksa bahasa Indonesia
-            response_format="text"  # langsung dapat string, bukan objek
-        )
-    return result
+        kwargs = dict(model=model, file=audio_file, language="id", response_format="text")
+        if prompt:
+            kwargs["prompt"] = prompt
+        return client.audio.transcriptions.create(**kwargs)
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
@@ -22,6 +27,8 @@ if __name__ == "__main__":
         sys.exit(1)
 
     path = sys.argv[1]
-    print(f"Mentranskripsikan: {path}")
-    teks = transcribe(path)
-    print(f"\nHasil: {teks}")
+    print(f"Mentranskripsikan: {path}\n")
+    for model in MODELS:
+        for nama, prompt in PROMPTS.items():
+            hasil = transcribe(path, model, prompt).strip()
+            print(f"[{model} | {nama}] {hasil}")

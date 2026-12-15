@@ -1,0 +1,16 @@
+file,speaker,kategori,model,transcript_ref,hipotesis,ref_norm,hyp_norm,jumlah_edit,jumlah_edit_ejaan,jumlah_kata_ref,jumlah_kata_ref_ejaan,wer_strict,wer_ejaan,brand_ref,brand_total,brand_hit
+arthur_005,arthur,single,whisper-large-v3-turbo,Ultra Milk laku lima kotak,"Ultramilk, aku lima kotak",ultra milk laku lima kotak,ultramilk aku lima kotak,3,3,5,5,0.6,0.6,ultra milk,1,0
+arthur_011,arthur,multi,whisper-large-v3-turbo,Sunlight satu botol Molto dua sachet laku,"sunlight 1 botol, motor 2 saset laku",sunlight satu botol molto dua sachet laku,sunlight satu botol motor dua saset laku,2,2,7,7,0.2857,0.2857,molto;sunlight,2,1
+arthur_015,arthur,batal,whisper-large-v3-turbo,Pantene lima sachet ga jadi,Pentin 5 saset tidak terjadi,pantene lima sachet ga jadi,pentin lima saset tidak terjadi,4,4,5,5,0.8,0.8,pantene,1,0
+arthur_016,arthur,bonus,whisper-large-v3-turbo,Beli dua bungkus Sarimi gratis satu,beli dua bungkus harimi gratis satu,beli dua bungkus sarimi gratis satu,beli dua bungkus harimi gratis satu,1,1,6,6,0.1667,0.1667,sarimi,1,0
+arthur_018,arthur,stok_habis,whisper-large-v3-turbo,Pepsodent abis,Pepsoden abis,pepsodent abis,pepsoden abis,1,1,2,2,0.5,0.5,pepsodent,1,0
+brandon_002,brandon,single,whisper-large-v3-turbo,Pocari Sweat masuk dua botol,Buka risuet masuk 2 botol,pocari sweat masuk dua botol,buka risuet masuk dua botol,2,2,5,5,0.4,0.4,pocari sweat,1,0
+brandon_009,brandon,multi,whisper-large-v3-turbo,Telur dua kilo sama beras Topi Koki lima kilo masuk,Telur 2 kg sama beras topi koki 5 kg masuk,telur dua kilo sama beras topi koki lima kilo masuk,telur dua kg sama beras topi koki lima kg masuk,2,2,10,10,0.2,0.2,topi koki,1,1
+brandon_012,brandon,pendek,whisper-large-v3-turbo,Fortune dua laku,Fortune 2 laku,fortune dua laku,fortune dua laku,0,0,3,3,0.0,0.0,fortune,1,1
+brandon_018,brandon,stok_habis,whisper-large-v3-turbo,Aduh Aqua habis,"Aduh, aku habis",aduh aqua habis,aduh aku habis,1,1,3,3,0.3333,0.3333,aqua,1,0
+brandon_020,brandon,lain,whisper-large-v3-turbo,Kopi Gayo masuk dua bungkus,Kopi gayo masuk 2 bungkus,kopi gayo masuk dua bungkus,kopi gayo masuk dua bungkus,0,0,5,5,0.0,0.0,,0,0
+juan_002,juan,single,whisper-large-v3-turbo,Aqua laku satu galon,Aku laku satu galon,aqua laku satu galon,aku laku satu galon,1,1,4,4,0.25,0.25,aqua,1,0
+juan_009,juan,multi,whisper-large-v3-turbo,Beras Pandan Wangi lima kilo sama gula pasir dua kilo laku,Teras pandan wangi 5 kg sama gula pasir 2 kg laku,beras pandan wangi lima kilo sama gula pasir dua kilo laku,teras pandan wangi lima kg sama gula pasir dua kg laku,3,3,11,11,0.2727,0.2727,pandan wangi,1,1
+juan_013,juan,pendek,whisper-large-v3-turbo,Gaga laku lima,Gagal aku lima,gaga laku lima,gagal aku lima,2,2,3,3,0.6667,0.6667,gaga,1,0
+juan_014,juan,koreksi,whisper-large-v3-turbo,"Kapal Api laku lima sachet, eh ganti jadi tiga sachet dong",Hai kapal api aku 5 saset eh ganti jadi 3 saset dong,kapal api laku lima sachet eh ganti jadi tiga sachet dong,hai kapal api aku lima saset eh ganti jadi tiga saset dong,4,4,11,11,0.3636,0.3636,kapal api,1,1
+juan_017,juan,ubah_jumlah,whisper-large-v3-turbo,Stok Indomie goreng jadi dua dus,Stok Indomie Goreng jadi 2 dus,stok indomie goreng jadi dua dus,stok indomie goreng jadi dua dus,0,0,6,6,0.0,0.0,indomie,1,1
