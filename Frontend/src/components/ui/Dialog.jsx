@@ -8,7 +8,10 @@ export default function Dialog({ terbuka, onTutup, judul, children, kaki, kelas 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (terbuka && !el.open) el.showModal()
+    if (terbuka && !el.open) {
+      el.showModal()
+      el.querySelector('[data-fokus]')?.focus()
+    }
     if (!terbuka && el.open) el.close()
   }, [terbuka])
 

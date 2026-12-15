@@ -26,3 +26,70 @@
     display: none;
   }
 }
+
+.pengaturan {
+  display: grid;
+  gap: var(--s8);
+  max-width: 40rem;
+  margin-inline: auto;
+  align-content: start;
+}
+
+.pengaturan-kepala {
+  display: grid;
+  gap: var(--s3);
+}
+
+.pengaturan-kepala h1 {
+  font-size: clamp(3rem, min(15svh, 17vw), 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-left: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.pengaturan-kepala p {
+  color: var(--text-muted);
+}
+
+.pengaturan-bagian {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  padding-top: var(--s6);
+  border-top: 1px solid var(--hair);
+}
+
+.pengaturan-bagian h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.pengaturan-bagian p {
+  color: var(--text-muted);
+}
+
+.pengaturan-bagian .pengaturan-nama {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pengaturan-surel {
+  overflow-wrap: anywhere;
+}
+
+.form-hapus {
+  display: grid;
+  gap: var(--s4);
+}
+
+.tombol-bahaya {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.tombol-bahaya:hover:not(:disabled) {
+  background: rgba(255, 156, 143, 0.12);
+}

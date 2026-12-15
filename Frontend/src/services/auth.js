@@ -1,4 +1,15 @@
-import { akunStore, sesiStore, warungStore } from '../store/index.js'
+import {
+  akunStore,
+  antreanStore,
+  barangStore,
+  masukStore,
+  penjualanStore,
+  penyesuaianStore,
+  prediksiStore,
+  sesiStore,
+  stokMerekStore,
+  warungStore,
+} from '../store/index.js'
 import { buatId } from '../lib/format.js'
 
 const ITERASI = 150000
@@ -61,6 +72,32 @@ export async function masuk({ email, sandi }) {
 
 export function keluar() {
   sesiStore.atur(null)
+}
+
+export function hapusDataWarung() {
+  barangStore.atur([])
+  antreanStore.atur([])
+  penjualanStore.atur([])
+  masukStore.atur([])
+  prediksiStore.atur([])
+  stokMerekStore.atur([])
+  penyesuaianStore.atur([])
+  warungStore.ubah((w) => ({ ...w, onboardingSelesai: false }))
+}
+
+export async function hapusAkun(sandi) {
+  const sesi = sesiStore.ambil()
+  const akun = akunStore.ambil().find((a) => a.id === sesi?.akunId)
+  if (!akun) return { galat: 'Kata sandi tidak cocok.' }
+  const hasil = await hash(sandi, dariBase64(akun.garam))
+  if (hasil !== akun.sandiHash) return { galat: 'Kata sandi tidak cocok.' }
+  const kunci = []
+  for (let i = 0; i < window.localStorage.length; i += 1) {
+    const k = window.localStorage.key(i)
+    if (k && k.startsWith('sowara.v1.')) kunci.push(k)
+  }
+  kunci.forEach((k) => window.localStorage.removeItem(k))
+  return { berhasil: true }
 }
 
 export function simpanWarung(data) {
