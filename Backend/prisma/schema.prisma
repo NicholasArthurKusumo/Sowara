@@ -1,8 +1,91 @@
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["views"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum JenisTransaksi {
+  terjual
+  masuk
+  habis
+  ubah_jumlah
+  batal
+}
+
+enum StatusTransaksi {
+  belum_dikonfirmasi
+  tersimpan
+  dibatalkan
+}
+
+model Barang {
+  id           Int              @id @default(autoincrement())
+  nama         String
+  satuanDasar  String           @default("bungkus") @map("satuan_dasar")
+  hargaJual    Int              @default(0) @map("harga_jual")
+  dibuatPada   DateTime         @default(dbgenerated("(now() AT TIME ZONE 'Asia/Jakarta')")) @map("dibuat_pada") @db.Timestamp(6)
+  konversi     KonversiSatuan[]
+  riwayatHarga RiwayatHarga[]
+  transaksi    Transaksi[]
+
+  @@map("barang")
+}
+
+model KonversiSatuan {
+  id       Int     @id @default(autoincrement())
+  barangId Int     @map("barang_id")
+  satuan   String
+  isi      Decimal @db.Decimal(12, 3)
+  barang   Barang  @relation(fields: [barangId], references: [id], onDelete: Cascade)
+
+  @@unique([barangId, satuan])
+  @@map("konversi_satuan")
+}
+
+model RiwayatHarga {
+  id           Int      @id @default(autoincrement())
+  barangId     Int      @map("barang_id")
+  harga        Int
+  berlakuSejak DateTime @default(dbgenerated("(now() AT TIME ZONE 'Asia/Jakarta')")) @map("berlaku_sejak") @db.Timestamp(6)
+  barang       Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
+
+  @@map("riwayat_harga")
+}
+
+model Transaksi {
+  id           Int             @id @default(autoincrement())
+  barangId     Int?            @map("barang_id")
+  barangMentah String?         @map("barang_mentah")
+  jenis        JenisTransaksi
+  jumlah       Decimal?        @map("jumlah_asli") @db.Decimal(12, 3)
+  satuan       String?
+  jumlahDasar  Decimal         @default(0) @map("jumlah_dasar") @db.Decimal(12, 3)
+  hargaSatuan  Int             @default(0) @map("harga_satuan")
+  total        Int             @default(0)
+  bonus        Decimal         @default(0) @db.Decimal(12, 3)
+  target       String?
+  status       StatusTransaksi @default(tersimpan)
+  catatan      String          @default("")
+  alasan       String?         @map("alasan_perhatian")
+  tanggal      DateTime        @default(dbgenerated("((now() AT TIME ZONE 'Asia/Jakarta')::date)")) @db.Date
+  waktu        DateTime        @default(dbgenerated("(now() AT TIME ZONE 'Asia/Jakarta')")) @db.Timestamp(6)
+  barang       Barang?         @relation(fields: [barangId], references: [id], onDelete: Restrict)
+
+  @@index([waktu], map: "idx_transaksi_waktu")
+  @@index([barangId, jenis, status], map: "idx_transaksi_barang")
+  @@index([status, tanggal], map: "idx_transaksi_status")
+  @@map("transaksi")
+}
+
+view StokBarang {
+  barangId    Int     @unique @map("barang_id")
+  nama        String
+  satuanDasar String  @map("satuan_dasar")
+  stok        Decimal
+
+  @@map("v_stok")
 }
