@@ -1,6 +1,4 @@
-const API_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
-).replace(/\/+$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 const REQUEST_TIMEOUT_MS = 35000
 
 const HTTP_MESSAGES = {
