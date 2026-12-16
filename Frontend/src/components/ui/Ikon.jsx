@@ -84,6 +84,12 @@ const BENTUK = {
       <path d="M9 20v-6h6v6" />
     </>
   ),
+  lokasi: (
+    <>
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
   cari: (
     <>
       <circle cx="11" cy="11" r="7" />

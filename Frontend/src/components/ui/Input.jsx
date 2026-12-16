@@ -5,6 +5,7 @@ export default function Input({
   label,
   ikon,
   galat,
+  bantuan,
   type = 'text',
   className = '',
   ...sisa
@@ -31,7 +32,7 @@ export default function Input({
           type={tipe}
           className="isian-kontrol"
           aria-invalid={galat ? 'true' : undefined}
-          aria-describedby={galat ? galatId : undefined}
+          aria-describedby={[bantuan && `${id}-bantuan`, galat && galatId].filter(Boolean).join(' ') || undefined}
           {...sisa}
         />
         {sandi ? (
@@ -46,6 +47,11 @@ export default function Input({
           </button>
         ) : null}
       </div>
+      {bantuan ? (
+        <p id={`${id}-bantuan`} className="isian-bantuan">
+          {bantuan}
+        </p>
+      ) : null}
       <div id={galatId} aria-live="polite">
         {galat ? (
           <p className="isian-galat">

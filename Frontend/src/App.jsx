@@ -7,6 +7,7 @@ import { useHead } from './lib/head.js'
 import { sesiStore, warungStore } from './store/index.js'
 import { useStore } from './store/buatStore.js'
 
+const Coba = lazy(() => import('./pages/Coba.jsx'))
 const Masuk = lazy(() => import('./pages/Masuk.jsx'))
 const Daftar = lazy(() => import('./pages/Daftar.jsx'))
 const OnboardingWarung = lazy(() => import('./pages/OnboardingWarung.jsx'))
@@ -18,11 +19,11 @@ const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 
 const RUTE = {
   '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
-  '/coba': { akses: 'publik', hero: true, judul: 'Coba Sowara', deskripsi: 'Coba Sowara untuk mencatat stok dan penjualan warung lewat suara.', tampil: () => <Landing /> },
-  '/masuk': { akses: 'tamu', hero: true, judul: 'Masuk ke Sowara', deskripsi: 'Masuk ke akun Sowara untuk mencatat stok dan penjualan warungmu.', tampil: () => <Masuk /> },
-  '/daftar': { akses: 'tamu', hero: true, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
-  '/onboarding/warung': { akses: 'masuk', hero: true, judul: 'Data warung | Sowara', deskripsi: 'Isi nama dan lokasi warungmu.', tampil: () => <OnboardingWarung /> },
-  '/onboarding/barang': { akses: 'masuk', hero: true, judul: 'Barang warung | Sowara', deskripsi: 'Pilih barang yang dijual di warungmu.', tampil: () => <OnboardingBarang /> },
+  '/coba': { akses: 'tamu', akun: true, judul: 'Coba Sowara', deskripsi: 'Coba Sowara untuk mencatat stok dan penjualan warung lewat suara.', tampil: () => <Coba /> },
+  '/masuk': { akses: 'tamu', akun: true, judul: 'Masuk ke Sowara', deskripsi: 'Masuk ke akun Sowara untuk mencatat stok dan penjualan warungmu.', tampil: () => <Masuk /> },
+  '/daftar': { akses: 'tamu', akun: true, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
+  '/onboarding/warung': { akses: 'masuk', akun: true, judul: 'Data warung | Sowara', deskripsi: 'Isi nama dan lokasi warungmu.', tampil: () => <OnboardingWarung /> },
+  '/onboarding/barang': { akses: 'masuk', polos: true, judul: 'Barang warung | Sowara', deskripsi: 'Pilih barang yang dijual di warungmu.', tampil: () => <OnboardingBarang /> },
   '/beranda': { akses: 'app', judul: 'Catat transaksi | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat penjualan hari ini.', tampil: () => <Beranda /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Analisa /> },
@@ -51,7 +52,7 @@ export default function App() {
   useHead({
     judul: (aktif ?? TAK_ADA).judul,
     deskripsi: (aktif ?? TAK_ADA).deskripsi,
-    noindex: (aktif ?? TAK_ADA).akses !== 'publik',
+    noindex: ['masuk', 'app'].includes((aktif ?? TAK_ADA).akses),
   })
 
   useEffect(() => {
@@ -63,8 +64,8 @@ export default function App() {
 
   return (
     <>
-      {halaman.landing ? null : (
-        <div className="latar" data-hero={halaman.hero ? '' : undefined} aria-hidden="true">
+      {halaman.landing || halaman.polos ? null : (
+        <div className="latar" data-hero={halaman.hero ? '' : undefined} data-akun={halaman.akun ? '' : undefined} aria-hidden="true">
           <picture>
             <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.webp" />
             <img src="/assets/hero-warung-mobile.webp" alt="" fetchPriority="high" />

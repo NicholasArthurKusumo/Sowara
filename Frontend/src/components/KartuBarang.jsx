@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Ikon from './ui/Ikon.jsx'
 import { formatAngka, formatRupiah } from '../lib/format.js'
 
-export default function KartuBarang({ barang, terpilih, onPilih, tampilkanStok = true, tampilkanHarga = true, lepas = false }) {
+export default function KartuBarang({ barang, terpilih, onPilih, tampilkanStok = true, tampilkanHarga = true, lepas = false, keterangan }) {
   const [gagal, setGagal] = useState(false)
   const habis = barang.stok <= 0
   const isi = (
@@ -18,6 +18,7 @@ export default function KartuBarang({ barang, terpilih, onPilih, tampilkanStok =
       </span>
       <span className={barang.foto && !gagal ? 'kartu-nama' : 'sr-saja'}>{barang.nama}</span>
       <span className="kartu-teks">
+        {keterangan ? <span className="kartu-rincian">{keterangan}</span> : null}
         {tampilkanStok ? (
           <span className={habis ? 'kartu-rincian kartu-habis angka' : 'kartu-rincian angka'}>
             {habis ? 'Stok habis' : `Stok ${formatAngka(barang.stok)} ${barang.satuan}`}

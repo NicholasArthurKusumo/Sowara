@@ -139,11 +139,64 @@ function FormulirKelola({ awal, onTutup, onSimpan }) {
   )
 }
 
-export default function DialogAturBarang({ terbuka, onTutup, awal, onSimpan, judul, mode = 'catatan' }) {
+function FormulirOnboarding({ awal, onTutup, onSimpan, onHapus }) {
+  const [satuan, setSatuan] = useState(awal.satuan ?? '')
+  const [isiPerDus, setIsiPerDus] = useState(awal.isiPerDus ? String(awal.isiPerDus) : '')
+  const [harga, setHarga] = useState(awal.harga ? String(awal.harga) : '')
+  const [stok, setStok] = useState(awal.stok ? String(awal.stok).replace('.', ',') : '')
+  const [galat, setGalat] = useState({})
+
+  function simpan(event) {
+    event.preventDefault()
+    const angkaHarga = angkaDari(harga.replace(/rp|\s/gi, ''))
+    const angkaStok = stok.trim() ? uraiAngka(stok) : 0
+    const dus = isiPerDus.trim() ? parseInt(isiPerDus, 10) : null
+    const baru = {}
+    if (!satuan.trim()) baru.satuan = 'Isi satuannya dulu.'
+    if (dus !== null && !(dus > 0)) baru.dus = 'Isi per dus harus berupa angka.'
+    if (!(angkaHarga >= 0)) baru.harga = 'Harga harus berupa angka.'
+    if (!(angkaStok >= 0)) baru.stok = 'Stok harus berupa angka.'
+    setGalat(baru)
+    if (Object.keys(baru).length) {
+      const form = event.currentTarget
+      requestAnimationFrame(() => form.querySelector('[aria-invalid="true"]')?.focus())
+      return
+    }
+    onSimpan({ satuan: satuan.trim(), isiPerDus: dus, harga: angkaHarga, stok: angkaStok })
+  }
+
+  return (
+    <form className="form-atur" onSubmit={simpan} noValidate>
+      <div className="atur-foto">
+        <KartuBarang barang={{ id: awal.produkId, nama: awal.nama, foto: awal.foto }} tampilkanStok={false} tampilkanHarga={false} />
+      </div>
+      <p>Isi satuan dan harga supaya catatan suara cocok.</p>
+      <Input label="Satuan jual" data-fokus="" value={satuan} onChange={(e) => setSatuan(e.target.value)} galat={galat.satuan} />
+      <Input label="Isi per dus" placeholder="40 bungkus" value={isiPerDus} onChange={(e) => setIsiPerDus(e.target.value)} galat={galat.dus} />
+      <Input label={`Harga jual per ${satuan.trim() || 'satuan'}`} inputMode="numeric" placeholder="Rp 3.500" value={harga} onChange={(e) => setHarga(e.target.value)} galat={galat.harga} />
+      <Input label="Stok awal" inputMode="decimal" placeholder="120" value={stok} onChange={(e) => setStok(e.target.value)} galat={galat.stok} />
+      {awal.terpilih ? (
+        <Tombol varian="teks" onClick={onHapus}>
+          Lepas pilihan
+        </Tombol>
+      ) : null}
+      <div className="dialog-kaki form-atur-kaki">
+        <Tombol onClick={onTutup}>Batal</Tombol>
+        <Tombol varian="primer" type="submit">
+          Simpan barang
+        </Tombol>
+      </div>
+    </form>
+  )
+}
+
+export default function DialogAturBarang({ terbuka, onTutup, awal, onSimpan, onHapus, judul, mode = 'catatan' }) {
   const kelola = mode === 'kelola'
   return (
     <Dialog terbuka={terbuka} onTutup={onTutup} judul={judul ?? (kelola ? 'Atur satuan dan harga' : 'Ubah catatan')}>
-      {kelola ? (
+      {mode === 'onboarding' ? (
+        <FormulirOnboarding awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} onHapus={onHapus} />
+      ) : kelola ? (
         <FormulirKelola awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} />
       ) : (
         <Formulir awal={awal ?? {}} onTutup={onTutup} onSimpan={onSimpan} />

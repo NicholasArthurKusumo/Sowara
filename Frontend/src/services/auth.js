@@ -45,7 +45,7 @@ async function hash(sandi, garam) {
 export async function daftar({ nama, email, sandi }) {
   const surel = email.trim().toLowerCase()
   if (akunStore.ambil().some((a) => a.email === surel)) {
-    return { galat: 'Email ini sudah terdaftar. Coba masuk saja.' }
+    return { galat: { kolom: 'email', pesan: 'Email ini sudah terdaftar. Coba masuk saja.' } }
   }
   const garam = crypto.getRandomValues(new Uint8Array(16))
   const akun = {
@@ -63,9 +63,10 @@ export async function daftar({ nama, email, sandi }) {
 export async function masuk({ email, sandi }) {
   const surel = email.trim().toLowerCase()
   const akun = akunStore.ambil().find((a) => a.email === surel)
-  if (!akun) return { galat: 'Email atau kata sandi belum cocok.' }
+  const galat = { kolom: 'sandi', pesan: 'Kata sandi tidak cocok dengan email ini.' }
+  if (!akun) return { galat }
   const hasil = await hash(sandi, dariBase64(akun.garam))
-  if (hasil !== akun.sandiHash) return { galat: 'Email atau kata sandi belum cocok.' }
+  if (hasil !== akun.sandiHash) return { galat }
   sesiStore.atur({ akunId: akun.id })
   return { akun }
 }
