@@ -11,6 +11,7 @@
       "prisma:migrate": "prisma migrate dev",
       "prisma:generate": "prisma generate",
       "prisma:studio": "prisma studio",
+      "db:seed": "tsx prisma/seed.ts",
       "lint": "eslint src --ext .ts",
       "format": "prettier --write ."
    },
