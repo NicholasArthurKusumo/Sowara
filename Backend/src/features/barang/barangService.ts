@@ -7,6 +7,7 @@ type Barang = {
    nama: string;
    satuanDasar: string;
    hargaJual: number;
+   stokMerek?: { merekId: string; stok: unknown }[];
 };
 
 const tampilkan = (barang: Barang, stok: number) => ({
@@ -23,7 +24,13 @@ export const daftarBarang = async () => {
       barangRepository.stok(),
    ]);
    const perBarang = new Map(stok.map((s) => [s.barangId, Number(s.stok)]));
-   return barang.map((b) => tampilkan(b, perBarang.get(b.id) ?? 0));
+   return barang.map((b) => ({
+      ...tampilkan(b, perBarang.get(b.id) ?? 0),
+      stok_merek: (b.stokMerek ?? []).map((m) => ({
+         merek_id: m.merekId,
+         stok: Number(m.stok),
+      })),
+   }));
 };
 
 export const tambahBarang = async (input: BarangInput) => {

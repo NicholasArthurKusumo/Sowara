@@ -21,6 +21,8 @@ export const tambahSchema = z.object({
             bonus: angka,
             target: teks.nullable(),
             catatan: z.string().trim().max(500),
+            merek_id: teks.nullable().default(null),
+            merek_nama: teks.nullable().default(null),
          }),
       )
       .min(1, 'Transaksi tidak boleh kosong')
@@ -40,8 +42,8 @@ export const ubahSchema = z
 
 export const konfirmasiSchema = z.union(
    [
-      z.object({ ids: z.array(id).min(1).max(200) }).strict(),
-      z.object({ semua_yang_jelas: z.literal(true) }).strict(),
+      z.object({ ids: z.array(id).min(1).max(200), tambah_stok_merek: z.boolean().optional() }).strict(),
+      z.object({ semua_yang_jelas: z.literal(true), tambah_stok_merek: z.boolean().optional() }).strict(),
    ],
    {
       errorMap: () => ({

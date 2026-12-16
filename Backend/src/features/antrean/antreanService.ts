@@ -1,3 +1,5 @@
+import { Prisma, type JenisTransaksi } from '@prisma/client';
+
 import {
    antreanRepository,
    type AntreanStore,
@@ -24,10 +26,10 @@ export const ALASAN = {
    antrean: 'baris antrean tidak ditemukan',
 };
 
-type Penilaian = Pick<
-   TambahInput,
-   'barang' | 'jumlah' | 'satuan' | 'jenis' | 'target'
-> & { barangId: number | null };
+type Penilaian = Pick<TambahInput, 'barang' | 'jumlah' | 'satuan' | 'target'> & {
+   jenis: JenisTransaksi;
+   barangId: number | null;
+};
 
 const kecil = (teks: string) => teks.trim().toLowerCase();
 
@@ -107,6 +109,8 @@ export const tambahAntrean = async (input: TambahInput[]) => {
       ...nilai({ ...item, barangId: null }, daftar),
       barangMentah: item.barang,
       jenis: item.jenis,
+      merekId: item.merek_id,
+      merekNama: item.merek_nama,
       jumlah: item.jumlah,
       satuan: item.satuan,
       bonus: item.bonus,
@@ -168,9 +172,38 @@ export const hapusAntrean = async (id: number) => {
    if (!(await antreanRepository.hapus(id))) throw tidakAda();
 };
 
+const deltaStok = (baris: BarisTransaksi, jumlahDasar: number) => {
+   switch (baris.jenis) {
+      case 'masuk':
+      case 'ubah_jumlah':
+         return jumlahDasar;
+      case 'terjual':
+         return -(jumlahDasar + Number(baris.bonus));
+      case 'habis':
+         return -jumlahDasar;
+      default:
+         return 0;
+   }
+};
+
+const ubahStokMerek = async (
+   store: AntreanStore,
+   baris: BarisTransaksi,
+   barangId: number,
+   jumlahDasar: number,
+   tambah: boolean,
+) => {
+   const delta = deltaStok(baris, jumlahDasar);
+   if (!baris.merekId || delta === 0) return;
+   let row = await store.merek(barangId, baris.merekId);
+   if (!row && tambah) row = await store.buatMerek(barangId, baris.merekId);
+   if (row) await store.ubahMerek(row.id, new Prisma.Decimal(delta));
+};
+
 const simpanBaris = async (
    store: AntreanStore,
    baris: BarisTransaksi,
+   tambahMerek: boolean,
 ): Promise<string | null> => {
    const { barang, jenis } = baris;
    const jumlah = baris.jumlah === null ? null : Number(baris.jumlah);
@@ -230,11 +263,13 @@ const simpanBaris = async (
       total:
          jenis === 'terjual' ? Math.round(jumlahDasar * barang.hargaJual) : 0,
    });
+   await ubahStokMerek(store, baris, barang.id, jumlahDasar, tambahMerek);
    return null;
 };
 
 export const konfirmasiAntrean = (input: KonfirmasiInput) =>
    antreanRepository.transaksi(async (store) => {
+      const tambahMerek = input.tambah_stok_merek ?? false;
       const ids = 'ids' in input ? [...new Set(input.ids)] : undefined;
       const baris = await store.antrean(
          ids ? { ids } : { tanggal: keTanggal(tanggalWib()) },
@@ -245,7 +280,8 @@ export const konfirmasiAntrean = (input: KonfirmasiInput) =>
       let tersimpan = 0;
 
       for (const item of baris) {
-         const alasan = item.alasan ?? (await simpanBaris(store, item));
+         const alasan =
+            item.alasan ?? (await simpanBaris(store, item, tambahMerek));
          if (alasan) dilewati.push({ id: item.id, alasan });
          else tersimpan += 1;
       }

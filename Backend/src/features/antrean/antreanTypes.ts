@@ -13,6 +13,8 @@ export type BarisTransaksi = {
    barangId: number | null;
    barangMentah: string | null;
    jenis: JenisTransaksi;
+   merekId: string | null;
+   merekNama: string | null;
    jumlah: unknown;
    satuan: string | null;
    jumlahDasar: unknown;
@@ -31,6 +33,8 @@ export type BarisBaru = {
    barangId: number | null;
    barangMentah: string | null;
    jenis: JenisTransaksi;
+   merekId: string | null;
+   merekNama: string | null;
    jumlah: number | null;
    satuan: string | null;
    bonus: number;

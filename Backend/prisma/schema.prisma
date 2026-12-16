@@ -14,6 +14,7 @@ enum JenisTransaksi {
   habis
   ubah_jumlah
   batal
+  penyesuaian
 }
 
 enum StatusTransaksi {
@@ -33,6 +34,7 @@ model Barang {
   transaksi    Transaksi[]
 
   @@map("barang")
+  stokMerek StokMerek[]
 }
 
 model KonversiSatuan {
@@ -79,6 +81,8 @@ model Transaksi {
   @@index([barangId, jenis, status], map: "idx_transaksi_barang")
   @@index([status, tanggal], map: "idx_transaksi_status")
   @@map("transaksi")
+  merekId   String? @map("merek_id")
+  merekNama String? @map("merek_nama")
 }
 
 view StokBarang {
@@ -88,4 +92,18 @@ view StokBarang {
   stok        Decimal
 
   @@map("v_stok")
+}
+
+model StokMerek {
+  id        Int      @id @default(autoincrement())
+  barangId  Int      @map("barang_id")
+  merekId   String   @map("merek_id")
+  stok      Decimal  @default(0) @db.Decimal(12, 3)
+  // <OWNER> same as Barang
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  barang    Barang   @relation(fields: [barangId], references: [id], onDelete: Cascade)
+
+  @@unique([barangId, merekId])
+  @@map("stok_merek")
 }

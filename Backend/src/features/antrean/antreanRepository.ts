@@ -52,6 +52,20 @@ const buatStore = (db: Prisma.TransactionClient) => ({
       const baris = await db.stokBarang.findUnique({ where: { barangId } });
       return Number(baris?.stok ?? 0);
    },
+   merek: (barangId: number, merekId: string) =>
+      db.stokMerek.findUnique({
+         where: { barangId_merekId: { barangId, merekId } },
+      }),
+
+   buatMerek: (barangId: number, merekId: string) =>
+      db.stokMerek.create({ data: { barangId, merekId, stok: 0 } }),
+
+   ubahMerek: async (id: number, delta: Prisma.Decimal) => {
+      await db.stokMerek.update({
+         where: { id },
+         data: { stok: { increment: delta } },
+      });
+   },
 
    ubah: async (id: number, data: PerubahanBaris) => {
       await db.transaksi.update({ where: { id }, data });

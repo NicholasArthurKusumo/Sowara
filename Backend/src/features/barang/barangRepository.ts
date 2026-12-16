@@ -3,7 +3,11 @@ import { prisma } from '@/config/prisma.js';
 import type { BarangInput } from '@/features/barang/barangSchema.js';
 
 export const barangRepository = {
-   daftar: () => prisma.barang.findMany({ orderBy: { nama: 'asc' } }),
+   daftar: () =>
+      prisma.barang.findMany({
+         orderBy: { nama: 'asc' },
+         include: { stokMerek: true },
+   }),
 
    stok: () => prisma.stokBarang.findMany(),
 

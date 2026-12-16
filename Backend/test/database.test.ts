@@ -471,3 +471,5 @@ describe('endpoint database', () => {
       }
    });
 });
+
+stok_merek: []
