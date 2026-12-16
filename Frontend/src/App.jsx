@@ -1,22 +1,23 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import AppShell from './components/AppShell.jsx'
 import Kosong from './pages/Kosong.jsx'
 import Landing from './pages/Landing.jsx'
-import Masuk from './pages/Masuk.jsx'
-import Daftar from './pages/Daftar.jsx'
-import OnboardingWarung from './pages/OnboardingWarung.jsx'
-import OnboardingBarang from './pages/OnboardingBarang.jsx'
-import Beranda from './pages/Beranda.jsx'
-import Barang from './pages/Barang.jsx'
-import Analisa from './pages/Analisa.jsx'
-import Pengaturan from './pages/Pengaturan.jsx'
 import { pindah, useRute } from './lib/router.jsx'
 import { useHead } from './lib/head.js'
 import { sesiStore, warungStore } from './store/index.js'
 import { useStore } from './store/buatStore.js'
 
+const Masuk = lazy(() => import('./pages/Masuk.jsx'))
+const Daftar = lazy(() => import('./pages/Daftar.jsx'))
+const OnboardingWarung = lazy(() => import('./pages/OnboardingWarung.jsx'))
+const OnboardingBarang = lazy(() => import('./pages/OnboardingBarang.jsx'))
+const Beranda = lazy(() => import('./pages/Beranda.jsx'))
+const Barang = lazy(() => import('./pages/Barang.jsx'))
+const Analisa = lazy(() => import('./pages/Analisa.jsx'))
+const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
+
 const RUTE = {
-  '/': { akses: 'publik', hero: true, judul: 'Sowara: catat stok dan penjualan lewat suara', deskripsi: 'Sowara membantu pemilik warung mencatat stok dan penjualan cukup dengan bicara.', tampil: () => <Landing /> },
+  '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
   '/coba': { akses: 'publik', hero: true, judul: 'Coba Sowara', deskripsi: 'Coba Sowara untuk mencatat stok dan penjualan warung lewat suara.', tampil: () => <Landing /> },
   '/masuk': { akses: 'tamu', hero: true, judul: 'Masuk ke Sowara', deskripsi: 'Masuk ke akun Sowara untuk mencatat stok dan penjualan warungmu.', tampil: () => <Masuk /> },
   '/daftar': { akses: 'tamu', hero: true, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
@@ -62,13 +63,17 @@ export default function App() {
 
   return (
     <>
-      <div className="latar" data-hero={halaman.hero ? '' : undefined} aria-hidden="true">
-        <picture>
-          <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.png" />
-          <img src="/assets/hero-warung-mobile.png" alt="" fetchPriority="high" />
-        </picture>
-      </div>
-      {halaman.akses === 'app' ? <AppShell>{halaman.tampil()}</AppShell> : halaman.tampil()}
+      {halaman.landing ? null : (
+        <div className="latar" data-hero={halaman.hero ? '' : undefined} aria-hidden="true">
+          <picture>
+            <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.webp" />
+            <img src="/assets/hero-warung-mobile.webp" alt="" fetchPriority="high" />
+          </picture>
+        </div>
+      )}
+      <Suspense fallback={null}>
+        {halaman.akses === 'app' ? <AppShell>{halaman.tampil()}</AppShell> : halaman.tampil()}
+      </Suspense>
     </>
   )
 }

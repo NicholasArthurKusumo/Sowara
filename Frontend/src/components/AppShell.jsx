@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import Ikon from './ui/Ikon.jsx'
 import Pita from './ui/Pita.jsx'
+import RefraksiKaca from './layout/RefraksiKaca.jsx'
 import { Tautan, pindah, useRute } from '../lib/router.jsx'
 import { keluar } from '../services/auth.js'
 import { useNotifikasi } from '../store/notifikasi.js'
@@ -25,16 +27,13 @@ function Notifikasi() {
 
 export default function AppShell({ children }) {
   const rute = useRute()
+  const bilahRef = useRef(null)
+  const refraksi = document.documentElement.hasAttribute('data-refraksi')
 
   return (
     <>
-      <svg className="sr-saja" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="refraksi" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves="1" seed="4" result="peta" />
-          <feDisplacementMap in="SourceGraphic" in2="peta" scale="18" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
-      <nav className="bilah kaca" aria-label="Menu utama">
+      {refraksi ? <RefraksiKaca target={bilahRef} id="refraksi" /> : null}
+      <nav className="bilah kaca" aria-label="Menu utama" ref={bilahRef}>
         <Tautan ke="/beranda" className="bilah-tanda" aria-label="Sowara">
           S
         </Tautan>

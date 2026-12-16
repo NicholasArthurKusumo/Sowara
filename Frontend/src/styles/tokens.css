@@ -18,6 +18,8 @@
   --bayangan: rgba(3, 24, 16, 0.45);
   --radius-pil: 9999px;
   --radius-m: 1rem;
+  --radius-s: 1rem;
+  --scrim: rgba(11, 23, 18, 0.38);
 
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-kode: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
