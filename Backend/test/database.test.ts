@@ -434,6 +434,7 @@ describe('endpoint database', () => {
             satuan: 'bungkus',
             harga: 3500,
             stok: 7,
+            stok_merek: []
          },
       ]);
    });
