@@ -1,66 +1,74 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
+import TombolCoba from './TombolCoba.jsx'
 import MicFallback from '../../three/MicFallback.jsx'
 
-const KATA = ['Cukup', 'bicara,', 'biar', 'kami', 'yang', 'catat.']
+const HURUF = [...'SOWARA']
 
-function FilterLatar() {
-  const blur = useRef(null)
+export default function Hero({ ref, mic, fallbackMic = true, sematkan = false, lebar = false }) {
+  const [tahap, setTahap] = useState(() => (sematkan && window.scrollY === 0 ? 'sembunyi' : 'penuh'))
 
   useEffect(() => {
-    let terakhir = window.scrollY
-    let kec = 0
-    let bingkai = 0
-    const langkah = () => {
-      const sekarang = window.scrollY
-      kec += (Math.abs(sekarang - terakhir) - kec) * 0.2
-      terakhir = sekarang
-      const nilai = Math.min(kec * 0.25, 10)
-      if (blur.current) blur.current.setAttribute('stdDeviation', `0 ${nilai.toFixed(2)}`)
-      bingkai = nilai > 0.05 ? requestAnimationFrame(langkah) : 0
+    if (tahap !== 'sembunyi') return undefined
+    const periksa = () => {
+      if (window.scrollY > 0) setTahap(window.scrollY > window.innerHeight / 2 ? 'penuh' : 'animasi')
     }
-    const mulai = () => {
-      if (!bingkai) bingkai = requestAnimationFrame(langkah)
-    }
-    window.addEventListener('scroll', mulai, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', mulai)
-      cancelAnimationFrame(bingkai)
-    }
-  }, [])
+    window.addEventListener('scroll', periksa, { passive: true })
+    return () => window.removeEventListener('scroll', periksa)
+  }, [tahap])
+
+  const sempit = sematkan && !lebar
 
   return (
-    <svg className="sr-saja" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="latar-blur" x="0" y="-5%" width="100%" height="110%">
-        <feGaussianBlur ref={blur} stdDeviation="0 0" />
-      </filter>
-    </svg>
-  )
-}
-
-export default function Hero({ latar, mic, fallbackMic = true, fotoSembunyi = false, filterLatar = false }) {
-  return (
-    <header className="hero">
-      <div className="hero-foto" aria-hidden="true">
-        {filterLatar ? <FilterLatar /> : null}
-        <picture hidden={fotoSembunyi} className={filterLatar ? 'foto-filter' : undefined}>
-          <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.webp" />
-          <img src="/assets/hero-warung-mobile.webp" alt="" fetchPriority="high" />
-        </picture>
-        {latar}
-      </div>
-      <h1 className="hero-judul">
-        {KATA.map((k) => (
-          <span key={k} className="hero-kata">
-            {k}
-          </span>
-        ))}
-      </h1>
-      {fallbackMic ? (
-        <div className="hero-mic">
-          <MicFallback />
+    <div ref={ref} className={`lapis lapis-1 ${sempit ? '-mt-(--nav) h-[180svh]' : ''}`}>
+      <section
+        className={`lembar gelap isolate overflow-hidden ${sempit ? 'sticky top-0 h-svh' : 'relative'}`}
+        data-tahap={tahap}
+        onFocus={() => setTahap((t) => (t === 'sembunyi' ? 'penuh' : t))}
+        aria-labelledby="judul-hero"
+      >
+        <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+          <picture>
+            <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.webp" />
+            <img className="h-full w-full scale-105 object-cover blur-[2px]" src="/assets/hero-warung-mobile.webp" alt="" fetchPriority="high" />
+          </picture>
+          <div className="hero-gelap absolute inset-0" />
         </div>
-      ) : null}
-      {mic}
-    </header>
+        <div className={`mx-auto flex max-w-[1440px] flex-col justify-between px-4 md:px-8 desk:px-[5%] ${sempit ? 'h-full gap-4 pt-[calc(var(--nav)+1rem)] pb-6' : 'min-h-[calc(100svh-var(--nav))] gap-8 py-6 desk:min-h-(--tinggi) desk:gap-4 desk:pt-4 desk:pb-6'}`}>
+          <div className="muncul size-16 rounded-tl-2xl border-t-4 border-l-4 border-pink md:size-24 desk:size-[min(7.75rem,11svh)]" aria-hidden="true" />
+          <div className="relative text-center text-[20.4vw] leading-none md:text-[min(19.8vw,36svh,17.8rem)]">
+            <h1 id="judul-hero" className="overflow-y-clip text-[1em] leading-none font-extrabold tracking-[-0.02em] whitespace-nowrap text-white" aria-label="SOWARA">
+              {HURUF.map((huruf, i) => (
+                <span key={i} className="huruf inline-block" style={{ '--i': i }} aria-hidden="true">
+                  {huruf}
+                </span>
+              ))}
+            </h1>
+            {fallbackMic ? (
+              <div className="muncul pointer-events-none absolute top-[-0.38em] left-[52.6%] h-[1.9em] w-[0.76em] -translate-x-1/2" aria-hidden="true">
+                <MicFallback />
+              </div>
+            ) : null}
+            <div className="muncul pointer-events-none absolute top-[-0.73em] left-[52.6%] h-[2.74em] w-[2.4em] max-w-full -translate-x-1/2">{mic}</div>
+          </div>
+          <div className="grid">
+            <p className="petunjuk pointer-events-none col-start-1 row-start-1 self-end justify-self-center text-base font-bold text-light" aria-hidden="true">
+              Gulir
+            </p>
+            <div className="muncul col-start-1 row-start-1 flex items-end justify-between gap-6 pt-[8vw] md:pt-0">
+              <div className="flex w-full flex-col items-start gap-5 md:w-auto">
+                <p className="max-w-[15em] text-[clamp(1.5rem,2.6vw,2.5rem)] leading-tight font-bold text-light">
+                  Catat stok dan penjualan warung cukup dengan bicara.
+                </p>
+                <div className="muncul muncul-akhir w-full md:w-auto">
+                  <TombolCoba className="w-full md:w-auto" />
+                </div>
+              </div>
+              <div className="hidden size-24 shrink-0 rounded-br-2xl border-r-4 border-b-4 border-cream md:block desk:size-[min(7.75rem,11svh)]" aria-hidden="true" />
+            </div>
+          </div>
+          <div className="muncul size-16 self-end rounded-br-2xl border-r-4 border-b-4 border-cream md:hidden" aria-hidden="true" />
+        </div>
+      </section>
+    </div>
   )
 }

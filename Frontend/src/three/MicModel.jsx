@@ -4,52 +4,75 @@ import * as THREE from 'three'
 
 export const URL_MIC = '/assets/mic.min.glb'
 
-const EMAS = new THREE.Color('#E9B44C')
-const GELAP = new THREE.Color('#1A1A14')
-const KARET = new THREE.Color('#0A0A08')
+const HITAM = new THREE.MeshStandardMaterial({ color: '#17181A', metalness: 0.4, roughness: 0.45 })
+const PERAK = new THREE.MeshStandardMaterial({ color: '#C9CED3', metalness: 0.95, roughness: 0.28 })
+const KROM = new THREE.MeshStandardMaterial({ color: '#3A3F44', metalness: 0.95, roughness: 0.25 })
+
+function pisahkanTrim(asal) {
+  const geometri = asal.clone()
+  const posisi = geometri.attributes.position
+  const indeks = Array.from(geometri.index.array)
+  const induk = []
+  const nomor = new Map()
+  const titik = Array.from({ length: posisi.count }, (_, i) => {
+    const kunci = `${posisi.getX(i)},${posisi.getY(i)},${posisi.getZ(i)}`
+    if (!nomor.has(kunci)) {
+      nomor.set(kunci, induk.length)
+      induk.push(induk.length)
+    }
+    return nomor.get(kunci)
+  })
+  const akar = (i) => {
+    while (induk[i] !== i) {
+      induk[i] = induk[induk[i]]
+      i = induk[i]
+    }
+    return i
+  }
+  for (let i = 0; i < indeks.length; i += 3) {
+    const a = akar(titik[indeks[i]])
+    induk[akar(titik[indeks[i + 1]])] = a
+    induk[akar(titik[indeks[i + 2]])] = a
+  }
+  const bagian = new Map()
+  for (let i = 0; i < indeks.length; i += 3) {
+    const r = akar(titik[indeks[i]])
+    if (!bagian.has(r)) bagian.set(r, { segitiga: [], kotak: new THREE.Box3() })
+    const b = bagian.get(r)
+    for (let k = 0; k < 3; k += 1) {
+      const v = indeks[i + k]
+      b.segitiga.push(v)
+      b.kotak.expandByPoint(new THREE.Vector3(posisi.getX(v), posisi.getY(v), posisi.getZ(v)))
+    }
+  }
+  const semua = [...bagian.values()].map((b) => ({ ...b, ukuran: b.kotak.getSize(new THREE.Vector3()) }))
+  const kepala = semua.reduce((a, b) => (b.ukuran.z > a.ukuran.z ? b : a))
+  const alas = semua.reduce((a, b) => (b.ukuran.x > a.ukuran.x ? b : a))
+  const urutan = []
+  geometri.clearGroups()
+  semua.forEach((b) => {
+    geometri.addGroup(urutan.length, b.segitiga.length, b === kepala ? 1 : b === alas ? 0 : 2)
+    urutan.push(...b.segitiga)
+  })
+  geometri.setIndex(urutan)
+  return geometri
+}
 
 function siapkan(scene) {
   const klon = scene.clone(true)
-  const bahan = new Map()
   klon.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true
       o.receiveShadow = false
       o.frustumCulled = false
-      if (!bahan.has(o.material)) bahan.set(o.material, o.material.clone())
-      o.material = bahan.get(o.material)
+      if (o.name.startsWith('base_trim')) {
+        o.geometry = pisahkanTrim(o.geometry)
+        o.material = [HITAM, PERAK, KROM]
+      } else {
+        o.material = o.name.startsWith('grille_neck') ? KROM : HITAM
+      }
     }
   })
-  const unik = [...bahan.values()]
-  const terang = [...unik].sort(
-    (a, b) => b.color.r + b.color.g + b.color.b - (a.color.r + a.color.g + a.color.b),
-  )
-  const gelap = [...unik].sort(
-    (a, b) => a.color.r + a.color.g + a.color.b - (b.color.r + b.color.g + b.color.b),
-  )
-  terang.slice(0, 1).forEach((m) => {
-    m.color.copy(EMAS)
-    m.metalness = 1
-    m.roughness = 0.26
-  })
-  gelap.slice(0, 1).forEach((m) => {
-    m.color.copy(KARET)
-    m.metalness = 0
-    m.roughness = 0.7
-  })
-  unik
-    .filter((m) => !terang.slice(0, 1).includes(m) && !gelap.slice(0, 1).includes(m))
-    .forEach((m, i) => {
-      if (i === 0) {
-        m.color.copy(EMAS)
-        m.metalness = 1
-        m.roughness = 0.3
-      } else {
-        m.color.copy(GELAP)
-        m.metalness = 0.6
-        m.roughness = 0.4
-      }
-    })
   const pembungkus = new THREE.Group()
   klon.rotation.x = -Math.PI / 2
   pembungkus.add(klon)
@@ -75,7 +98,7 @@ export default function MicModel({ time = 0, listening = false, yaw = 0, pitch =
       {listening ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} scale={cincin}>
           <ringGeometry args={[0.98, 1, 64]} />
-          <meshBasicMaterial color={EMAS} transparent opacity={1 - fase} depthWrite={false} />
+          <meshBasicMaterial color="#D4D4D4" transparent opacity={1 - fase} depthWrite={false} />
         </mesh>
       ) : null}
     </group>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, Lightformer, SoftShadows, useGLTF } from '@react-three/drei'
+import { SoftShadows, useGLTF } from '@react-three/drei'
 import MicModel, { URL_MIC } from './MicModel.jsx'
+import Pencahayaan from './Pencahayaan.jsx'
 import { bisaHover, gerak, kurangiGerak } from '../lib/gerak.js'
 
 export const MIC_TINGGI = 0.64
@@ -54,22 +55,7 @@ function Adegan({ diam, onSiap, onLambat }) {
 
   return (
     <group position={[0, DASAR_Y, 0]} rotation={[MIRING, 0, 0]}>
-      <spotLight
-        ref={kunci}
-        castShadow
-        intensity={420}
-        angle={0.42}
-        penumbra={1}
-        distance={16}
-        decay={2}
-        color="#FFE3B0"
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0002}
-        shadow-camera-near={1}
-        shadow-camera-far={14}
-      />
-      <directionalLight position={[3, 1.6, 1.5]} intensity={0.55} color="#CFE8DA" />
-      <directionalLight position={[0.5, 2.2, -3]} intensity={1.4} color="#FFD58A" />
+      <Pencahayaan kunciRef={kunci} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[14, 14]} />
         <shadowMaterial transparent opacity={0.62} color="#020E09" />
@@ -111,16 +97,12 @@ export default function HeroMic({ onSiap }) {
       <Canvas
         shadows
         dpr={[1, 1.75]}
+        resize={{ offsetSize: true }}
         frameloop={diam ? 'demand' : terlihat ? 'always' : 'never'}
         gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
         camera={{ fov: FOV, position: [0, 0, JARAK], near: 0.1, far: 30 }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
-        <Environment frames={1} resolution={256} environmentIntensity={0.9}>
-          <Lightformer form="rect" intensity={4} position={[-4, 4, 3]} scale={[5, 4, 1]} color="#FFE3B0" />
-          <Lightformer form="rect" intensity={1.6} position={[4, 2, 2]} scale={[4, 3, 1]} color="#DDEBE3" />
-          <Lightformer form="rect" intensity={2.2} position={[0, 3, -4]} scale={[6, 2, 1]} color="#FFD58A" />
-        </Environment>
         <Adegan diam={diam} onSiap={onSiap} onLambat={() => setLambat(true)} />
       </Canvas>
     </div>

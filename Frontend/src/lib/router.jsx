@@ -19,12 +19,12 @@ export function useRute() {
   return useSyncExternalStore(langganan, ambil, () => '/')
 }
 
-export function pindah(tujuan, { ganti = false } = {}) {
+export function pindah(tujuan, { ganti = false, tanpa = [] } = {}) {
   const url = new URL(tujuan, window.location.href)
   const bawaan = new URLSearchParams(window.location.search)
   const baru = new URLSearchParams(url.search)
   for (const kunci of ['contoh', 'ringan', 'state']) {
-    if (bawaan.has(kunci) && !baru.has(kunci)) baru.set(kunci, bawaan.get(kunci))
+    if (bawaan.has(kunci) && !baru.has(kunci) && !tanpa.includes(kunci)) baru.set(kunci, bawaan.get(kunci))
   }
   const query = baru.toString()
   const lengkap = `${url.pathname}${query ? `?${query}` : ''}${url.hash}`

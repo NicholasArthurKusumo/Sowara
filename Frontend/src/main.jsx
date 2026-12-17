@@ -15,6 +15,7 @@ import './styles/akun.css'
 import App from './App.jsx'
 import { terapkanRingan } from './lib/ringan.js'
 import { migrasiData } from './store/migrasi.js'
+import { keluar } from './services/auth.js'
 
 terapkanRingan()
 migrasiData()
@@ -28,6 +29,12 @@ async function mulai() {
   } else if (params.get('contoh') === '1') {
     const { muatContoh } = await import('./store/dataContoh.js')
     await muatContoh()
+  }
+  if (window.location.pathname === '/coba' && params.has('keluar')) {
+    keluar()
+    for (const kunci of ['keluar', 'contoh', 'state']) params.delete(kunci)
+    const query = params.toString()
+    window.history.replaceState(null, '', query ? `/coba?${query}` : '/coba')
   }
   createRoot(document.getElementById('root')).render(
     <StrictMode>
