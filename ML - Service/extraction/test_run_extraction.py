@@ -152,3 +152,14 @@ def test_giving_up_reports_the_last_problem(monkeypatch):
 
     with pytest.raises(RuntimeError, match="network error"):
         rx.call_llm("groq", "m", [], "k", post, retries=2)
+
+
+def test_final_error_keeps_the_providers_429_message(monkeypatch):
+    monkeypatch.setattr(rx.time, "sleep", lambda s: None)
+    body = '{"error":{"message":"Rate limit reached for model on tokens per day (TPD)"}}'
+    with pytest.raises(RuntimeError, match="tokens per day"):
+        rx.call_llm("groq", "m", [], "SECRET-KEY", lambda *a, **k: FakeResp(429, text=body), retries=2)
+    try:
+        rx.call_llm("groq", "m", [], "SECRET-KEY", lambda *a, **k: FakeResp(429, text=body), retries=1)
+    except RuntimeError as e:
+        assert "SECRET-KEY" not in str(e)

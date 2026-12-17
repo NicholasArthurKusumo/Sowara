@@ -133,7 +133,7 @@ def call_llm(provider, model, messages, key, post=requests.post, retries=5):
             time.sleep(min(2.0 * (2 ** attempt), 30))
             continue
         if resp.status_code == 429 or resp.status_code >= 500:
-            last = f"HTTP {resp.status_code}, rate limit or server error"
+            last = f"HTTP {resp.status_code}: {resp.text[:300]}"  # keep the provider message (e.g. which limit was hit)
             try:
                 wait = float(resp.headers.get("Retry-After", ""))
             except (TypeError, ValueError):

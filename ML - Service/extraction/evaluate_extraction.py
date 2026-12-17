@@ -113,13 +113,18 @@ def name_similarity(g, p):
 def pair_items(gold_items, pred_items):
     """Pair gold with predicted items: best name matches first, then by order.
     Returns (pairs, n_missing, n_extra)."""
+    def agree(g, p):  # tie-break when several items have the same name (e.g. 1 dus + 5 bungkus)
+        return ((g.get("jenis") == p.get("jenis"))
+                + (to_number(g.get("jumlah")) == to_number(p.get("jumlah")))
+                + (norm_satuan(g.get("satuan")) == norm_satuan(p.get("satuan"))))
+
     cands = sorted(
-        ((name_similarity(g, p), gi, pi)
+        ((name_similarity(g, p), agree(g, p), gi, pi)
          for gi, g in enumerate(gold_items) for pi, p in enumerate(pred_items)),
-        key=lambda c: -c[0],
+        key=lambda c: (-c[0], -c[1]),
     )
     used_g, used_p, pairs = set(), set(), []
-    for sim, gi, pi in cands:
+    for sim, _agree, gi, pi in cands:
         if sim >= BARANG_THRESHOLD and gi not in used_g and pi not in used_p:
             used_g.add(gi)
             used_p.add(pi)
@@ -143,7 +148,11 @@ def score_pair(g, p, skip_satuan=False, lenient_batal=False):
 
     tg, tp = norm_name(g.get("target")), norm_name(p.get("target"))
     if lenient_batal and jenis_g == "batal":
-        tg, tp = tg or "terakhir", tp or "terakhir"
+        target_ok = True  # synthetic gold uses another convention for batal targets
+    elif tg and tp and "terakhir" not in (tg, tp):
+        target_ok = _sim(tg, tp) >= BARANG_THRESHOLD  # target is an item name: fuzzy like barang
+    else:
+        target_ok = tg == tp
 
     return {
         "barang": name_similarity(g, p) >= BARANG_THRESHOLD,
@@ -151,7 +160,7 @@ def score_pair(g, p, skip_satuan=False, lenient_batal=False):
         "satuan": True if skip_satuan else norm_satuan(g.get("satuan")) == norm_satuan(p.get("satuan")),
         "jenis": jenis_g == p.get("jenis"),
         "bonus": (to_number(g.get("bonus")) or 0) == (to_number(p.get("bonus")) or 0),
-        "target": tg == tp,
+        "target": target_ok,
     }
 
 
@@ -317,7 +326,7 @@ def main(argv=None):
     ap.add_argument("--skip-satuan", action="store_true",
                     help="ignore satuan (the synthetic gold fills in units that were never spoken)")
     ap.add_argument("--lenient-batal-target", action="store_true",
-                    help="treat target null and 'terakhir' as equal for jenis batal")
+                    help="ignore the target field for jenis batal (the synthetic gold labels it differently)")
     ap.add_argument("--only-predicted", action="store_true",
                     help="score only sentences that have a prediction (for a --sample run)")
     ap.add_argument("--out-json")
