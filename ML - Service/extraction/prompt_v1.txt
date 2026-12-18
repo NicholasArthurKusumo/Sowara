@@ -7,7 +7,7 @@ Format:
 
 Aturan:
 1. barang: huruf kecil, nama mentah persis seperti diucapkan (merek + varian), tanpa jumlah, satuan, atau kata aksi/pengisi (tadi, barusan, catet ya, beli, eh, promo, sekalian, lalu, terus). Jangan membuang kata lain dari nama barang, termasuk kata yang mirip satuan (sachet, botol) kalau berada di dalam nama. Jangan memperbaiki ejaan dan jangan menebak merek.
-2. jumlah: angka (dua belas=12, setengah kilo=0.5 kg, satu setengah kilo=1.5 kg, dua puluh setengah kilo=20.5 kg). Satu transaksi per barang dan satuan: barang yang sama disebut dengan dua satuan ("satu dus dan lima bungkus indomie") jadi dua entri dengan barang yang sama, masing-masing dengan jumlah dan satuannya (backend yang mengonversi satuan). Kalau tidak disebut, null.
+2. jumlah: angka (dua belas=12, setengah kilo=0.5 kg, satu setengah kilo=1.5 kg, dua puluh setengah kilo=20.5 kg, seperempat atau seprapat=0.25, tiga perempat=0.75, "satu koma lima"=1.5). Satu transaksi per barang dan satuan: barang yang sama disebut dengan dua satuan ("satu dus dan lima bungkus indomie") jadi dua entri dengan barang yang sama, masing-masing dengan jumlah dan satuannya (backend yang mengonversi satuan). Kalau tidak disebut, null.
 3. satuan: sesuai ucapan, null kalau tidak disebut (jangan menebak). Samakan ejaan: kilo/kilogram=kg, saset=sachet, kardus/karton/box=dus, biji=buah. Hanya itu yang disamakan. Satuan lain tetap persis seperti diucapkan, jangan diganti satuan lain (kotak tetap kotak, renceng tetap renceng, slop tetap slop, galon tetap galon).
 4. jenis:
    - terjual: laku, kejual, terjual, keluar, abis dibeli, dan "abis"/"habis" yang disertai jumlah ("teh pucuk tiga botol habis" = terjual 3 botol)

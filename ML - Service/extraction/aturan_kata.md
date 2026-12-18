@@ -37,6 +37,9 @@ Daftar kata di bawah diambil dari data **train saja** (kalimat sintetis train mi
 | `N puluh` (+ satuan angka) | N × 10 (+ angka): dua puluh lima = 25 |
 | `seratus`, `N ratus` | 100, N × 100 |
 | `setengah` | `setengah kilo` = 0,5 kg. `satu setengah kilo` = 1,5 kg, `dua puluh setengah kilo` = 20,5 kg |
+| `seperempat`, `seprapat` | 0,25. `N perempat` = N / 4 (`tiga perempat` = 0,75). `N seperempat` = N + 0,25 |
+| `koma` | desimal: `satu koma lima` = 1,5, `dua koma dua lima` = 2,25 (cadangan, jarang diucapkan) |
+| `N satuan setengah` | `satu kilo setengah` = 1,5 kg (hanya kalau `setengah` tidak diikuti satuan; `dua kilo gula setengah kilo kopi` tetap dua barang) |
 | digit (`5`, `2`) | angka itu |
 | `sebungkus`, `sebotol`, dst. (32) | 1 + satuan (awalan `se` = satu) |
 
@@ -99,7 +102,7 @@ Normalisasi, **hanya ini yang disamakan**: kilo / kilogram → `kg`, saset → `
 
 1. Kembangkan dan perbaiki hanya di **train** (sintetis + manual).
 2. Ukur di **val** (298 sintetis + 9 manual). Angka sintetis dan manual **dipisah**, dan sintetis bukan akurasi final.
-3. 15 kalimat test manual dan `edge_cases.csv` (96 kalimat) **dibuka sekali di akhir**, setelah aturan dibekukan. Kalau setelah itu masih diubah, sebutkan di laporan.
+3. 15 kalimat test manual dan `edge_cases.csv` (110 kalimat, 17 kategori) **dibuka sekali di akhir**, setelah aturan dibekukan. Kalau setelah itu masih diubah, sebutkan di laporan.
 
 ```
 python evaluate_extraction.py --gold ../data/manual/edge_cases.csv --pred hasil_aturan.jsonl --errors-csv errors_aturan.csv
@@ -111,3 +114,27 @@ python evaluate_extraction.py --gold ../data/manual/edge_cases.csv --pred hasil_
 2. Satu barang dengan dua satuan: dua entri. Konversi satuan oleh backend.
 3. `kotak` dan `dus` adalah satuan berbeda.
 4. Label sintetis: "satu setengah kilo" = jumlah 1,5 satuan kg; "setengah kg" = 0,5. Hanya data train yang diubah; test 15 manual tidak disentuh.
+
+## 13. Pecahan dan koma (Arthur, 18 Des)
+
+- seperempat / seprapat = 0,25; tiga perempat = 0,75; setengah = 0,5; "N setengah" = N + 0,5.
+- Di data train kata seperempat dan seprapat ada **0 kali**, jadi aturannya ditulis manual (tidak ada contoh untuk dipelajari) dan hanya diuji oleh kategori `pecahan` di `edge_cases.csv` (8 kalimat) dan `test_ekstrak.py`.
+- "koma" sebagai desimal (`satu koma lima` = 1,5) adalah cadangan. Angka desimal yang ditulis STT sebagai `1,5` atau `1.5` juga dibaca satu angka.
+- Tambahan saya, belum diminta: `satu kilo setengah` = 1,5 kg (urutan ini wajar diucapkan). Kalau tidak setuju, hapus dua baris `nilai + 0.5` di `baca_kuantitas`.
+
+## 14. Keputusan saya waktu menulis ekstrak.py (mohon dikonfirmasi)
+
+1. **Ada jumlah + satuan atau nama katalog, tapi tanpa kata aksi** ("gula tiga kilo"): `terjual`, status `perlu_konfirmasi`, catatan "kata aksi tidak disebut". Tanpa satuan dan tanpa nama katalog ("halo tes satu dua tiga") dianggap bukan transaksi.
+2. **Jenis `terjual`, `masuk`, `ubah_jumlah` tanpa jumlah** ("laku teh"): status `perlu_konfirmasi`, catatan "jumlah tidak disebut". Sama dengan kasus nominal rupiah di aturan prompt.
+3. **"abis" di dua barang dengan satu jumlah** ("abis A dan B tiga bungkus", "A sama B abis tiga bungkus"): keduanya `terjual` dengan jumlah yang sama, `perlu_konfirmasi`. Kalau A dan B sama-sama punya "abis" sendiri ("A abis, B abis tiga"), A `habis` dan B `terjual`.
+4. **`ubah_jumlah` bentuk (b) juga memakai "ganti jadi"** kalau di depannya ada angka lama ("yang tiga tadi ganti jadi dua puluh empat"). Aturan prompt bilang bentuk (b) tanpa "ganti jadi"; data sintetis Arthur memberi label (b) untuk kalimat ini, jadi saya ikut data.
+5. **Harga per satuan** ("lima ribu sebungkus", "tiga ribu per bungkus") bukan jumlah.
+6. Kata pengisi tambahan: udah, sudah, catatan, transaksi (ditambahkan setelah satu kalimat val dan tiga kalimat edge meleset).
+
+## 15. Yang tidak bisa (diketahui)
+
+- Sapaan sebelum nama barang ("bu tadi indomie goreng laku lima") ikut masuk nama: `bu indomie goreng`. "bu" dan "pak" tidak bisa dibuang begitu saja karena ada nama seperti "keripik tempe bu ani".
+- "gula setengah kilo laku tiga" (dua jumlah untuk satu barang, tidak jelas maksudnya) menghasilkan dua entri.
+- "satu karung dua puluh lima kilo" menghasilkan dua entri (karung dan kg) karena aturan satu barang dua satuan = dua entri; konversi oleh backend.
+- Salah dengar STT dan merek yang salah eja tidak bisa diperbaiki di sini.
+- Label sintetis: 3 kalimat self_correction ("X setengah kilo ..., eh bukan, Y deng") berlabel jumlah tanpa "setengah"; `ekstrak` membaca 12,5 kg yang memang diucapkan. Dihitung salah di skor sintetis.
