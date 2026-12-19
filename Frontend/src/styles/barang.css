@@ -374,3 +374,41 @@ html[data-ringan] .kartu-lepas .kartu-foto img {
 .detail-merek {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.chip-lajur {
+  display: flex;
+  gap: var(--s2);
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  padding-block: var(--s1);
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.chip {
+  flex: none;
+  min-height: var(--sentuh);
+  padding: 0 var(--s4);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-pil);
+  background: var(--ink);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--text-on-gold);
+  font-weight: 700;
+}
+
+.barang .chip-lajur {
+  margin-top: var(--s8);
+}

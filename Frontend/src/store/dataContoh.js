@@ -204,17 +204,18 @@ export async function muatContoh() {
     warungStore.ambil().nama === 'Warung Maju Jaya' &&
     barangStore.ambil().some((b) => b.produkId && !('merekId' in b)) &&
     stokMerekStore.ambil().length > 0
-  if (sudah) return
-  const { penjualan, masuk } = bangunRiwayat()
-  const akun = {
+  const lain = akunStore.ambil().filter((a) => a.id !== 'akun-contoh')
+  const akun = akunStore.ambil().find((a) => a.id === 'akun-contoh') ?? {
     id: 'akun-contoh',
     nama: 'Bu Sari',
     email: 'contoh@sowara.id',
     sandiHash: await buatHash('contoh1234', GARAM),
     garam: ke64(GARAM),
   }
-  akunStore.atur([akun])
+  akunStore.atur([...lain, akun])
   sesiStore.atur({ akunId: akun.id })
+  if (sudah) return
+  const { penjualan, masuk } = bangunRiwayat()
   warungStore.atur({ nama: 'Warung Maju Jaya', lokasi: 'Bandung', onboardingSelesai: true })
   barangStore.atur(BARANG)
   stokMerekStore.atur(STOK_MEREK)

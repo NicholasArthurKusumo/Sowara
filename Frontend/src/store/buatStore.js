@@ -2,6 +2,16 @@ import { useSyncExternalStore } from 'react'
 
 const PREFIKS = 'sowara.v1.'
 
+let gagalTulis = false
+
+export function adaGagalTulis() {
+  return gagalTulis
+}
+
+export function setelGagalTulis(nilai) {
+  gagalTulis = nilai
+}
+
 export function buatStore(nama, awal) {
   const kunci = PREFIKS + nama
   const pendengar = new Set()
@@ -30,6 +40,7 @@ export function buatStore(nama, awal) {
     try {
       window.localStorage.setItem(kunci, teks)
     } catch {
+      gagalTulis = true
       mentah = teks
       cache = nilai
     }

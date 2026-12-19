@@ -1,9 +1,12 @@
 import { Suspense, lazy, useEffect } from 'react'
 import AppShell from './components/AppShell.jsx'
+import { Bingkai } from './components/akun/Auth.jsx'
+import { JalurStatus } from './components/ui/Status.jsx'
 import Kosong from './pages/Kosong.jsx'
 import Landing from './pages/Landing.jsx'
 import { pindah, useRute } from './lib/router.jsx'
 import { useHead } from './lib/head.js'
+import { langkahOnboarding } from './services/auth.js'
 import { sesiStore, warungStore } from './store/index.js'
 import { useStore } from './store/buatStore.js'
 
@@ -19,10 +22,10 @@ const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 
 const RUTE = {
   '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
-  '/coba': { akses: 'tamu', akun: true, judul: 'Coba Sowara', deskripsi: 'Coba Sowara untuk mencatat stok dan penjualan warung lewat suara.', tampil: () => <Coba /> },
-  '/masuk': { akses: 'tamu', akun: true, judul: 'Masuk ke Sowara', deskripsi: 'Masuk ke akun Sowara untuk mencatat stok dan penjualan warungmu.', tampil: () => <Masuk /> },
-  '/daftar': { akses: 'tamu', akun: true, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
-  '/onboarding/warung': { akses: 'masuk', akun: true, judul: 'Data warung | Sowara', deskripsi: 'Isi nama dan lokasi warungmu.', tampil: () => <OnboardingWarung /> },
+  '/coba': { akses: 'tamu', polos: true, judul: 'Coba Sowara', deskripsi: 'Coba Sowara untuk mencatat stok dan penjualan warung lewat suara.', tampil: () => <Coba /> },
+  '/masuk': { akses: 'tamu', polos: true, judul: 'Masuk ke Sowara', deskripsi: 'Masuk ke akun Sowara untuk mencatat stok dan penjualan warungmu.', tampil: () => <Masuk /> },
+  '/daftar': { akses: 'tamu', polos: true, tahap: 1, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
+  '/onboarding/warung': { akses: 'masuk', polos: true, tahap: 2, judul: 'Data warung | Sowara', deskripsi: 'Isi nama dan lokasi warungmu.', tampil: () => <OnboardingWarung /> },
   '/onboarding/barang': { akses: 'masuk', polos: true, judul: 'Barang warung | Sowara', deskripsi: 'Pilih barang yang dijual di warungmu.', tampil: () => <OnboardingBarang /> },
   '/beranda': { akses: 'app', judul: 'Catat transaksi | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat penjualan hari ini.', tampil: () => <Beranda /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
@@ -34,9 +37,9 @@ const TAK_ADA = { akses: 'publik', hero: true, judul: 'Halaman tidak ditemukan |
 
 function tentukanTujuan(rute, definisi, sesi, warung) {
   if (!definisi) return null
-  if (definisi.akses === 'tamu' && sesi) return warung.onboardingSelesai ? '/beranda' : '/onboarding/warung'
+  if (definisi.akses === 'tamu' && sesi) return warung.onboardingSelesai ? '/beranda' : langkahOnboarding(warung)
   if (definisi.akses !== 'publik' && definisi.akses !== 'tamu' && !sesi) return '/masuk'
-  if (definisi.akses === 'app' && !warung.onboardingSelesai) return '/onboarding/warung'
+  if (definisi.akses === 'app' && !warung.onboardingSelesai) return langkahOnboarding(warung)
   if (rute.startsWith('/onboarding') && warung.onboardingSelesai) return '/beranda'
   return null
 }
@@ -59,11 +62,14 @@ export default function App() {
     if (tujuan) pindah(tujuan, { ganti: true })
   }, [tujuan])
 
-  if (tujuan) return null
-  const halaman = definisi ?? TAK_ADA
+  const sekeluarga = tujuan && definisi?.tahap && RUTE[tujuan]?.tahap ? RUTE[tujuan] : null
+  if (tujuan && !sekeluarga) return null
+  const halaman = sekeluarga ?? definisi ?? TAK_ADA
+  const isi = <Suspense fallback={null}>{halaman.akses === 'app' ? <AppShell>{halaman.tampil()}</AppShell> : halaman.tampil()}</Suspense>
 
   return (
     <>
+      <JalurStatus />
       {halaman.landing || halaman.polos ? null : (
         <div className="latar" data-hero={halaman.hero ? '' : undefined} data-akun={halaman.akun ? '' : undefined} aria-hidden="true">
           <picture>
@@ -72,9 +78,13 @@ export default function App() {
           </picture>
         </div>
       )}
-      <Suspense fallback={null}>
-        {halaman.akses === 'app' ? <AppShell>{halaman.tampil()}</AppShell> : halaman.tampil()}
-      </Suspense>
+      {halaman.tahap ? (
+        <Bingkai varian="daftar" foto="/assets/akun/warung-daftar.webp" tahap={halaman.tahap}>
+          {isi}
+        </Bingkai>
+      ) : (
+        isi
+      )}
     </>
   )
 }

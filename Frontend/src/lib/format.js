@@ -1,3 +1,4 @@
+import { KATEGORI } from '../services/katalog.js'
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const BULAN = [
   'Jan',
@@ -68,6 +69,5 @@ export function buatId(awalan) {
 }
 
 export function namaKategori(kategori) {
-  const teks = String(kategori ?? '').replace(/_/g, ' ')
-  return teks.charAt(0).toUpperCase() + teks.slice(1)
+  return KATEGORI[kategori] ?? String(kategori ?? '')
 }

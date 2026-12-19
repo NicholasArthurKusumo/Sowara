@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import Tombol from '../components/ui/Tombol.jsx'
 import Input from '../components/ui/Input.jsx'
 import KartuBarang from '../components/KartuBarang.jsx'
+import FilterKategori from '../components/FilterKategori.jsx'
 import DetailBarang from '../components/barang/DetailBarang.jsx'
 import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
 import { penjualanStore } from '../store/index.js'
 import { terapkanKelola, useDaftarBarang } from '../services/barang.js'
 import { normalisasi } from '../services/pencocokan.js'
+import { labelKategori } from '../services/daftarBarang.js'
 import { tampilkan } from '../store/notifikasi.js'
 import { useStore } from '../store/buatStore.js'
 
@@ -15,6 +17,7 @@ export default function Barang() {
   const penjualan = useStore(penjualanStore)
   const [cari, setCari] = useState('')
   const [dipilih, setDipilih] = useState(null)
+  const [kategori, setKategori] = useState(null)
   const [kelola, setKelola] = useState(false)
   const [memuat, setMemuat] = useState(true)
 
@@ -24,13 +27,12 @@ export default function Barang() {
   }, [])
 
   const kata = normalisasi(cari)
-  const tampil =
-    daftar.length > 12 && kata.length
-      ? daftar.filter((b) => {
-          const nama = normalisasi(b.label).join(' ')
-          return kata.every((x) => nama.includes(x))
-        })
-      : daftar
+  const tampil = daftar.filter((b) => {
+    if (kategori && !b.kategori.includes(kategori)) return false
+    if (!(daftar.length > 12 && kata.length)) return true
+    const nama = normalisasi([b.label, ...b.kategori.map(labelKategori)].join(' ')).join(' ')
+    return kata.every((x) => nama.includes(x))
+  })
   const aktif = daftar.find((b) => b.id === dipilih) ?? null
 
   function simpanKelola(ids) {
@@ -60,6 +62,8 @@ export default function Barang() {
       {daftar.length > 12 ? (
         <Input label="Cari barang" ikon="cari" type="search" value={cari} onChange={(e) => setCari(e.target.value)} />
       ) : null}
+
+      {daftar.length > 0 ? <FilterKategori nilai={kategori} onUbah={setKategori} /> : null}
 
       {memuat ? (
         <ul className="grid-barang" aria-hidden="true">

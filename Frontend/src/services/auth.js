@@ -44,8 +44,13 @@ async function hash(sandi, garam) {
 
 export async function daftar({ nama, email, sandi }) {
   const surel = email.trim().toLowerCase()
-  if (akunStore.ambil().some((a) => a.email === surel)) {
-    return { galat: { kolom: 'email', pesan: 'Email ini sudah terdaftar. Coba masuk saja.' } }
+  const ada = akunStore.ambil().find((a) => a.email === surel)
+  if (ada) {
+    const warung = warungStore.ambil()
+    const cocok = !warung.onboardingSelesai && (await hash(sandi, dariBase64(ada.garam))) === ada.sandiHash
+    if (!cocok) return { galat: { kolom: 'email', pesan: 'Email ini sudah terdaftar. Coba masuk saja.' } }
+    sesiStore.atur({ akunId: ada.id })
+    return { akun: ada, lanjut: true, tujuan: langkahOnboarding(warung) }
   }
   const garam = crypto.getRandomValues(new Uint8Array(16))
   const akun = {
@@ -56,8 +61,16 @@ export async function daftar({ nama, email, sandi }) {
     garam: ke64(garam),
   }
   akunStore.ubah((daftarAkun) => [...daftarAkun, akun])
+  hapusDataWarung()
+  warungStore.atur({ nama: '', lokasi: '', onboardingSelesai: false })
   sesiStore.atur({ akunId: akun.id })
   return { akun }
+}
+
+const AKUN_GOOGLE = { nama: 'Akun Google', email: 'google@sowara.id', sandi: 'google-simulasi-sowara' }
+
+export function daftarGoogle() {
+  return daftar(AKUN_GOOGLE)
 }
 
 export async function masuk({ email, sandi }) {
@@ -67,12 +80,35 @@ export async function masuk({ email, sandi }) {
   if (!akun) return { galat }
   const hasil = await hash(sandi, dariBase64(akun.garam))
   if (hasil !== akun.sandiHash) return { galat }
+  const tujuan = tujuanSetelahMasuk(warungStore.ambil(), barangStore.ambil())
+  if (tujuan === '/beranda' && !warungStore.ambil().onboardingSelesai) {
+    warungStore.ubah((w) => ({ ...w, onboardingSelesai: true }))
+  }
   sesiStore.atur({ akunId: akun.id })
-  return { akun }
+  return { akun, tujuan }
+}
+
+export function langkahOnboarding(warung) {
+  const lengkap = String(warung?.nama ?? '').trim() !== '' && String(warung?.lokasi ?? '').trim() !== ''
+  return lengkap ? '/onboarding/barang' : '/onboarding/warung'
+}
+
+export function tujuanSetelahMasuk(warung, barang) {
+  if (warung?.onboardingSelesai) return '/beranda'
+  const langkah = langkahOnboarding(warung)
+  return langkah === '/onboarding/barang' && barang.length > 0 ? '/beranda' : langkah
 }
 
 export function keluar() {
   sesiStore.atur(null)
+}
+
+export function ubahNamaAkun(nama) {
+  const sesi = sesiStore.ambil()
+  const bersih = String(nama ?? '').trim()
+  if (!sesi || !bersih) return null
+  akunStore.ubah((daftar) => daftar.map((a) => (a.id === sesi.akunId ? { ...a, nama: bersih } : a)))
+  return bersih
 }
 
 export function hapusDataWarung() {

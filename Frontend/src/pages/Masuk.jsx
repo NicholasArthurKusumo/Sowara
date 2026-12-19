@@ -1,18 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import TataAkun from '../components/akun/TataAkun.jsx'
-import Input from '../components/ui/Input.jsx'
-import Pita from '../components/ui/Pita.jsx'
-import Tombol from '../components/ui/Tombol.jsx'
-import { pindah } from '../lib/router.jsx'
+import { BarisKunci, Bingkai, RuasAuth, TombolGoogle } from '../components/akun/Auth.jsx'
+import BackButton from '../components/ui/BackButton.jsx'
+import { GalatForm, IsiTombol } from '../components/ui/Status.jsx'
+import { Tautan, pindah } from '../lib/router.jsx'
+import { alasanMasuk } from '../lib/kunci.js'
+import { jalankanAmanAsync } from '../lib/status.js'
+import { useStagger } from '../lib/useStatus.js'
 import { masuk } from '../services/auth.js'
-import { warungStore } from '../store/index.js'
+
+const URUTAN = '.au-kepala, .au-sub, .au-ruas, .au-aksi > *'
 
 export default function Masuk() {
   const [email, setEmail] = useState('')
   const [sandi, setSandi] = useState('')
-  const [galat, setGalat] = useState(null)
+  const [galat, setGalat] = useState({})
   const [sibuk, setSibuk] = useState(false)
+  const [galatForm, setGalatForm] = useState(false)
+  const [galatUmum, setGalatUmum] = useState(false)
   const formRef = useRef(null)
+  const alasan = alasanMasuk({ email, sandi })
+  useStagger(formRef, URUTAN)
 
   useEffect(() => {
     formRef.current?.querySelector('[aria-invalid="true"]')?.focus()
@@ -20,39 +27,78 @@ export default function Masuk() {
 
   async function kirim(event) {
     event.preventDefault()
+    if (sibuk) return
+    const baru = {}
+    if (!email.trim()) baru.email = 'Isi email dulu.'
+    if (!sandi) baru.sandi = 'Isi kata sandi dulu.'
+    setGalat(baru)
+    setGalatForm(false)
+    setGalatUmum(false)
+    if (Object.keys(baru).length) return
     setSibuk(true)
-    setGalat(null)
-    const hasil = await masuk({ email, sandi })
+    const proses = await jalankanAmanAsync(() => masuk({ email, sandi }))
     setSibuk(false)
-    if (hasil.galat) {
-      setGalat(hasil.galat)
+    if (proses.galat) {
+      setGalatUmum(true)
       return
     }
-    pindah(warungStore.ambil().onboardingSelesai ? '/beranda' : '/onboarding/warung', { ganti: true })
+    const hasil = proses.nilai
+    if (hasil.galat) {
+      setGalat({})
+      setGalatForm(true)
+      formRef.current?.querySelector('input[type="email"]')?.focus()
+      return
+    }
+    pindah(hasil.tujuan, { ganti: true })
+  }
+
+  async function lanjutGoogle() {
+    setSibuk(true)
+    const { muatContoh } = await import('../store/dataContoh.js')
+    await muatContoh()
+    pindah('/beranda', { ganti: true })
   }
 
   return (
-    <TataAkun>
-      <form ref={formRef} className="form-kartu kaca akun-kartu" onSubmit={kirim} noValidate>
-        <h1>Masuk</h1>
-        <p>Selamat datang kembali. Masuk untuk lanjut mencatat.</p>
-        {galat ? (
-          <Pita nada="danger" ikon="peringatan" judul="Belum bisa masuk" genting>
-            Email atau kata sandi belum cocok. Coba cek lagi.
-          </Pita>
+    <Bingkai varian="masuk" foto="/assets/akun/warung-masuk.webp" posisi={50}>
+      <form ref={formRef} className="au-blok" onSubmit={kirim} noValidate aria-busy={sibuk}>
+        <div className="au-kepala">
+          <BackButton dari="/masuk" />
+          <h1 className="au-judul">MASUK</h1>
+        </div>
+        <p className="au-sub">Selamat datang kembali. Masuk untuk lanjut mencatat.</p>
+        <div className="au-form">
+          <RuasAuth label="Email" type="email" autoComplete="email" placeholder="Masukkan Email" value={email} onChange={(e) => setEmail(e.target.value)} galat={galat.email} />
+          <RuasAuth
+            label="Kata Sandi"
+            type="password"
+            matamata
+            autoComplete="current-password"
+            placeholder="Masukkan Kata Sandi"
+            value={sandi}
+            onChange={(e) => setSandi(e.target.value)}
+            galat={galat.sandi}
+          />
+        </div>
+        {galatForm ? (
+          <p className="au-galat au-galat-form" role="alert">
+            Email atau kata sandi salah.
+          </p>
         ) : null}
-        <Input label="Email" type="email" ikon="surel" autoComplete="email" placeholder="contoh: pemilik@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="Kata sandi" type="password" ikon="gembok" autoComplete="current-password" value={sandi} onChange={(e) => setSandi(e.target.value)} galat={galat?.pesan} />
-        <Tombol varian="primer" penuh type="submit" disabled={sibuk}>
-          {sibuk ? 'Memproses...' : 'Masuk'}
-        </Tombol>
-        <div className="akun-alih">
-          <span>Belum punya akun?</span>
-          <Tombol varian="teks" onClick={() => pindah('/daftar')}>
-            Daftar
-          </Tombol>
+        {galatUmum ? <GalatForm onUlang={() => formRef.current?.requestSubmit()} /> : null}
+        <div className="au-aksi">
+          <BarisKunci id="alasan-masuk" teks={alasan}>
+            <button type="submit" className="au-tombol" disabled={sibuk} aria-disabled={alasan ? 'true' : undefined} aria-describedby={alasan ? 'alasan-masuk' : undefined}>
+              <IsiTombol sibuk={sibuk}>Masuk ke Akun</IsiTombol>
+            </button>
+          </BarisKunci>
+          <p className="au-atau">atau</p>
+          <TombolGoogle onKlik={lanjutGoogle} sibuk={sibuk} />
+          <p className="au-alih">
+            Belum punya akun? <Tautan ke="/daftar">Daftarkan sekarang</Tautan>
+          </p>
         </div>
       </form>
-    </TataAkun>
+    </Bingkai>
   )
 }

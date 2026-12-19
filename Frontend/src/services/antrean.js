@@ -8,6 +8,7 @@ import {
 import { awalHari, bulat3, buatId, formatAngka } from '../lib/format.js'
 import { cocokkan, cocokkanTeks, namaMerek } from './pencocokan.js'
 import { infoBarang, selaraskanTotal } from './barang.js'
+import { hargaUntuk } from './daftarBarang.js'
 
 function barangDari(id) {
   const barang = barangStore.ambil().find((b) => b.id === id)
@@ -202,7 +203,7 @@ function terapkanKonfirmasi(catatan, waktu) {
         nama: barang.label,
         jumlah: catatan.jumlah,
         satuan,
-        hargaSatuan: barang.harga,
+        hargaSatuan: hargaUntuk(barang, catatan.merekId),
         keterangan,
       },
     ])

@@ -7,6 +7,7 @@ import Input from '../ui/Input.jsx'
 import DialogKelolaMerek from './DialogKelolaMerek.jsx'
 import DialogAturBarang from '../DialogAturBarang.jsx'
 import { cariKatalog } from '../../services/katalog.js'
+import { DESKRIPSI } from '../../services/deskripsi.js'
 import { aturMerekDijual, hapusDariDaftar, simpanStokMerek, ubahBarang } from '../../services/barang.js'
 import { penyesuaianStore, stokMerekStore } from '../../store/index.js'
 import { useStore } from '../../store/buatStore.js'
@@ -94,13 +95,13 @@ export default function DetailBarang({ barang, penjualan, onTutup }) {
   const baris = semua ? gabungan : gabungan.slice(0, BATAS_BARIS)
 
   const merek = katalog ? katalog.merek.map((m) => m.nama) : []
-  const deskripsi = katalog
-    ? `${barang.nama} termasuk kategori ${katalog.kategori.replace(/_/g, ' ')}. Dijual per ${barang.satuan}.${
+  const deskripsi = DESKRIPSI[barang.produkId] ?? (katalog
+    ? `${barang.nama} termasuk kategori ${katalog.kategori.map(namaKategori).join(', ')}. Dijual per ${barang.satuan}.${
         merek.length
           ? ` Merek yang dikenali Sowara: ${merek.slice(0, 5).join(', ')}${merek.length > 5 ? ' dan lainnya' : ''}.`
           : ''
       }`
-    : null
+    : null)
 
   return (
     <>
@@ -163,7 +164,11 @@ export default function DetailBarang({ barang, penjualan, onTutup }) {
           <section className="detail-bagian">
             <h3>Tag</h3>
             <div className="detail-tag">
-              <Tag nada="emas">{namaKategori(katalog.kategori)}</Tag>
+              {katalog.kategori.map((slug) => (
+                <Tag key={slug} nada="emas">
+                  {namaKategori(slug)}
+                </Tag>
+              ))}
               {merek.slice(0, 6).map((m) => (
                 <Tag key={m}>{m}</Tag>
               ))}

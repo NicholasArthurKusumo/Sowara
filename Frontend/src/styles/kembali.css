@@ -1,0 +1,73 @@
+.bk {
+  position: absolute;
+  z-index: 5;
+  top: 23px;
+  left: 6px;
+  display: block;
+  flex: none;
+  width: 67px;
+  height: 66px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.bk img {
+  position: absolute;
+  top: -7.26%;
+  left: -4.93%;
+  display: block;
+  width: 113.18%;
+  height: 107.26%;
+  max-width: none;
+}
+
+.bk:focus-visible {
+  outline: 3px solid #07352f;
+  outline-offset: 4px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 7px #fffff0;
+}
+
+.bk:hover img {
+  filter: brightness(1.08);
+}
+
+@media (min-width: 768px) {
+  .bk {
+    position: relative;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    width: max(44px, calc(var(--u) * 89.67));
+    height: max(44px, calc(var(--u) * 105.93));
+  }
+
+  .bk img {
+    top: -7.13%;
+    left: -6.89%;
+    width: 118.01%;
+    height: 107.13%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bk-coba {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--u) * 32);
+    left: calc(var(--u) * 31);
+    width: calc(var(--u) * 127);
+    height: calc(var(--u) * 148);
+  }
+
+  .bk-coba img {
+    top: -5.88%;
+    left: -5.27%;
+    width: 114.29%;
+    height: 105.88%;
+    object-fit: fill;
+  }
+}

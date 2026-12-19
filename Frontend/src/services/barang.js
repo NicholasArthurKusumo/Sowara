@@ -14,7 +14,7 @@ export function infoBarang(barang) {
     ...barang,
     nama,
     foto: katalog?.foto ?? null,
-    kategori: katalog?.kategori ?? '',
+    kategori: katalog?.kategori ?? [],
     label: nama,
   }
 }
@@ -122,9 +122,12 @@ export function selaraskanTotal(barangId, waktu = Date.now()) {
 export function simpanStokMerek(barangId, stokPerMerek, waktu = Date.now()) {
   const barang = barangStore.ambil().find((b) => b.id === barangId)
   if (!barang) return null
-  stokMerekStore.ubah((daftar) => [
-    ...daftar.filter((r) => r.barangId !== barangId),
-    ...stokPerMerek.map((r) => ({ barangId, merekId: r.merekId, stok: bulat3(r.stok) })),
-  ])
+  stokMerekStore.ubah((daftar) => {
+    const lama = new Map(daftar.filter((r) => r.barangId === barangId).map((r) => [r.merekId, r]))
+    return [
+      ...daftar.filter((r) => r.barangId !== barangId),
+      ...stokPerMerek.map((r) => ({ ...lama.get(r.merekId), barangId, merekId: r.merekId, stok: bulat3(r.stok) })),
+    ]
+  })
   return selaraskanTotal(barangId, waktu)
 }

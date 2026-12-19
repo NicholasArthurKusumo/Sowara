@@ -4,9 +4,9 @@ import Tombol from '../ui/Tombol.jsx'
 import Input from '../ui/Input.jsx'
 import Pita from '../ui/Pita.jsx'
 import Ikon from '../ui/Ikon.jsx'
+import FilterKategori from '../FilterKategori.jsx'
 import { KATALOG } from '../../services/katalog.js'
-import { normalisasi } from '../../services/pencocokan.js'
-import { namaKategori } from '../../lib/format.js'
+import { saringKatalog } from '../../services/daftarBarang.js'
 
 function Foto({ item }) {
   const [gagal, setGagal] = useState(false)
@@ -20,6 +20,7 @@ function Foto({ item }) {
 export default function DialogKelolaBarang({ barangAda = [], awalDicentang = [], onSimpan, onBatal }) {
   const [pilih, setPilih] = useState(() => new Set(awalDicentang))
   const [cari, setCari] = useState('')
+  const [kategori, setKategori] = useState(null)
   const ada = new Set(barangAda)
 
   function alih(id) {
@@ -31,20 +32,7 @@ export default function DialogKelolaBarang({ barangAda = [], awalDicentang = [],
     })
   }
 
-  const kata = normalisasi(cari)
-  const tampil = KATALOG.filter((k) => {
-    const nama = normalisasi(k.nama).join(' ')
-    return kata.every((x) => nama.includes(x))
-  })
-  const kelompok = []
-  for (const k of tampil) {
-    let grup = kelompok.find((g) => g.kategori === k.kategori)
-    if (!grup) {
-      grup = { kategori: k.kategori, isi: [] }
-      kelompok.push(grup)
-    }
-    grup.isi.push(k)
-  }
+  const tampil = saringKatalog(cari, kategori)
 
   const ditambah = KATALOG.filter((k) => pilih.has(k.produkId) && !ada.has(k.produkId)).length
   const dikurangi = KATALOG.filter((k) => !pilih.has(k.produkId) && ada.has(k.produkId)).length
@@ -83,32 +71,28 @@ export default function DialogKelolaBarang({ barangAda = [], awalDicentang = [],
         value={cari}
         onChange={(e) => setCari(e.target.value)}
       />
-      {kelompok.map((grup) => (
-        <section key={grup.kategori} className="kelola-grup" aria-label={namaKategori(grup.kategori)}>
-          <h3>{namaKategori(grup.kategori)}</h3>
-          <ul className="kelola-daftar">
-            {grup.isi.map((k) => {
-              const aktif = pilih.has(k.produkId)
-              return (
-                <li key={k.produkId} className="kelola-baris padat">
-                  <Foto item={k} />
-                  <span className="kelola-nama">{k.nama}</span>
-                  <button
-                    type="button"
-                    className="tombol tombol-sekunder kelola-tombol"
-                    aria-pressed={aktif}
-                    aria-label={`${k.nama}: Ada di warungmu`}
-                    onClick={() => alih(k.produkId)}
-                  >
-                    {aktif ? <Ikon nama="centang" ukuran={18} /> : null}
-                    Ada di warungmu
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ))}
+      <FilterKategori nilai={kategori} onUbah={setKategori} />
+      <ul className="kelola-daftar">
+        {tampil.map((k) => {
+          const aktif = pilih.has(k.produkId)
+          return (
+            <li key={k.produkId} className="kelola-baris padat">
+              <Foto item={k} />
+              <span className="kelola-nama">{k.nama}</span>
+              <button
+                type="button"
+                className="tombol tombol-sekunder kelola-tombol"
+                aria-pressed={aktif}
+                aria-label={`${k.nama}: Ada di warungmu`}
+                onClick={() => alih(k.produkId)}
+              >
+                {aktif ? <Ikon nama="centang" ukuran={18} /> : null}
+                Ada di warungmu
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </Dialog>
   )
 }
