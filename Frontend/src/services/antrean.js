@@ -3,12 +3,14 @@ import {
   barangStore,
   masukStore,
   penjualanStore,
+  pengaturanStore,
   stokMerekStore,
 } from '../store/index.js'
 import { awalHari, bulat3, buatId, formatAngka } from '../lib/format.js'
 import { cocokkan, cocokkanTeks, namaMerek } from './pencocokan.js'
 import { infoBarang, selaraskanTotal } from './barang.js'
 import { hargaUntuk } from './daftarBarang.js'
+import { bersihkanBilaAktif } from './pengaturan.js'
 
 function barangDari(id) {
   const barang = barangStore.ambil().find((b) => b.id === id)
@@ -142,7 +144,8 @@ export function tambahDariEkstraksi(hasil, ucapan, sekarang = Date.now()) {
   }
 
   if (baru.length) antreanStore.ubah((daftar) => [...daftar, ...baru])
-  return { dibuat: baru.length, dibatalkan: jumlahBatal }
+  const otomatis = konfirmasiOtomatisBaru(baru, sekarang)
+  return { dibuat: baru.length, dibatalkan: jumlahBatal, otomatis }
 }
 
 export function butuhPengaturan(catatan) {
@@ -205,6 +208,7 @@ function terapkanKonfirmasi(catatan, waktu) {
         satuan,
         hargaSatuan: hargaUntuk(barang, catatan.merekId),
         keterangan,
+        ...(catatan.otomatis ? { otomatis: true } : {}),
       },
     ])
     return `Tercatat: ${barang.label} ${formatAngka(catatan.jumlah)} ${satuan}.`
@@ -226,6 +230,7 @@ function terapkanKonfirmasi(catatan, waktu) {
       jumlah: catatan.jumlah,
       satuan,
       keterangan,
+      ...(catatan.otomatis ? { otomatis: true } : {}),
     },
   ])
   return `Stok ${barang.label} bertambah ${formatAngka(catatan.jumlah)} ${satuan}.`
@@ -237,7 +242,35 @@ export function konfirmasi(id, sekarang = Date.now()) {
   const pesan = terapkanKonfirmasi(catatan, sekarang)
   if (pesan === null) return null
   antreanStore.ubah((daftar) => daftar.filter((c) => c.id !== id))
+  bersihkanBilaAktif(sekarang)
   return pesan
+}
+
+export function ragu(catatan) {
+  if (catatan.ragu || catatan.tipe !== 'pasti') return true
+  if (!['terjual', 'masuk', 'habis'].includes(catatan.jenis)) return true
+  if (catatan.jenis === 'habis' && catatan.jumlah == null) return true
+  if (butuhPengaturan(catatan)) return true
+  if (catatan.merekId && !catatan.tambahMerek) {
+    const ada = stokMerekStore
+      .ambil()
+      .some((r) => r.barangId === catatan.barangId && r.merekId === catatan.merekId)
+    if (!ada) return true
+  }
+  return false
+}
+
+export function konfirmasiOtomatisBaru(baru, sekarang = Date.now()) {
+  if (!pengaturanStore.ambil().konfirmasiOtomatis) return 0
+  let jumlah = 0
+  for (const catatan of baru) {
+    if (ragu(catatan)) continue
+    antreanStore.ubah((daftar) =>
+      daftar.map((c) => (c.id === catatan.id ? { ...c, otomatis: true } : c)),
+    )
+    if (konfirmasi(catatan.id, sekarang) !== null) jumlah += 1
+  }
+  return jumlah
 }
 
 export function konfirmasiSemuaJelas(sekarang = Date.now()) {

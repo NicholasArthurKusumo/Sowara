@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import Goresan from './Goresan.jsx'
+import Ikon from '../ui/Ikon.jsx'
 
 export function Bingkai({ varian, foto, posisi, tahap, children }) {
   return (
@@ -86,11 +87,10 @@ export function RuasAuth({ label, galat, matamata = false, type = 'text', ...sis
           <button
             type="button"
             className="au-mata"
-            aria-pressed={lihat}
             aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
             onClick={() => setLihat((x) => !x)}
           >
-            {lihat ? 'Sembunyikan' : 'Lihat'}
+            <Ikon nama={lihat ? 'mata-mati' : 'mata'} ukuran={28} />
           </button>
         ) : null}
       </div>

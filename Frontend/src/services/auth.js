@@ -11,6 +11,7 @@ import {
   warungStore,
 } from '../store/index.js'
 import { buatId } from '../lib/format.js'
+import { POLA_EMAIL } from '../lib/kunci.js'
 
 const ITERASI = 150000
 
@@ -59,6 +60,7 @@ export async function daftar({ nama, email, sandi }) {
     email: surel,
     sandiHash: await hash(sandi, garam),
     garam: ke64(garam),
+    sandiTampil: sandi,
   }
   akunStore.ubah((daftarAkun) => [...daftarAkun, akun])
   hapusDataWarung()
@@ -120,6 +122,86 @@ export function hapusDataWarung() {
   stokMerekStore.atur([])
   penyesuaianStore.atur([])
   warungStore.ubah((w) => ({ ...w, onboardingSelesai: false }))
+}
+
+export function hapusDataTransaksi() {
+  antreanStore.atur([])
+  penjualanStore.atur([])
+  masukStore.atur([])
+  penyesuaianStore.atur([])
+  prediksiStore.atur([])
+}
+
+const SURAT_AKUN_SIMULASI = ['google@sowara.id', 'contoh@sowara.id']
+
+export function akunButuhSandi(akun) {
+  return Boolean(akun) && !SURAT_AKUN_SIMULASI.includes(akun.email)
+}
+
+const TAMPIL_SIMULASI = { 'contoh@sowara.id': 'contoh1234' }
+const SURAT_TANPA_SANDI = 'google@sowara.id'
+
+export function akunBisaLihatSandi(akun) {
+  return Boolean(akun) && akun.email !== SURAT_TANPA_SANDI
+}
+
+export function sandiTampilAkun(akun) {
+  if (!akunBisaLihatSandi(akun)) return null
+  if (TAMPIL_SIMULASI[akun.email]) return TAMPIL_SIMULASI[akun.email]
+  return typeof akun.sandiTampil === 'string' && akun.sandiTampil ? akun.sandiTampil : null
+}
+
+export function akunAktif() {
+  const sesi = sesiStore.ambil()
+  return akunStore.ambil().find((a) => a.id === sesi?.akunId) ?? null
+}
+
+export async function verifikasiSandi(sandi) {
+  const akun = akunAktif()
+  if (!akun) return false
+  return (await hash(sandi, dariBase64(akun.garam))) === akun.sandiHash
+}
+
+export function cekEmailBaru(email) {
+  const surel = String(email ?? '').trim().toLowerCase()
+  if (!POLA_EMAIL.test(surel)) return 'Format email salah.'
+  const akun = akunAktif()
+  if (akunStore.ambil().some((a) => a.email === surel && a.id !== akun?.id)) return 'Email sudah dipakai.'
+  return ''
+}
+
+export function cekSandiBaru(sandi) {
+  return String(sandi ?? '').length >= 8 ? '' : 'Password minimal 8 karakter.'
+}
+
+const GALAT_SIMULASI = { kolom: 'akun', pesan: 'Akun simulasi tidak bisa diubah.' }
+const GALAT_SANDI_LAMA = { kolom: 'sandi', pesan: 'Password tidak cocok.' }
+
+export async function ubahEmail({ emailBaru, sandi }) {
+  const akun = akunAktif()
+  if (!akun) return { galat: { kolom: 'akun', pesan: 'Akun tidak ditemukan.' } }
+  if (!akunButuhSandi(akun)) return { galat: GALAT_SIMULASI }
+  const pesan = cekEmailBaru(emailBaru)
+  if (pesan) return { galat: { kolom: 'email', pesan } }
+  if (!(await verifikasiSandi(sandi))) return { galat: GALAT_SANDI_LAMA }
+  const surel = String(emailBaru).trim().toLowerCase()
+  akunStore.ubah((daftarAkun) => daftarAkun.map((a) => (a.id === akun.id ? { ...a, email: surel } : a)))
+  return { berhasil: true }
+}
+
+export async function ubahPassword({ sandiBaru, sandi }) {
+  const akun = akunAktif()
+  if (!akun) return { galat: { kolom: 'akun', pesan: 'Akun tidak ditemukan.' } }
+  if (!akunButuhSandi(akun)) return { galat: GALAT_SIMULASI }
+  const pesan = cekSandiBaru(sandiBaru)
+  if (pesan) return { galat: { kolom: 'sandiBaru', pesan } }
+  if (!(await verifikasiSandi(sandi))) return { galat: GALAT_SANDI_LAMA }
+  const garam = crypto.getRandomValues(new Uint8Array(16))
+  const sandiHash = await hash(sandiBaru, garam)
+  akunStore.ubah((daftarAkun) =>
+    daftarAkun.map((a) => (a.id === akun.id ? { ...a, sandiHash, garam: ke64(garam), sandiTampil: sandiBaru } : a)),
+  )
+  return { berhasil: true }
 }
 
 export async function hapusAkun(sandi) {

@@ -1,16 +1,14 @@
-import { useRef } from 'react'
 import Ikon from './ui/Ikon.jsx'
 import Pita from './ui/Pita.jsx'
-import RefraksiKaca from './layout/RefraksiKaca.jsx'
 import { Tautan, pindah, useRute } from '../lib/router.jsx'
 import { keluar } from '../services/auth.js'
 import { useNotifikasi } from '../store/notifikasi.js'
 
 const MENU = [
-  { ke: '/beranda', ikon: 'mikrofon', penuh: 'Catat transaksi', pendek: 'Catat' },
-  { ke: '/barang', ikon: 'barang', penuh: 'Daftar barang', pendek: 'Barang' },
-  { ke: '/analisa', ikon: 'analisa', penuh: 'Analisa penjualan', pendek: 'Analisa' },
-  { ke: '/pengaturan', ikon: 'atur', penuh: 'Pengaturan', pendek: 'Atur' },
+  { ke: '/beranda', ikon: 'mikrofon', penuh: 'Catat Transaksi', pendek: 'Catat' },
+  { ke: '/barang', ikon: 'menu-barang', penuh: 'Daftar Barang', pendek: 'Barang' },
+  { ke: '/analisa', ikon: 'menu-analisa', penuh: 'Analisa Penjualan', pendek: 'Analisa' },
+  { ke: '/pengaturan', ikon: 'menu-atur', penuh: 'Pengaturan', pendek: 'Atur' },
 ]
 
 function Notifikasi() {
@@ -27,19 +25,19 @@ function Notifikasi() {
 
 export default function AppShell({ children }) {
   const rute = useRute()
-  const bilahRef = useRef(null)
-  const refraksi = document.documentElement.hasAttribute('data-refraksi')
 
   return (
     <>
-      {refraksi ? <RefraksiKaca target={bilahRef} id="refraksi" /> : null}
-      <nav className="bilah kaca" aria-label="Menu utama" ref={bilahRef}>
+      <nav className="bilah" aria-label="Menu utama">
         <Tautan ke="/beranda" className="bilah-tanda" aria-label="Sowara">
-          S
+          <img className="bilah-logo" src="/assets/sowara-logo-light-bold.svg" alt="" />
+          <span className="bilah-nama" aria-hidden="true">
+            SOWARA
+          </span>
         </Tautan>
         <ul className="bilah-menu">
           {MENU.map((item) => {
-            const aktif = rute === item.ke
+            const aktif = rute === item.ke || rute.startsWith(`${item.ke}/`)
             return (
               <li key={item.ke}>
                 <Tautan
@@ -68,11 +66,11 @@ export default function AppShell({ children }) {
             pindah('/masuk')
           }}
         >
-          <Ikon nama="keluar" />
-          <span>Keluar</span>
+          <Ikon nama="pintu-keluar" />
+          <span>Keluar dari akun</span>
         </button>
       </nav>
-      <main className="isi-aplikasi">{children}</main>
+      <main className="isi-aplikasi" data-latar={rute.startsWith('/pengaturan') ? 'krem' : undefined}>{children}</main>
       <Notifikasi />
     </>
   )

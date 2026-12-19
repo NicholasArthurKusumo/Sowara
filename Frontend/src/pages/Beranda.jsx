@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useStagger } from '../lib/useStatus.js'
 import PanelMikrofon from '../components/beranda/PanelMikrofon.jsx'
 import DaftarAntrean from '../components/beranda/DaftarAntrean.jsx'
 import PenjualanHariIni from '../components/beranda/PenjualanHariIni.jsx'
@@ -37,7 +38,11 @@ function bacaPaksa() {
   return PAKSA[nama] ?? null
 }
 
+const URUTAN = ':scope > .beranda-atas > *, :scope > :not(.beranda-atas):not(dialog)'
+
 export default function Beranda() {
+  const akar = useRef(null)
+  useStagger(akar, URUTAN, 'layar')
   const warung = useStore(warungStore)
   const antrean = useStore(antreanStore)
   const daftarBarang = useDaftarBarang()
@@ -151,7 +156,7 @@ export default function Beranda() {
   }
 
   return (
-    <div className="beranda">
+    <div className="beranda" ref={akar}>
       <div className="beranda-atas">
         <PanelMikrofon
           keadaan={keadaan}

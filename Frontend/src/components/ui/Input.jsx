@@ -40,10 +40,9 @@ export default function Input({
             type="button"
             className="isian-aksi"
             aria-label={tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
-            aria-pressed={tampil}
             onClick={() => setTampil(!tampil)}
           >
-            <Ikon nama={tampil ? 'mata-mati' : 'mata'} />
+            <Ikon nama={tampil ? 'mata-mati' : 'mata'} ukuran={28} />
           </button>
         ) : null}
       </div>

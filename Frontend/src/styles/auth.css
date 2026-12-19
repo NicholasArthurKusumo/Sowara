@@ -210,27 +210,31 @@
 }
 
 .au-input:has(+ .au-mata) {
-  padding-right: 8rem;
+  padding-right: 4.5rem;
 }
 
 .au-mata {
   position: absolute;
   top: 50%;
   right: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
   border: 0;
   border-radius: 50px;
   background: transparent;
   color: var(--au-putih);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
   transform: translateY(-50%);
 }
+
+.au-mata:focus-visible {
+  outline: 3px solid var(--au-putih);
+  outline-offset: 2px;
+}
+
 
 .au-galat {
   font-size: 1rem;

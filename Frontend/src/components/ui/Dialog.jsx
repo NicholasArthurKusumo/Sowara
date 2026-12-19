@@ -1,9 +1,14 @@
 import { useEffect, useId, useRef } from 'react'
 import Ikon from './Ikon.jsx'
+import { tutupDialogBergerak } from '../../lib/gerak.js'
 
 export default function Dialog({ terbuka, onTutup, judul, children, kaki, kelas = '' }) {
   const ref = useRef(null)
   const judulId = useId()
+
+  function tutupDenganGerak(sesudah) {
+    tutupDialogBergerak(ref.current, sesudah)
+  }
 
   useEffect(() => {
     const el = ref.current
@@ -22,10 +27,10 @@ export default function Dialog({ terbuka, onTutup, judul, children, kaki, kelas 
       aria-labelledby={judulId}
       onCancel={(event) => {
         event.preventDefault()
-        onTutup()
+        tutupDenganGerak(onTutup)
       }}
       onClick={(event) => {
-        if (event.target === ref.current) onTutup()
+        if (event.target === ref.current) tutupDenganGerak(onTutup)
       }}
     >
       {terbuka ? (
@@ -36,7 +41,7 @@ export default function Dialog({ terbuka, onTutup, judul, children, kaki, kelas 
               type="button"
               className="tombol tombol-teks tombol-ikon"
               aria-label="Tutup"
-              onClick={onTutup}
+              onClick={() => tutupDenganGerak(onTutup)}
             >
               <Ikon nama="tutup" />
             </button>

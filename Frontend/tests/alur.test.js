@@ -23,9 +23,11 @@ const { DESKRIPSI } = await import('../src/services/deskripsi.js')
 const stores = await import('../src/store/index.js')
 const { simpanIsianBarang, bacaIsianBarang, hargaUntuk, saringKatalog } = await import('../src/services/daftarBarang.js')
 const { simpanStokMerek } = await import('../src/services/barang.js')
-const { konfirmasi } = await import('../src/services/antrean.js')
+const { konfirmasi, tambahDariEkstraksi } = await import('../src/services/antrean.js')
 const { muatContoh } = await import('../src/store/dataContoh.js')
-const { ubahNamaAkun, daftar, daftarGoogle, masuk, keluar, simpanWarung, tujuanSetelahMasuk } = await import('../src/services/auth.js')
+const { ubahNamaAkun, daftar, daftarGoogle, masuk, keluar, simpanWarung, tujuanSetelahMasuk, hapusDataTransaksi, hapusAkun, akunButuhSandi, verifikasiSandi, akunAktif, ubahEmail, ubahPassword, sandiTampilAkun, akunBisaLihatSandi } = await import('../src/services/auth.js')
+const { aturPengaturan, hitungCatatanLama, nyalakanSimpanSebulan, bersihkanBilaAktif } = await import('../src/services/pengaturan.js')
+const { tentukanRingan } = await import('../src/lib/ringan.js')
 const { alasanMasuk, alasanDaftar, alasanWarung, alasanDetail, alasanSelesai } = await import('../src/lib/kunci.js')
 const { migrasiData } = await import('../src/store/migrasi.js')
 const { uraiAngka, namaKategori } = await import('../src/lib/format.js')
@@ -428,4 +430,306 @@ test('Google di masuk tetap memuat data contoh dan menuju beranda', async () => 
   assert.ok(stores.barangStore.ambil().length > 0)
   assert.equal(stores.sesiStore.ambil().akunId, 'akun-contoh')
   assert.equal(tujuanSetelahMasuk(stores.warungStore.ambil(), stores.barangStore.ambil()), '/beranda')
+})
+
+const HARI = 24 * 60 * 60 * 1000
+
+test('pengaturan tersimpan di satu kunci dan bertahan setelah hapus data dan keluar', async () => {
+  assert.deepEqual(stores.pengaturanStore.ambil(), { efek: 'otomatis', konfirmasiOtomatis: false, simpanSebulan: false })
+  aturPengaturan({ efek: 'ringan', konfirmasiOtomatis: true })
+  assert.deepEqual(JSON.parse(memori.get('sowara.v1.pengaturan')), { efek: 'ringan', konfirmasiOtomatis: true, simpanSebulan: false })
+  await muatContoh()
+  hapusDataTransaksi()
+  keluar()
+  assert.equal(stores.pengaturanStore.ambil().efek, 'ringan')
+  assert.equal(stores.pengaturanStore.ambil().konfirmasiOtomatis, true)
+})
+
+test('hapus akun ikut menghapus pengaturan', async () => {
+  await daftar({ nama: 'x', email: 'a@b.id', sandi: 'rahasia123' })
+  aturPengaturan({ simpanSebulan: true })
+  assert.ok(memori.has('sowara.v1.pengaturan'))
+  const hasil = await hapusAkun('rahasia123')
+  assert.ok(hasil.berhasil)
+  assert.equal(memori.has('sowara.v1.pengaturan'), false)
+})
+
+test('pilihan efek manual menang atas deteksi otomatis, URL tetap memaksa ringan', () => {
+  assert.equal(tentukanRingan({ efek: 'penuh', paksa: false, otomatis: true }), false)
+  assert.equal(tentukanRingan({ efek: 'ringan', paksa: false, otomatis: false }), true)
+  assert.equal(tentukanRingan({ efek: 'otomatis', paksa: false, otomatis: true }), true)
+  assert.equal(tentukanRingan({ efek: 'otomatis', paksa: false, otomatis: false }), false)
+  assert.equal(tentukanRingan({ efek: 'penuh', paksa: true, otomatis: false }), true)
+})
+
+test('konfirmasi otomatis: baris tidak ragu terkonfirmasi, baris ragu tetap, antrean lama tidak berubah', async () => {
+  await muatContoh()
+  const antreanAwal = stores.antreanStore.ambil().length
+  const stokTelur = stores.barangStore.ambil().find((b) => b.id === 'P-telur-ayam-ras').stok
+  const hasil = {
+    status: 'ok',
+    transaksi: [
+      { jenis: 'terjual', barang: 'telur', jumlah: 2, satuan: 'butir' },
+      { jenis: 'terjual', barang: 'beras', jumlah: 500, satuan: 'kg' },
+    ],
+  }
+  const mati = tambahDariEkstraksi(hasil, 'uji')
+  assert.equal(mati.otomatis, 0)
+  assert.equal(stores.antreanStore.ambil().length, antreanAwal + 2)
+
+  stores.antreanStore.atur(stores.antreanStore.ambil().slice(0, antreanAwal))
+  const jualAwal = stores.penjualanStore.ambil().length
+  aturPengaturan({ konfirmasiOtomatis: true })
+  const hidup = tambahDariEkstraksi(hasil, 'uji')
+  assert.equal(hidup.dibuat, 2)
+  assert.equal(hidup.otomatis, 1)
+  assert.equal(stores.antreanStore.ambil().length, antreanAwal + 1)
+  assert.equal(stores.antreanStore.ambil().at(-1).ragu, true)
+  assert.equal(stores.penjualanStore.ambil().length, jualAwal + 1)
+  assert.equal(stores.penjualanStore.ambil().at(-1).otomatis, true)
+  assert.equal(stores.barangStore.ambil().find((b) => b.id === 'P-telur-ayam-ras').stok, stokTelur - 2)
+})
+
+test('simpan 1 bulan menghapus catatan lebih dari 30 hari dan stok tetap', async () => {
+  await muatContoh()
+  const sekarang = Date.now()
+  stores.penjualanStore.atur([
+    { id: 'j31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', jumlah: 1, hargaSatuan: 1 },
+    { id: 'j29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', jumlah: 1, hargaSatuan: 1 },
+  ])
+  stores.masukStore.atur([
+    { id: 'm31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', jumlah: 1 },
+    { id: 'm29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', jumlah: 1 },
+  ])
+  stores.penyesuaianStore.atur([
+    { id: 's31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', selisih: 1 },
+    { id: 's29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', selisih: 1 },
+  ])
+  const stokSebelum = JSON.stringify(stores.barangStore.ambil())
+  assert.equal(hitungCatatanLama(sekarang), 3)
+  bersihkanBilaAktif(sekarang)
+  assert.equal(stores.penjualanStore.ambil().length, 2)
+  nyalakanSimpanSebulan(sekarang)
+  assert.deepEqual(stores.penjualanStore.ambil().map((c) => c.id), ['j29'])
+  assert.deepEqual(stores.masukStore.ambil().map((c) => c.id), ['m29'])
+  assert.deepEqual(stores.penyesuaianStore.ambil().map((c) => c.id), ['s29'])
+  assert.equal(stores.pengaturanStore.ambil().simpanSebulan, true)
+  assert.equal(JSON.stringify(stores.barangStore.ambil()), stokSebelum)
+  assert.equal(hitungCatatanLama(sekarang), 0)
+})
+
+test('hapus data transaksi menyisakan barang, stok, warung, akun, dan sesi', async () => {
+  await muatContoh()
+  const barang = JSON.stringify(stores.barangStore.ambil())
+  const stokMerek = JSON.stringify(stores.stokMerekStore.ambil())
+  const warung = JSON.stringify(stores.warungStore.ambil())
+  const akun = JSON.stringify(stores.akunStore.ambil())
+  const sesi = JSON.stringify(stores.sesiStore.ambil())
+  assert.ok(stores.penjualanStore.ambil().length > 0)
+  hapusDataTransaksi()
+  for (const s of [stores.antreanStore, stores.penjualanStore, stores.masukStore, stores.penyesuaianStore, stores.prediksiStore]) {
+    assert.deepEqual(s.ambil(), [])
+  }
+  assert.equal(JSON.stringify(stores.barangStore.ambil()), barang)
+  assert.equal(JSON.stringify(stores.stokMerekStore.ambil()), stokMerek)
+  assert.equal(JSON.stringify(stores.warungStore.ambil()), warung)
+  assert.equal(JSON.stringify(stores.akunStore.ambil()), akun)
+  assert.equal(JSON.stringify(stores.sesiStore.ambil()), sesi)
+})
+
+test('keluar menghapus sesi tanpa menghapus data', async () => {
+  await muatContoh()
+  const penjualan = stores.penjualanStore.ambil().length
+  keluar()
+  assert.equal(stores.sesiStore.ambil(), null)
+  assert.equal(stores.penjualanStore.ambil().length, penjualan)
+  assert.equal(stores.warungStore.ambil().nama, 'Warung Maju Jaya')
+})
+
+test('ubah data warung tidak mengubah onboardingSelesai atau barang', async () => {
+  await muatContoh()
+  const barang = JSON.stringify(stores.barangStore.ambil())
+  simpanWarung({ nama: 'Warung Baru' })
+  simpanWarung({ lokasi: 'Jakarta' })
+  const warung = stores.warungStore.ambil()
+  assert.equal(warung.nama, 'Warung Baru')
+  assert.equal(warung.lokasi, 'Jakarta')
+  assert.equal(warung.onboardingSelesai, true)
+  assert.equal(JSON.stringify(stores.barangStore.ambil()), barang)
+})
+
+test('akun simulasi tidak diminta password, akun biasa diminta dan diverifikasi', async () => {
+  await muatContoh()
+  assert.equal(akunButuhSandi(stores.akunStore.ambil().find((a) => a.id === 'akun-contoh')), false)
+  stores.sesiStore.atur(null)
+  await daftarGoogle()
+  assert.equal(akunButuhSandi(stores.akunStore.ambil().find((a) => a.email === 'google@sowara.id')), false)
+  stores.sesiStore.atur(null)
+  await daftar({ nama: 'x', email: 'biasa@b.id', sandi: 'rahasia123' })
+  assert.equal(akunButuhSandi(stores.akunStore.ambil().find((a) => a.email === 'biasa@b.id')), true)
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+  assert.equal(await verifikasiSandi('salah'), false)
+})
+
+function hapusSandiTampil() {
+  stores.akunStore.ubah((daftarAkun) =>
+    daftarAkun.map((a) => {
+      const salinan = { ...a }
+      delete salinan.sandiTampil
+      return salinan
+    }),
+  )
+}
+
+async function akunBiasa(email = 'biasa@b.id') {
+  stores.sesiStore.atur(null)
+  await daftar({ nama: 'x', email, sandi: 'rahasia123' })
+}
+
+test('ubahEmail menolak format salah dan email yang sudah dipakai', async () => {
+  await akunBiasa('lain@b.id')
+  await akunBiasa()
+  const salah = await ubahEmail({ emailBaru: 'bukan-email', sandi: 'rahasia123' })
+  assert.equal(salah.galat.pesan, 'Format email salah.')
+  const kembar = await ubahEmail({ emailBaru: 'LAIN@b.id', sandi: 'rahasia123' })
+  assert.equal(kembar.galat.pesan, 'Email sudah dipakai.')
+  assert.equal(akunAktif().email, 'biasa@b.id')
+})
+
+test('ubahEmail menolak password lama yang salah dan berhasil bila benar', async () => {
+  await akunBiasa()
+  const tolak = await ubahEmail({ emailBaru: 'baru@b.id', sandi: 'salahsalah' })
+  assert.equal(tolak.galat.pesan, 'Password tidak cocok.')
+  assert.equal(akunAktif().email, 'biasa@b.id')
+  const ok = await ubahEmail({ emailBaru: ' Baru@B.id ', sandi: 'rahasia123' })
+  assert.equal(ok.berhasil, true)
+  assert.equal(akunAktif().email, 'baru@b.id')
+  assert.equal(stores.sesiStore.ambil().akunId, akunAktif().id)
+  assert.equal((await masuk({ email: 'baru@b.id', sandi: 'rahasia123' })).galat, undefined)
+})
+
+test('ubahPassword menolak password pendek dan password lama yang salah', async () => {
+  await akunBiasa()
+  const pendek = await ubahPassword({ sandiBaru: 'pendek', sandi: 'rahasia123' })
+  assert.equal(pendek.galat.pesan, 'Password minimal 8 karakter.')
+  const salah = await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'salahsalah' })
+  assert.equal(salah.galat.pesan, 'Password tidak cocok.')
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+})
+
+test('ubahPassword berhasil: password lama tidak berlaku, yang baru berlaku, disimpan sebagai hash', async () => {
+  await akunBiasa()
+  const sebelum = akunAktif()
+  const ok = await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'rahasia123' })
+  assert.equal(ok.berhasil, true)
+  const sesudah = akunAktif()
+  assert.notEqual(sesudah.sandiHash, sebelum.sandiHash)
+  assert.notEqual(sesudah.garam, sebelum.garam)
+  assert.equal(sesudah.sandiHash.includes('passwordbaru1'), false)
+  assert.equal(sesudah.sandiTampil, 'passwordbaru1')
+  assert.equal(await verifikasiSandi('passwordbaru1'), true)
+  assert.equal(await verifikasiSandi('rahasia123'), false)
+})
+
+test('akun simulasi tidak bisa mengubah email dan password', async () => {
+  await muatContoh()
+  const e = await ubahEmail({ emailBaru: 'baru@b.id', sandi: 'contoh1234' })
+  assert.equal(e.galat.pesan, 'Akun simulasi tidak bisa diubah.')
+  const p = await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'contoh1234' })
+  assert.equal(p.galat.pesan, 'Akun simulasi tidak bisa diubah.')
+  assert.equal(akunAktif().email, 'contoh@sowara.id')
+  stores.sesiStore.atur(null)
+  await daftarGoogle()
+  const g = await ubahEmail({ emailBaru: 'baru@b.id', sandi: 'google-simulasi-sowara' })
+  assert.equal(g.galat.pesan, 'Akun simulasi tidak bisa diubah.')
+})
+
+test('akun baru menyimpan salinan password terbaca di samping hash dan bisa dilihat', async () => {
+  await akunBiasa()
+  const akun = akunAktif()
+  assert.equal(akun.sandiTampil, 'rahasia123')
+  assert.equal(sandiTampilAkun(akun), 'rahasia123')
+  assert.equal(akunBisaLihatSandi(akun), true)
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+  assert.equal(await verifikasiSandi('salahsalah'), false)
+})
+
+test('akun lama tanpa sandiTampil tidak ditebak dan tidak dimigrasi', async () => {
+  await akunBiasa()
+  hapusSandiTampil()
+  const akun = akunAktif()
+  assert.equal('sandiTampil' in akun, false)
+  assert.equal(sandiTampilAkun(akun), null)
+  assert.equal(akunBisaLihatSandi(akun), true)
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+  assert.equal('sandiTampil' in akunAktif(), false)
+})
+
+test('ubahPassword memperbarui tampilan, dan password lama yang salah tidak mengubahnya', async () => {
+  await akunBiasa()
+  await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'salahsalah' })
+  assert.equal(sandiTampilAkun(akunAktif()), 'rahasia123')
+  await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'rahasia123' })
+  assert.equal(sandiTampilAkun(akunAktif()), 'passwordbaru1')
+  assert.equal(await verifikasiSandi('passwordbaru1'), true)
+  assert.equal(await verifikasiSandi('rahasia123'), false)
+})
+
+test('ubahPassword: password saat ini benar dan baru berbeda berhasil, tampilan jadi password baru', async () => {
+  await akunBiasa()
+  const hasil = await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'rahasia123' })
+  assert.equal(hasil.berhasil, true)
+  assert.equal(akunAktif().sandiTampil, 'passwordbaru1')
+  assert.equal(await verifikasiSandi('passwordbaru1'), true)
+})
+
+test('ubahPassword: password saat ini salah ditolak, hash dan password lama tetap', async () => {
+  await akunBiasa()
+  const sebelum = akunAktif()
+  const hasil = await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'passwordbaru1' })
+  assert.equal(hasil.galat.pesan, 'Password tidak cocok.')
+  const sesudah = akunAktif()
+  assert.equal(sesudah.sandiHash, sebelum.sandiHash)
+  assert.equal(sesudah.garam, sebelum.garam)
+  assert.equal(sesudah.sandiTampil, 'rahasia123')
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+})
+
+test('ubahPassword: password saat ini sama dengan password baru diterima bila benar', async () => {
+  await akunBiasa()
+  const hasil = await ubahPassword({ sandiBaru: 'rahasia123', sandi: 'rahasia123' })
+  assert.equal(hasil.berhasil, true)
+  assert.equal(akunAktif().sandiTampil, 'rahasia123')
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+})
+
+test('ubahEmail: password saat ini yang diketik di popup dipakai, bukan isian lain', async () => {
+  await akunBiasa()
+  const salah = await ubahEmail({ emailBaru: 'baru@b.id', sandi: 'baru@b.id' })
+  assert.equal(salah.galat.pesan, 'Password tidak cocok.')
+  assert.equal(akunAktif().email, 'biasa@b.id')
+  const ok = await ubahEmail({ emailBaru: 'baru@b.id', sandi: 'rahasia123' })
+  assert.equal(ok.berhasil, true)
+  assert.equal(akunAktif().email, 'baru@b.id')
+  assert.equal(akunAktif().sandiTampil, 'rahasia123')
+  assert.equal(await verifikasiSandi('rahasia123'), true)
+})
+
+test('ubahPassword pada akun lama membuat password bisa dilihat', async () => {
+  await akunBiasa()
+  hapusSandiTampil()
+  assert.equal(sandiTampilAkun(akunAktif()), null)
+  await ubahPassword({ sandiBaru: 'passwordbaru1', sandi: 'rahasia123' })
+  assert.equal(sandiTampilAkun(akunAktif()), 'passwordbaru1')
+})
+
+test('akun simulasi: contoh memakai contoh1234, google tidak punya password untuk dilihat', async () => {
+  await muatContoh()
+  assert.equal(sandiTampilAkun(akunAktif()), 'contoh1234')
+  assert.equal(akunBisaLihatSandi(akunAktif()), true)
+  stores.sesiStore.atur(null)
+  await daftarGoogle()
+  assert.equal(akunAktif().email, 'google@sowara.id')
+  assert.equal(akunBisaLihatSandi(akunAktif()), false)
+  assert.equal(sandiTampilAkun(akunAktif()), null)
 })

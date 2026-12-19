@@ -1,67 +1,70 @@
-import { useRef, useState } from 'react'
-import Tombol from '../components/ui/Tombol.jsx'
-import DialogHapusData from '../components/pengaturan/DialogHapusData.jsx'
-import DialogHapusAkun from '../components/pengaturan/DialogHapusAkun.jsx'
-import { keluar } from '../services/auth.js'
-import { akunStore, sesiStore, warungStore } from '../store/index.js'
+import { useRef } from 'react'
+import { useStagger } from '../lib/useStatus.js'
+import { Blok, BlokHapus, BlokKeluar, TombolPil } from '../components/pengaturan/BlokPengaturan.jsx'
+import { useAksi } from '../components/pengaturan/useAksi.jsx'
+import { aturPengaturan, efekMenyala as hitungEfekMenyala, gantiEfek, hitungCatatanLama, matikanSimpanSebulan, nyalakanSimpanSebulan } from '../services/pengaturan.js'
+import { pengaturanStore } from '../store/index.js'
 import { useStore } from '../store/buatStore.js'
-import { pindah } from '../lib/router.jsx'
+
+const URUTAN = '.pengaturan-kepala, .pengaturan-blok'
 
 export default function Pengaturan() {
-  const sesi = useStore(sesiStore)
-  const akunSemua = useStore(akunStore)
-  const warung = useStore(warungStore)
-  const akun = akunSemua.find((a) => a.id === sesi?.akunId)
-  const [dialog, setDialog] = useState(null)
-  const pemicuData = useRef(null)
-  const pemicuAkun = useRef(null)
+  const akar = useRef(null)
+  useStagger(akar, URUTAN, 'layar')
+  const pengaturan = useStore(pengaturanStore)
+  const { buka, dialog } = useAksi()
+  const efekMenyala = hitungEfekMenyala(pengaturan.efek)
 
-  function tutup() {
-    const pemicu = dialog === 'data' ? pemicuData : pemicuAkun
-    setDialog(null)
-    requestAnimationFrame(() => pemicu.current?.focus())
+  function ubahSimpan(event) {
+    if (pengaturan.simpanSebulan) {
+      matikanSimpanSebulan()
+      return
+    }
+    if (hitungCatatanLama() > 0) {
+      buka('simpan', event)
+      return
+    }
+    nyalakanSimpanSebulan()
   }
 
   return (
-    <div className="pengaturan">
+    <div className="pengaturan" ref={akar}>
       <header className="pengaturan-kepala">
         <h1>Pengaturan</h1>
-        <p>Atur akun dan data warungmu.</p>
       </header>
-
-      <section className="pengaturan-bagian" aria-labelledby="judul-akun">
-        <h2 id="judul-akun">Akun</h2>
-        <p className="pengaturan-nama">{akun?.nama}</p>
-        <p className="pengaturan-surel">{akun?.email}</p>
-        <Tombol
-          ikon="keluar"
-          onClick={() => {
-            keluar()
-            pindah('/masuk')
-          }}
-        >
-          Keluar
-        </Tombol>
-      </section>
-
-      <section className="pengaturan-bagian" aria-labelledby="judul-data">
-        <h2 id="judul-data">Data warung</h2>
-        <p>Menghapus semua barang, catatan, penjualan, dan perkiraan di warung ini. Akunmu tetap ada.</p>
-        <Tombol varian="bahaya" ref={pemicuData} onClick={() => setDialog('data')}>
-          Hapus data warung
-        </Tombol>
-      </section>
-
-      <section className="pengaturan-bagian" aria-labelledby="judul-hapus-akun">
-        <h2 id="judul-hapus-akun">Hapus akun</h2>
-        <p>Menghapus akunmu dan semua data warung. Tidak bisa dibatalkan.</p>
-        <Tombol varian="bahaya" ref={pemicuAkun} onClick={() => setDialog('akun')}>
-          Hapus akun
-        </Tombol>
-      </section>
-
-      {dialog === 'data' ? <DialogHapusData nama={warung.nama} onBatal={tutup} /> : null}
-      {dialog === 'akun' ? <DialogHapusAkun onBatal={tutup} /> : null}
+      <div className="pengaturan-panel">
+        <div className="pengaturan-kolom">
+          <Blok judul="Matikan Efek" keterangan="Matikan efek supaya aplikasi lebih ringan.">
+            <TombolPil ikon="efek" pink={!efekMenyala} onClick={gantiEfek}>
+              {efekMenyala ? 'Matikan Efek' : 'Nyalakan Efek'}
+            </TombolPil>
+          </Blok>
+          <Blok judul="Konfirmasi Otomatis" keterangan="Transaksi yang kami yakin akan langsung dikonfirmasi">
+            <TombolPil
+              ikon="daftar-centang"
+              pink={pengaturan.konfirmasiOtomatis}
+              onClick={() => aturPengaturan({ konfirmasiOtomatis: !pengaturan.konfirmasiOtomatis })}
+            >
+              {pengaturan.konfirmasiOtomatis ? 'Matikan Konfirmasi Otomatis' : 'Nyalakan Konfirmasi Otomatis'}
+            </TombolPil>
+          </Blok>
+          <Blok judul="Simpan untuk 1 bulan" keterangan="Kami hanya menyimpan data transaksi 1 bulan terakhir">
+            <TombolPil ikon="simpan" pink={pengaturan.simpanSebulan} onClick={ubahSimpan}>
+              {pengaturan.simpanSebulan ? 'Matikan Simpan untuk 1 bulan' : 'Nyalakan Simpan untuk 1 bulan'}
+            </TombolPil>
+          </Blok>
+        </div>
+        <div className="pengaturan-kolom">
+          <Blok judul="Ubah Data Warung" keterangan="Data warungmu salah? Perbaiki di sini">
+            <TombolPil ikon="ubah-kotak" onClick={(e) => buka('ubah', e)}>
+              Ubah Data Warung
+            </TombolPil>
+          </Blok>
+          <BlokHapus onBuka={buka} />
+          <BlokKeluar onBuka={buka} />
+        </div>
+      </div>
+      {dialog}
     </div>
   )
 }

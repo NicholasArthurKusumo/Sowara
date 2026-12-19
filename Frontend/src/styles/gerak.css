@@ -1,0 +1,83 @@
+@keyframes stagger-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes halaman-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes scrim-masuk {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes scrim-keluar {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes panel-masuk {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes panel-keluar {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+[data-stagger] {
+  animation: stagger-masuk 360ms ease-out calc(var(--i, 0) * 60ms) backwards;
+}
+
+.halaman-transisi {
+  animation: halaman-masuk 280ms ease-out backwards;
+}
+
+.dialog[open] {
+  animation: panel-masuk 220ms ease-out;
+}
+
+.dialog[open]::backdrop {
+  animation: scrim-masuk 160ms ease-out;
+}
+
+.dialog[open][data-menutup] {
+  animation: panel-keluar 140ms ease-in forwards;
+}
+
+.dialog[open][data-menutup]::backdrop {
+  animation: scrim-keluar 140ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-stagger],
+  .halaman-transisi,
+  .dialog[open],
+  .dialog[open]::backdrop,
+  .dialog[open][data-menutup],
+  .dialog[open][data-menutup]::backdrop {
+    animation: none;
+  }
+}
+
+html[data-ringan] [data-stagger],
+html[data-ringan] .halaman-transisi,
+html[data-ringan] .dialog[open],
+html[data-ringan] .dialog[open]::backdrop,
+html[data-ringan] .dialog[open][data-menutup],
+html[data-ringan] .dialog[open][data-menutup]::backdrop {
+  animation: none;
+}

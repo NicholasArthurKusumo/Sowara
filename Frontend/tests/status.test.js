@@ -18,6 +18,7 @@ globalThis.window = {
 
 const status = await import('../src/lib/status.js')
 const { indeksJeda, STAGGER_MAKS } = await import('../src/lib/useStatus.js')
+const { STAGGER, TRANSISI, indeksStagger } = await import('../src/lib/gerak.js')
 const { buatStore } = await import('../src/store/buatStore.js')
 
 test('onlineSekarang membaca navigator.onLine dan menganggap online bila tak diketahui', () => {
@@ -92,4 +93,14 @@ test('indeksJeda dibatasi agar total animasi masuk di bawah 600 ms', () => {
   assert.equal(indeksJeda(3), 3)
   assert.equal(indeksJeda(40), STAGGER_MAKS)
   assert.ok(STAGGER_MAKS * 45 + 280 < 600)
+})
+
+test('stagger layar: jeda 60 ms, durasi 360 ms, total tidak lebih dari 600 ms', () => {
+  assert.equal(STAGGER.jeda, 60)
+  assert.equal(STAGGER.durasi, 360)
+  assert.equal(indeksStagger(-1), 0)
+  assert.equal(indeksStagger(2), 2)
+  assert.equal(indeksStagger(30), 4)
+  assert.ok(indeksStagger(30) * STAGGER.jeda + STAGGER.durasi <= STAGGER.totalMaks)
+  assert.ok(TRANSISI.keluar < TRANSISI.panelMasuk)
 })

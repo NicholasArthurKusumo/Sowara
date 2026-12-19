@@ -14,3 +14,8 @@ export const masukStore = buatStore('masuk', [])
 export const prediksiStore = buatStore('prediksi', [])
 export const stokMerekStore = buatStore('stokmerek', [])
 export const penyesuaianStore = buatStore('penyesuaian', [])
+export const pengaturanStore = buatStore('pengaturan', {
+  efek: 'otomatis',
+  konfirmasiOtomatis: false,
+  simpanSebulan: false,
+})

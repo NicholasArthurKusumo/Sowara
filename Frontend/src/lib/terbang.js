@@ -1,8 +1,6 @@
-import { kurangiGerak, modeRingan } from './gerak.js'
+import { bolehGerak } from './gerak.js'
 
-export function bolehGerak() {
-  return !modeRingan() && !kurangiGerak()
-}
+export { bolehGerak }
 
 export function barisBaru(sebelum, sesudah) {
   return [...sesudah].filter((id) => !sebelum.has(id))

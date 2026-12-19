@@ -19,6 +19,7 @@ const Beranda = lazy(() => import('./pages/Beranda.jsx'))
 const Barang = lazy(() => import('./pages/Barang.jsx'))
 const Analisa = lazy(() => import('./pages/Analisa.jsx'))
 const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
+const DataWarung = lazy(() => import('./pages/DataWarung.jsx'))
 
 const RUTE = {
   '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
@@ -30,7 +31,8 @@ const RUTE = {
   '/beranda': { akses: 'app', judul: 'Catat transaksi | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat penjualan hari ini.', tampil: () => <Beranda /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Analisa /> },
-  '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tampil: () => <Pengaturan /> },
+  '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tanpaLatar: true, tampil: () => <Pengaturan /> },
+  '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
 
 const TAK_ADA = { akses: 'publik', hero: true, judul: 'Halaman tidak ditemukan | Sowara', deskripsi: 'Halaman yang kamu cari tidak ada.', tampil: () => <Kosong judul="Halaman tidak ditemukan" /> }
@@ -65,12 +67,23 @@ export default function App() {
   const sekeluarga = tujuan && definisi?.tahap && RUTE[tujuan]?.tahap ? RUTE[tujuan] : null
   if (tujuan && !sekeluarga) return null
   const halaman = sekeluarga ?? definisi ?? TAK_ADA
-  const isi = <Suspense fallback={null}>{halaman.akses === 'app' ? <AppShell>{halaman.tampil()}</AppShell> : halaman.tampil()}</Suspense>
+  const isi =
+    halaman.akses === 'app' ? (
+      <AppShell>
+        <Suspense fallback={null}>
+          <div className="halaman-transisi" key={rute}>
+            {halaman.tampil()}
+          </div>
+        </Suspense>
+      </AppShell>
+    ) : (
+      <Suspense fallback={null}>{halaman.tampil()}</Suspense>
+    )
 
   return (
     <>
       <JalurStatus />
-      {halaman.landing || halaman.polos ? null : (
+      {halaman.landing || halaman.polos || halaman.tanpaLatar ? null : (
         <div className="latar" data-hero={halaman.hero ? '' : undefined} data-akun={halaman.akun ? '' : undefined} aria-hidden="true">
           <picture>
             <source media="(min-width: 768px)" srcSet="/assets/hero-warung-desktop.webp" />

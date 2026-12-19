@@ -18,13 +18,19 @@ import './styles/onboarding.css'
 import './styles/status.css'
 import './styles/kembali.css'
 import './styles/goresan.css'
+import './styles/pengaturan.css'
+import './styles/gerak.css'
 import App from './App.jsx'
 import { terapkanRingan } from './lib/ringan.js'
 import { migrasiData } from './store/migrasi.js'
 import { keluar } from './services/auth.js'
+import { bersihkanBilaAktif } from './services/pengaturan.js'
+import { pengaturanStore } from './store/index.js'
 
 terapkanRingan()
+pengaturanStore.langganan(terapkanRingan)
 migrasiData()
+bersihkanBilaAktif()
 
 async function mulai() {
   const params = new URLSearchParams(window.location.search)

@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useStagger } from '../lib/useStatus.js'
 import Tombol from '../components/ui/Tombol.jsx'
 import GrafikBatang from '../components/analisa/GrafikBatang.jsx'
 import TombolPdf from '../components/analisa/TombolPdf.jsx'
@@ -11,6 +12,8 @@ import { gerakDikurangi } from '../lib/ringan.js'
 import { pindah } from '../lib/router.jsx'
 import { tampilkan } from '../store/notifikasi.js'
 
+const URUTAN = ':scope > header, :scope > .analisa-isi:not([aria-hidden]) > *, :scope > .antrean-kosong'
+
 export default function Analisa() {
   const penjualan = useStore(penjualanStore)
   const masuk = useStore(masukStore)
@@ -21,6 +24,8 @@ export default function Analisa() {
   const [hari, setHari] = useState(7)
   const [pilihan, setPilihan] = useState(null)
   const [memuat, setMemuat] = useState(true)
+  const akar = useRef(null)
+  useStagger(akar, URUTAN, 'layar', memuat)
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMemuat(false))
@@ -78,7 +83,7 @@ export default function Analisa() {
   const ringkasanBarang = harian.semua ? 'jumlah catatan per hari' : `jumlah dalam ${barang?.satuan ?? ''}`
 
   return (
-    <div className="analisa">
+    <div className="analisa" ref={akar}>
       <header className="pembuka">
         <h1 className="pembuka-judul" aria-label="Analisa penjualan">
           <span aria-hidden="true">Analisa</span>

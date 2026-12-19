@@ -1,5 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { DURASI_KONFIRMASI, onlineSekarang } from './status.js'
+import { indeksStagger } from './gerak.js'
 
 export const STAGGER_MAKS = 6
 
@@ -49,13 +50,18 @@ export function usePengumuman() {
   )
 }
 
-export function useStagger(ref, selektor) {
+export function useStagger(ref, selektor, varian = 'auth', pemicu = null) {
   useLayoutEffect(() => {
     const akar = ref.current
     if (!akar) return
     akar.querySelectorAll(selektor).forEach((el, i) => {
+      if (varian === 'layar') {
+        el.style.setProperty('--i', String(indeksStagger(i)))
+        el.setAttribute('data-stagger', '')
+        return
+      }
       el.style.setProperty('--i', String(indeksJeda(i)))
       el.setAttribute('data-masuk', '')
     })
-  }, [ref, selektor])
+  }, [ref, selektor, varian, pemicu])
 }

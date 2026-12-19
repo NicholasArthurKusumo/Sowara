@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useStagger } from '../lib/useStatus.js'
 import Tombol from '../components/ui/Tombol.jsx'
 import Input from '../components/ui/Input.jsx'
 import KartuBarang from '../components/KartuBarang.jsx'
@@ -12,6 +13,8 @@ import { labelKategori } from '../services/daftarBarang.js'
 import { tampilkan } from '../store/notifikasi.js'
 import { useStore } from '../store/buatStore.js'
 
+const URUTAN = ':scope > :not(dialog):not([aria-hidden])'
+
 export default function Barang() {
   const daftar = useDaftarBarang()
   const penjualan = useStore(penjualanStore)
@@ -20,6 +23,8 @@ export default function Barang() {
   const [kategori, setKategori] = useState(null)
   const [kelola, setKelola] = useState(false)
   const [memuat, setMemuat] = useState(true)
+  const akar = useRef(null)
+  useStagger(akar, URUTAN, 'layar', memuat)
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setMemuat(false))
@@ -46,7 +51,7 @@ export default function Barang() {
   }
 
   return (
-    <div className="barang">
+    <div className="barang" ref={akar}>
       <header className="pembuka">
         <h1 className="pembuka-judul" aria-label="Daftar barang">
           <span aria-hidden="true">Barang</span>
