@@ -27,6 +27,8 @@ Metrics (all per gold item; a gold item the model missed counts as wrong):
   sentence full = status correct and every item full-correct, no extra items
 Barang is matched fuzzily (threshold 0.8), because the model copies the name as
 spoken. For jenis "habis", jumlah 0 and null are treated as equal.
+jenis may be null (a sentence without any action word, status perlu_konfirmasi, catatan
+"kata aksi tidak disebut"); null, "", "null" and a missing key all count as null.
 """
 import argparse
 import csv
@@ -91,6 +93,14 @@ def norm_satuan(value):
     return SATUAN_SYNONYMS.get(s, s)
 
 
+def norm_jenis(value):
+    """jenis as a comparable value: null / "" / "null" / "none" / missing -> None."""
+    if value is None:
+        return None
+    s = str(value).strip().lower()
+    return None if s in ("", "null", "none") else s
+
+
 def to_number(value):
     if value is None or value == "":
         return None
@@ -114,7 +124,7 @@ def pair_items(gold_items, pred_items):
     """Pair gold with predicted items: best name matches first, then by order.
     Returns (pairs, n_missing, n_extra)."""
     def agree(g, p):  # tie-break when several items have the same name (e.g. 1 dus + 5 bungkus)
-        return ((g.get("jenis") == p.get("jenis"))
+        return ((norm_jenis(g.get("jenis")) == norm_jenis(p.get("jenis")))
                 + (to_number(g.get("jumlah")) == to_number(p.get("jumlah")))
                 + (norm_satuan(g.get("satuan")) == norm_satuan(p.get("satuan"))))
 
@@ -137,7 +147,7 @@ def pair_items(gold_items, pred_items):
 
 
 def score_pair(g, p, skip_satuan=False, lenient_batal=False):
-    jenis_g = g.get("jenis")
+    jenis_g = norm_jenis(g.get("jenis"))
     gj, pj = to_number(g.get("jumlah")), to_number(p.get("jumlah"))
     if jenis_g == "habis" and gj in (None, 0.0) and pj in (None, 0.0):
         jumlah_ok = True
@@ -158,7 +168,7 @@ def score_pair(g, p, skip_satuan=False, lenient_batal=False):
         "barang": name_similarity(g, p) >= BARANG_THRESHOLD,
         "jumlah": jumlah_ok,
         "satuan": True if skip_satuan else norm_satuan(g.get("satuan")) == norm_satuan(p.get("satuan")),
-        "jenis": jenis_g == p.get("jenis"),
+        "jenis": jenis_g == norm_jenis(p.get("jenis")),
         "bonus": (to_number(g.get("bonus")) or 0) == (to_number(p.get("bonus")) or 0),
         "target": target_ok,
     }

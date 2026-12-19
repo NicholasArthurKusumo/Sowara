@@ -107,3 +107,19 @@ def test_same_item_with_two_units_is_paired_in_any_order():
     assert evaluate(g, swapped)[0]["overall"]["sentence_full_exact"] == 100.0
     merged = {"a": wrap([item("aqua", 1, "dus", "terjual")])}
     assert evaluate(g, merged)[0]["overall"]["sentence_full_exact"] == 0.0
+
+
+def test_jenis_null_dinilai_benar_kalau_sama_null():
+    gold = [{"file": "a", "kategori": "tanpa_kata_aksi", "text": "sabun cuci dua bungkus", "status": "perlu_konfirmasi",
+             "items": [item("sabun cuci", 2, "bungkus", None)]}]
+    ok = {"a": wrap([item("sabun cuci", 2, "bungkus", None)], "perlu_konfirmasi")}
+    summary, errors = evaluate(gold, ok)
+    assert summary["overall"]["jenis_acc"] == 100.0 and summary["overall"]["sentence_full_exact"] == 100.0 and not errors
+    # "null" sebagai teks atau kunci jenis yang hilang juga dihitung null
+    for variant in ("null", "", None):
+        it = item("sabun cuci", 2, "bungkus", variant)
+        summary, _ = evaluate(gold, {"a": wrap([it], "perlu_konfirmasi")})
+        assert summary["overall"]["jenis_acc"] == 100.0, variant
+    # menebak terjual salah
+    summary, errors = evaluate(gold, {"a": wrap([item("sabun cuci", 2, "bungkus", "terjual")], "perlu_konfirmasi")})
+    assert summary["overall"]["jenis_acc"] == 0.0 and errors
