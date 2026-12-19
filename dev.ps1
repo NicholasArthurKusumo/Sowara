@@ -1,5 +1,6 @@
 param(
-    [string]$Model = 'D:\DATA25\models\whisper-small'
+    [string]$Model = 'D:\DATA25\models\whisper-small',
+    [switch]$TanpaPrompt
 )
 
 $ErrorActionPreference = 'Stop'
@@ -60,12 +61,22 @@ else {
 }
 $perintahStt += '$env:STT_PORT = ''8001''; $env:PYTHONUTF8 = ''1''; & ''.\.venv\Scripts\python.exe'' -m service.app'
 
+$promptDiset = $false
+if ($TanpaPrompt) {
+    Remove-Item Env:STT_PROMPT -ErrorAction SilentlyContinue
+}
+elseif ([string]::IsNullOrWhiteSpace($env:STT_PROMPT)) {
+    $env:STT_PROMPT = 'gula seperempat kilo, beras seprapat kilo, telur setengah kilo'
+    $promptDiset = $true
+}
+
 $env:STT_API_KEY = $kunci
 try {
     $stt = Start-Jendela 'Sowara - STT (8001)' (Join-Path $root 'ML - Service') $perintahStt
 }
 finally {
     Remove-Item Env:STT_API_KEY -ErrorAction SilentlyContinue
+    if ($promptDiset) { Remove-Item Env:STT_PROMPT -ErrorAction SilentlyContinue }
     $kunci = $null
 }
 
