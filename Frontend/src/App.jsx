@@ -1,6 +1,4 @@
 import { useRecorder } from './useRecorder.js'
-import Barang from './Barang.jsx'
-import Prediksi from './Prediksi.jsx'
 import './App.css'
 
 const BUTTON_LABELS = {
@@ -83,9 +81,6 @@ function App() {
             </dl>
           </section>
         )}
-
-        <Barang />
-        <Prediksi />
       </main>
 
       <footer className="colophon">
