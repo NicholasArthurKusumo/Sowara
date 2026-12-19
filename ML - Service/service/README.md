@@ -16,19 +16,23 @@ Get-Content service\.env | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Ob
     $k, $v = $_ -split '=', 2; Set-Item "env:$($k.Trim())" $v.Trim() }
 
 $env:PYTHONUTF8 = "1"
-$env:HF_HUB_OFFLINE = "1"          # opsional: pastikan tidak ada unduhan saat memuat model lokal
 .\.venv\Scripts\python.exe -m service.app
 ```
 
 Model dimuat sekali saat server menyala. Server siap saat log menampilkan `model siap` dan
-`Uvicorn running on http://127.0.0.1:8000`.
+`Uvicorn running on http://127.0.0.1:8001`.
 
 | Variabel | Wajib | Arti |
 |---|---|---|
 | `STT_API_KEY` | ya | Kunci untuk header `X-API-Key`. Kosong = server menolak menyala. |
-| `STT_BASE_MODEL` | tidak | Nama Hugging Face atau folder lokal model dasar. Default `openai/whisper-small`. |
+| `STT_BASE_MODEL` | tidak | Folder lokal model dasar, misalnya `C:\models\whisper-small`. Kosong atau folder tidak ada = pakai `openai/whisper-small` dari Hugging Face (diunduh ke cache HF default). |
 | `ALLOWED_ORIGINS` | tidak | Origin browser yang diizinkan (CORS), dipisah koma. Kosong = tanpa CORS. |
-| `STT_PORT` | tidak | Port, default `8000`. |
+| `STT_PORT` | tidak | Port, default `8001`. |
+
+Saat start, log menampilkan satu baris `base model: ... | adapter: ...` yang menyebut sumber model
+(lokal atau Hugging Face). `HF_HUB_OFFLINE=1` hanya perlu diset kalau folder lokal valid dan Anda
+ingin menjamin tidak ada akses jaringan; jangan diset kalau model diunduh dari Hugging Face.
+`dev.ps1` mengaturnya otomatis.
 
 `service/.env` diabaikan git. Jangan tulis kunci di kode, log, atau perintah yang disimpan.
 
@@ -80,13 +84,13 @@ Error berbentuk `{"detail": "<pesan>"}`:
 Pakai `curl.exe`, bukan `curl` (di PowerShell `curl` adalah alias `Invoke-WebRequest`).
 
 ```powershell
-curl.exe http://127.0.0.1:8000/health
+curl.exe http://127.0.0.1:8001/health
 
-curl.exe -X POST http://127.0.0.1:8000/transcribe `
+curl.exe -X POST http://127.0.0.1:8001/transcribe `
   -H "X-API-Key: $env:STT_API_KEY" `
   -F "audio=@rekaman.wav"
 
-curl.exe -X POST http://127.0.0.1:8000/transcribe `
+curl.exe -X POST http://127.0.0.1:8001/transcribe `
   -H "X-API-Key: $env:STT_API_KEY" `
   -F "audio=@rekaman.webm;type=audio/webm"
 ```
