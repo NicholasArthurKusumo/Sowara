@@ -7,7 +7,7 @@ Environment:
     STT_API_KEY      wajib; server tidak menyala kalau kosong
     STT_BASE_MODEL   model dasar Whisper (nama Hugging Face atau folder lokal), default openai/whisper-small
     ALLOWED_ORIGINS  daftar origin CORS dipisah koma; kosong = tanpa CORS
-    STT_PORT         port, default 8000 (selalu bind 127.0.0.1)
+    STT_PORT         port, default 8001 (selalu bind 127.0.0.1)
 """
 import asyncio
 import hmac
@@ -42,6 +42,15 @@ log = logging.getLogger("sowara.stt")
 
 def _origins(nilai):
     return [o.strip() for o in (nilai or "").split(",") if o.strip()]
+
+
+def _pilih_base(nilai):
+    jalur = (nilai or "").strip()
+    if jalur and Path(jalur).is_dir():
+        return jalur, "lokal"
+    if jalur:
+        log.warning("STT_BASE_MODEL %s tidak ditemukan, memakai %s dari Hugging Face", jalur, infer.BASE_MODEL)
+    return infer.BASE_MODEL, "Hugging Face"
 
 
 def _cek_kunci(request: Request, kunci: str) -> None:
@@ -110,8 +119,8 @@ def create_app(stt=None, api_key=None, allowed_origins=None):
     @asynccontextmanager
     async def lifespan(app):
         if app.state.stt is None:
-            base = os.environ.get("STT_BASE_MODEL", "").strip() or infer.BASE_MODEL
-            log.info("memuat model dasar %s + adapter %s", base, adapter.name)
+            base, sumber = _pilih_base(os.environ.get("STT_BASE_MODEL"))
+            log.info("base model: %s (%s) | adapter: %s", base, sumber, adapter.name)
             app.state.stt = await run_in_threadpool(infer.SowaraSTT, base, adapter)
             log.info("model siap")
         yield
@@ -150,7 +159,7 @@ def main():
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    port = int(os.environ.get("STT_PORT", "8000"))
+    port = int(os.environ.get("STT_PORT", "8001"))
     try:
         app = create_app()
     except RuntimeError as exc:

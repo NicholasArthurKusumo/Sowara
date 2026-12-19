@@ -402,15 +402,18 @@ class PencatatSTT:
         PencatatSTT.dibuat.append((base, Path(adapter)))
 
 
-@pytest.mark.parametrize("env,harap", [(None, "openai/whisper-small"),
-                                        ("D:/models/whisper-small", "D:/models/whisper-small")])
-def test_model_dimuat_sekali_dari_stt_base_model(monkeypatch, env, harap):
+@pytest.mark.parametrize("mode", ["kosong", "ada", "tidak_ada"])
+def test_model_dimuat_sekali_dari_stt_base_model(monkeypatch, tmp_path, mode):
     PencatatSTT.dibuat = []
     monkeypatch.setattr(infer, "SowaraSTT", PencatatSTT)
-    if env is None:
+    harap = "openai/whisper-small"
+    if mode == "kosong":
         monkeypatch.delenv("STT_BASE_MODEL", raising=False)
+    elif mode == "ada":
+        harap = str(tmp_path)
+        monkeypatch.setenv("STT_BASE_MODEL", harap)
     else:
-        monkeypatch.setenv("STT_BASE_MODEL", env)
+        monkeypatch.setenv("STT_BASE_MODEL", str(tmp_path / "tidak-ada"))
     with TestClient(create_app(api_key=KUNCI, allowed_origins="")) as c:
         c.get("/health")
         c.get("/health")
@@ -425,7 +428,7 @@ def test_main_bind_127_0_0_1(monkeypatch, stt):
     monkeypatch.setattr(service_app, "create_app", lambda: "aplikasi")
     monkeypatch.setattr(uvicorn, "run", lambda app, host, port: dipanggil.update(app=app, host=host, port=port))
     service_app.main()
-    assert dipanggil == {"app": "aplikasi", "host": "127.0.0.1", "port": 8000}
+    assert dipanggil == {"app": "aplikasi", "host": "127.0.0.1", "port": 8001}
 
 
 def test_main_keluar_tanpa_api_key(monkeypatch):
