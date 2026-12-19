@@ -16,7 +16,8 @@ export const listTransaksi = (limit: number) =>
       include: { barang: { select: { nama: true } } },
    });
 
-// Versi minimal: konversi satuan + stok. Logika lengkap (fuzzy match, habis, batal) milik backend Arthur.
+// Versi minimal: konversi satuan. Stok dihitung otomatis oleh view v_stok dari baris transaksi.
+// Logika lengkap (fuzzy match, habis, batal) milik backend Arthur.
 export const createTransaksi = (input: CreateTransaksiInput) =>
    prisma.$transaction(async (tx) => {
       const barang = await tx.barang.findUnique({
@@ -32,30 +33,23 @@ export const createTransaksi = (input: CreateTransaksiInput) =>
          if (!konversi) {
             throw new AppError(`Isi ${satuan} untuk ${barang.nama} belum diisi`, 422);
          }
-         isi = konversi.isi;
+         isi = Number(konversi.isi);
       }
 
-      const jumlahDasar = Math.round(input.jumlah * isi);
+      const jumlahDasar = Math.round(input.jumlah * isi * 1000) / 1000;
       const terjual = input.jenis === 'terjual';
       const bonus = terjual ? input.bonus : 0;
 
-      const transaksi = await tx.transaksi.create({
+      return tx.transaksi.create({
          data: {
             barangId: barang.id,
             jenis: input.jenis,
-            jumlahAsli: input.jumlah,
+            jumlah: input.jumlah,
             satuan,
             jumlahDasar,
             hargaSatuan: barang.hargaJual,
-            total: terjual ? jumlahDasar * barang.hargaJual : 0,
+            total: terjual ? Math.round(jumlahDasar * barang.hargaJual) : 0,
             bonus,
          },
       });
-
-      await tx.barang.update({
-         where: { id: barang.id },
-         data: { stok: { increment: terjual ? -(jumlahDasar + bonus) : jumlahDasar } },
-      });
-
-      return transaksi;
    });
