@@ -752,6 +752,11 @@ def ekstrak(teks: str, katalog_path: Optional[str] = None) -> dict:
         if s.salin:
             catatan = (catatan + "; " if catatan else "") + "satu jumlah untuk beberapa barang"
             perlu = True
+        if not s.nama:
+            # kecuali batal dan ubah_jumlah bentuk (b) (keduanya memakai target="terakhir" dan
+            # tidak lewat sini), setiap entri harus punya nama barang
+            catatan = (catatan + "; " if catatan else "") + "nama barang tidak disebut"
+            perlu = True
         items.append(buat_item(s, jenis, catatan=catatan))
     if not items:
         return {"status": "tidak_ada_transaksi", "transaksi": []}

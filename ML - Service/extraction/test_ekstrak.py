@@ -244,3 +244,70 @@ def test_nama_barang_salah_dengar_dibiarkan_untuk_backend():
     assert (t["barang"], t["jumlah"], t["satuan"]) == ("tulur", 2, "kg")
     t = _satu("laku kelur stengah kilo")
     assert (t["barang"], t["jumlah"], t["satuan"]) == ("kelur", 0.5, "kg")
+
+
+def test_nama_barang_tidak_disebut_perlu_konfirmasi():
+    """Kecuali batal dan ubah_jumlah (b) (target "terakhir"), entri tanpa nama tidak boleh ok."""
+    for kalimat in ["laku tiga bungkus", "masuk dua dus", "stok jadi lima dus", "tiga kilo"]:
+        hasil = ekstrak(kalimat)
+        assert hasil["status"] == "perlu_konfirmasi", kalimat
+        assert hasil["transaksi"][0]["barang"] is None
+        assert "nama barang tidak disebut" in hasil["transaksi"][0]["catatan"]
+    for kalimat in ["batalin yang barusan", "yang tadi maksudnya tiga aja"]:
+        hasil = ekstrak(kalimat)
+        assert hasil["status"] == "ok" and hasil["transaksi"][0]["barang"] is None, kalimat
+        assert hasil["transaksi"][0]["target"] == "terakhir"
+
+
+# ---- kontrak keluaran (lihat kontrak_ekstrak.md) --------------------------------------------
+JENIS = {"terjual", "masuk", "habis", "ubah_jumlah", "batal"}
+KUNCI_ITEM = {"barang", "jumlah", "satuan", "jenis", "harga", "bonus", "target", "catatan"}
+CATATAN = {"", "satu jumlah untuk beberapa barang", "kata aksi tidak disebut", "jumlah tidak disebut",
+           "nama barang tidak disebut"}
+
+
+def cek_kontrak(hasil):
+    """Semua aturan di kontrak_ekstrak.md bagian 2 sampai 5 dalam satu fungsi."""
+    assert set(hasil) == {"status", "transaksi"}
+    assert hasil["status"] in {"ok", "perlu_konfirmasi", "tidak_ada_transaksi"}
+    assert (hasil["status"] == "tidak_ada_transaksi") == (hasil["transaksi"] == [])
+    for t in hasil["transaksi"]:
+        assert set(t) == KUNCI_ITEM
+        assert t["barang"] is None or (isinstance(t["barang"], str) and t["barang"] == t["barang"].strip().lower() != "")
+        assert t["jumlah"] is None or (isinstance(t["jumlah"], (int, float)) and not isinstance(t["jumlah"], bool))
+        assert t["satuan"] is None or isinstance(t["satuan"], str)
+        assert t["jenis"] is None or t["jenis"] in JENIS
+        assert t["harga"] is None and isinstance(t["bonus"], int) and t["bonus"] >= 0
+        assert t["target"] is None or isinstance(t["target"], str)
+        assert all(c in CATATAN for c in t["catatan"].split("; "))
+        if t["jenis"] is None:
+            assert hasil["status"] == "perlu_konfirmasi" and "kata aksi tidak disebut" in t["catatan"]
+        if t["jenis"] == "habis":
+            assert t["jumlah"] is None
+        if t["jenis"] == "batal":
+            assert t["target"] is not None
+        if t["target"] is not None:
+            assert t["jenis"] in ("batal", "ubah_jumlah")
+        if t["catatan"]:
+            assert hasil["status"] == "perlu_konfirmasi"
+    json.dumps(hasil, allow_nan=False)
+
+
+CONTOH_KONTRAK = [
+    "laku dua belas bungkus indomie goreng", "masuk tiga dus aqua dan lima botol sirup marjan", "sania abis",
+    "kopi tiga sachet ga jadi", "stok aqua jadi dua belas dus", "yang tiga tadi ganti jadi lima",
+    "beli enam kopi gratis dua", "gula tiga kilo", "teh sosro dan teh pucuk empat botol laku",
+    "laku seperempat kilo gula pasir", "halo tes tes", "tahu isi laku sepuluh ribu", "batalin yang barusan",
+    "laku tiga bungkus", "gula sepra empat kilo", "laku dua gula, eh gula ga jadi deng", "", "   ", ",,,", "😀",
+    "laku satu dus dan lima bungkus indomie", "abis A dan B tiga bungkus", "a" * 500,
+]
+
+
+@pytest.mark.parametrize("kalimat", CONTOH_KONTRAK)
+def test_kontrak_keluaran(kalimat):
+    cek_kontrak(ekstrak(kalimat))
+
+
+@pytest.mark.parametrize("kalimat,harapan", _contoh_prompt())
+def test_kontrak_contoh_prompt(kalimat, harapan):
+    cek_kontrak(ekstrak(kalimat))
