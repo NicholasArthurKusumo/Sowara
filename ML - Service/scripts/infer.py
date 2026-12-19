@@ -38,8 +38,15 @@ def load_audio(path):
 
 
 class SowaraSTT:
-    def __init__(self, base=BASE_MODEL, adapter=ADAPTER_DIR):
+    prompt = ""
+    prompt_ids = None
+
+    def __init__(self, base=BASE_MODEL, adapter=ADAPTER_DIR, prompt=None):
         self.processor = WhisperProcessor.from_pretrained(base)
+        self.prompt = (prompt or "").strip()
+        self.prompt_ids = None
+        if self.prompt:
+            self.prompt_ids = torch.as_tensor(self.processor.get_prompt_ids(self.prompt))
         model = WhisperForConditionalGeneration.from_pretrained(base, dtype=torch.float32)
         model.generation_config.forced_decoder_ids = None
         model = PeftModel.from_pretrained(model, str(adapter))
@@ -59,9 +66,15 @@ class SowaraSTT:
             return hasil
         mulai = time.perf_counter()
         feats = self.processor.feature_extractor(y, sampling_rate=SR, return_tensors="pt").input_features
+        kw = dict(GEN_KW)
+        if self.prompt_ids is not None:
+            kw["prompt_ids"] = self.prompt_ids
         with torch.inference_mode():
-            ids = self.model.generate(input_features=feats, **GEN_KW)
-        hasil["text"] = self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
+            ids = self.model.generate(input_features=feats, **kw)
+        teks = self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
+        if self.prompt and teks.startswith(self.prompt):
+            teks = teks[len(self.prompt):].strip()
+        hasil["text"] = teks
         hasil["waktu_s"] = round(time.perf_counter() - mulai, 2)
         return hasil
 

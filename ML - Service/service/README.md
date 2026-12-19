@@ -28,6 +28,7 @@ Model dimuat sekali saat server menyala. Server siap saat log menampilkan `model
 | `STT_BASE_MODEL` | tidak | Folder lokal model dasar, misalnya `C:\models\whisper-small`. Kosong atau folder tidak ada = pakai `openai/whisper-small` dari Hugging Face (diunduh ke cache HF default). |
 | `ALLOWED_ORIGINS` | tidak | Origin browser yang diizinkan (CORS), dipisah koma. Kosong = tanpa CORS. |
 | `STT_PORT` | tidak | Port, default `8001`. |
+| `STT_PROMPT` | tidak | Teks prompt biasing untuk Whisper. Kosong = nonaktif. `dev.ps1` mengisinya otomatis dengan contoh pecahan (tidak menimpa nilai yang sudah ada); pakai `.\dev.ps1 -TanpaPrompt` untuk menonaktifkannya. |
 
 Saat start, log menampilkan satu baris `base model: ... | adapter: ...` yang menyebut sumber model
 (lokal atau Hugging Face). `HF_HUB_OFFLINE=1` hanya perlu diset kalau folder lokal valid dan Anda
