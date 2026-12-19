@@ -6,6 +6,8 @@ Keluaran: dict kontrak yang sama dengan prompt_v1.txt:
   {"status": "ok|perlu_konfirmasi|tidak_ada_transaksi",
    "transaksi": [{"barang","jumlah","satuan","jenis","harga","bonus","target","catatan"}]}
 `harga` selalu None (harga diambil backend dari pengaturan item).
+`jenis` None (null) hanya untuk kalimat tanpa kata aksi ("gula tiga kilo"): jenis tidak ditebak,
+status perlu_konfirmasi, catatan "kata aksi tidak disebut" (keputusan Arthur, 18 Des).
 
 Cara pakai:
   from ekstrak import ekstrak
@@ -13,7 +15,7 @@ Cara pakai:
   python ekstrak.py "laku dua belas bungkus indomie goreng"      # cetak JSON
 
 Daftar aturan lengkap ada di aturan_kata.md. Alur (8 langkah) dan fungsi yang mengerjakannya:
-  1 normalisasi + pecah kata ........ tokenisasi()
+  1 normalisasi + pecah kata ........ tokenisasi(), normalisasi_ejaan() (ejaan pecahan dari Whisper)
   2 beri label per kata ............. beri_label()  (+ tandai_katalog() untuk nama barang)
   3 tentukan mode kalimat ........... tentukan_mode()   (biasa / batal / ubah_a / ubah_b)
   4 pecah jadi klausa ............... pecah_klausa()
@@ -96,6 +98,69 @@ PENGISI = {"tadi", "barusan", "catet", "catat", "dicatat", "dicatet", "ya", "iya
            "deh", "dong", "deng", "aja", "sih", "nih", "tuh", "dulu", "yang", "itu", "ini",
            "beli", "promo", "terakhir", "tolong", "baru", "nah", "oke", "yaa", "transaksi", "catatan", "udah", "sudah"}
 KATA_REFERENSI = {"tadi", "barusan", "terakhir"}   # menunjuk transaksi sebelumnya
+
+# Ejaan pecahan yang salah dengar oleh Whisper (tes mic Arthur, 19 Des). Dibetulkan DI SINI,
+# bukan dengan melatih ulang STT. Nama barang yang salah dengar ("tulur") bukan urusan di sini:
+# dibiarkan apa adanya dan dicocokkan ke katalog oleh backend (fuzzy match).
+EJAAN_TUNGGAL = {"stengah": "setengah", "setngah": "setengah",
+                 "seper-empat": "seperempat", "seprempat": "seperempat", "sepap": "seprapat"}
+AWAL_SEPEREMPAT = {"seper", "sepra", "seperang", "seprang", "sepera"}   # + "empat"
+AWAL_SEPRAPAT = {"seper", "sepra", "sepera"}                            # + "pat"
+PECAHAN_BAKU = ("setengah", "seperempat", "seprapat")
+
+
+def _beda_satu(a: str, b: str) -> bool:
+    """True kalau a dan b beda paling banyak satu huruf (ganti, hilang, atau tambah)."""
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) > len(b):
+        a, b = b, a
+    i = 0
+    while i < len(a) and a[i] == b[i]:
+        i += 1
+    if len(a) == len(b):
+        return a[i + 1:] == b[i + 1:]
+    return a[i:] == b[i + 1:]
+
+
+_VOKAB = {}
+
+
+def _kosakata(katalog) -> set:
+    """Semua kata yang muncul di nama katalog (supaya nama barang tidak ikut dibetulkan)."""
+    k = id(katalog)
+    if k not in _VOKAB:
+        _VOKAB[k] = {w for cands in katalog.values() for c in cands for w in c}
+    return _VOKAB[k]
+
+
+def normalisasi_ejaan(kata: List[str], katalog) -> List[str]:
+    """Samakan ejaan kata pecahan hasil Whisper sebelum dibaca sebagai angka:
+      "stengah" -> setengah | "seper empat", "sepra empat", "seperang empat", "seper-empat" -> seperempat
+      "sepap", "sepra pat" -> seprapat | "tiga per empat" -> tiga perempat
+    Kata yang terpecah dua digabung dulu. Sisanya: kata (>= 6 huruf, bukan kata di katalog)
+    yang beda satu huruf dari setengah / seperempat / seprapat dianggap kata itu."""
+    vokab = _kosakata(katalog)
+    out, i = [], 0
+    while i < len(kata):
+        w = kata[i]
+        nxt = kata[i + 1] if i + 1 < len(kata) else None
+        if nxt == "empat" and w in AWAL_SEPEREMPAT:
+            out.append("seperempat"); i += 2; continue
+        if nxt == "pat" and w in AWAL_SEPRAPAT:
+            out.append("seprapat"); i += 2; continue
+        if nxt == "empat" and w == "per" and out:
+            out.append("perempat"); i += 2; continue
+        if w in EJAAN_TUNGGAL:
+            out.append(EJAAN_TUNGGAL[w])
+        elif len(w) >= 6 and w not in vokab and w not in PECAHAN_BAKU:
+            out.append(next((b for b in PECAHAN_BAKU if _beda_satu(w, b)), w))
+        else:
+            out.append(w)
+        i += 1
+    return out
 
 
 # =========================================================================
@@ -539,7 +604,7 @@ def _cari_penanda_ubah_b(toks):
 
 def tentukan_mode(toks: List[Tok]) -> str:
     """Kalimat tanpa kata aksi (laku/masuk/...) bisa jadi:
-      batal   : "pantene lima sachet ga jadi", "cancel yang barusan"
+      batal   : "kopi tiga sachet ga jadi", "cancel yang barusan"
       ubah_a  : atur stok ("stok aqua jadi dua belas dus", "koreksi jadi ...")
       ubah_b  : koreksi transaksi sebelumnya ("wafer yang tadi eh jadi enam aja")
     selain itu "biasa". Kalimat dengan kata aksi selalu "biasa" (koreksi dan batal di dalamnya
@@ -605,8 +670,8 @@ def salin_jumlah(segs: List[Seg]) -> None:
 
 
 def tentukan_jenis(s: Seg) -> Optional[str]:
-    """abis + jumlah (atau nominal) = terjual; abis tanpa jumlah = habis; tanpa kata aksi tapi
-    ada jumlah = terjual (perlu konfirmasi, lihat ekstrak)."""
+    """abis + jumlah (atau nominal) = terjual; abis tanpa jumlah = habis. Tanpa kata aksi: None
+    (jenis tidak ditebak, lihat ekstrak)."""
     if s.aksi == "abis":
         return "terjual" if (s.jumlah is not None or s.nominal) else "habis"
     if s.aksi == "ubah":
@@ -627,7 +692,7 @@ def ekstrak(teks: str, katalog_path: Optional[str] = None) -> dict:
     """Ubah satu kalimat menjadi {"status", "transaksi"} (kontrak prompt_v1). Tidak pernah error
     untuk kalimat apa pun: yang tidak dikenali jadi tidak_ada_transaksi."""
     katalog = muat_katalog(katalog_path)
-    toks = beri_label(tokenisasi(teks or ""), katalog)
+    toks = beri_label(normalisasi_ejaan(tokenisasi(teks or ""), katalog), katalog)
     mode = tentukan_mode(toks)
 
     if mode == "ubah_b":
@@ -673,18 +738,20 @@ def ekstrak(teks: str, katalog_path: Optional[str] = None) -> dict:
         jenis = tentukan_jenis(s)
         catatan = ""
         if jenis is None:
-            # tanpa kata aksi: hanya dianggap transaksi kalau ada bukti (jumlah + satuan, nama katalog)
+            # tanpa kata aksi: hanya dianggap transaksi kalau ada bukti (jumlah + satuan, nama katalog).
+            # Jenis TIDAK ditebak: jenis null, perlu_konfirmasi (Arthur, 18 Des).
             if s.jumlah is None and not s.nominal:
                 continue
             if not (s.satuan or kata_katalog):
                 continue
-            jenis, catatan, perlu = "terjual", "kata aksi tidak disebut", True
+            catatan, perlu = "kata aksi tidak disebut", True
         if jenis == "habis":
             s.jumlah = None
         elif jenis in ("terjual", "masuk", "ubah_jumlah") and s.jumlah is None:
             catatan, perlu = "jumlah tidak disebut", True
         if s.salin:
-            catatan, perlu = "satu jumlah untuk beberapa barang", True
+            catatan = (catatan + "; " if catatan else "") + "satu jumlah untuk beberapa barang"
+            perlu = True
         items.append(buat_item(s, jenis, catatan=catatan))
     if not items:
         return {"status": "tidak_ada_transaksi", "transaksi": []}

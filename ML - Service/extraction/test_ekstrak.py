@@ -114,9 +114,9 @@ def test_nominal_tidak_jadi_jumlah_atau_harga():
 
 
 def test_batal_bernama_dan_tanpa_nama():
-    t = _satu("pantene lima sachet ga jadi")
+    t = _satu("kopi tiga sachet ga jadi")
     assert (t["barang"], t["jumlah"], t["satuan"], t["jenis"], t["target"]) == (
-        "pantene", 5, "sachet", "batal", "pantene")
+        "kopi", 3, "sachet", "batal", "kopi")
     t = _satu("batal transaksi terakhir")
     assert (t["barang"], t["jenis"], t["target"]) == (None, "batal", "terakhir")
 
@@ -167,3 +167,80 @@ def test_kata_pengisi_tidak_masuk_nama():
     assert _satu("tadi udah laku dua belas botol teh botol")["barang"] == "teh botol"
     t = _satu("catatan terakhir tadi ga jadi")
     assert (t["barang"], t["target"]) == (None, "terakhir")
+
+
+def test_tanpa_kata_aksi_jenis_null_dan_perlu_konfirmasi():
+    """Arthur, 18 Des: kalimat tanpa kata aksi tidak boleh ditebak terjual."""
+    hasil = ekstrak("gula tiga kilo")
+    assert hasil["status"] == "perlu_konfirmasi"
+    assert len(hasil["transaksi"]) == 1
+    t = hasil["transaksi"][0]
+    assert (t["barang"], t["jumlah"], t["satuan"], t["jenis"], t["catatan"]) == (
+        "gula", 3, "kg", None, "kata aksi tidak disebut")
+
+
+def test_tanpa_kata_aksi_dua_barang_satu_jumlah():
+    hasil = ekstrak("teh pucuk dan aqua tiga dus")
+    assert hasil["status"] == "perlu_konfirmasi"
+    assert [(x["barang"], x["jumlah"], x["jenis"]) for x in hasil["transaksi"]] == [
+        ("teh pucuk", 3, None), ("aqua", 3, None)]
+    assert all("kata aksi tidak disebut" in x["catatan"] for x in hasil["transaksi"])
+
+
+def test_beli_gratis_dan_ganti_jadi_bukan_tanpa_kata_aksi():
+    assert _satu("beli tiga kopi gratis satu")["jenis"] == "terjual"
+    assert _satu("yang tiga tadi ganti jadi lima")["jenis"] == "ubah_jumlah"
+    assert _satu("garam abis")["jenis"] == "habis"
+
+
+def test_jenis_null_hanya_untuk_kalimat_tanpa_kata_aksi():
+    for k in ["laku dua gula", "masuk tiga dus aqua", "sania abis", "kopi tiga sachet ga jadi",
+              "stok aqua jadi lima dus", "beli tiga gratis satu kopi"]:
+        assert all(x["jenis"] is not None for x in ekstrak(k)["transaksi"]), k
+
+
+@pytest.mark.parametrize("kalimat,jumlah", [
+    ("laku gula sepra empat kilo", 0.25),        # keluaran Whisper nyata (tes mic Arthur, 19 Des)
+    ("laku gula seper empat kilo", 0.25),
+    ("laku gula seperang empat kilo", 0.25),
+    ("laku gula seper-empat kilo", 0.25),
+    ("laku gula sepap kilo", 0.25),
+    ("laku gula sepra pat kilo", 0.25),
+    ("laku gula seprapat kilo", 0.25),
+    ("laku telur stengah kilo", 0.5),
+    ("laku telur setngah kilo", 0.5),
+    ("laku dua stengah kilo telur", 2.5),
+    ("laku tiga per empat kilo telur", 0.75),
+    ("laku gula seprempat kilo", 0.25),           # beda satu huruf (aturan umum)
+])
+def test_ejaan_pecahan_whisper(kalimat, jumlah):
+    t = _satu(kalimat)
+    assert (t["jumlah"], t["satuan"]) == (jumlah, "kg")
+
+
+def test_tanpa_kata_aksi_dan_ejaan_pecahan_dari_mic():
+    """Keluaran mic Arthur tanpa kata aksi: pecahan dibaca, jenis tidak ditebak."""
+    t = _satu("gula sepra empat kilo")
+    assert (t["barang"], t["jumlah"], t["satuan"], t["jenis"]) == ("gula", 0.25, "kg", None)
+    t = _satu("Telur stengah kilo")
+    assert (t["barang"], t["jumlah"], t["satuan"], t["jenis"]) == ("telur", 0.5, "kg", None)
+
+
+def test_satuan_tidak_disebut_tetap_null_jumlah_tetap():
+    for kalimat, jumlah in [("gula laku seprapat", 0.25), ("kejual telur setengah", 0.5),
+                            ("laku gula sepra empat", 0.25), ("masuk kopi bubuk tiga", 3)]:
+        t = _satu(kalimat)
+        assert (t["jumlah"], t["satuan"]) == (jumlah, None), kalimat
+
+
+def test_ejaan_tidak_merusak_nama_barang():
+    assert _satu("laku dua kilo sepatu")["barang"] == "sepatu"
+    assert _satu("laku seper empat kilo sepatu")["jumlah"] == 0.25
+    assert ekstrak("laku sepatu empat buah")["transaksi"][0]["barang"] == "sepatu"
+
+
+def test_nama_barang_salah_dengar_dibiarkan_untuk_backend():
+    t = _satu("laku tulur dua kilo")
+    assert (t["barang"], t["jumlah"], t["satuan"]) == ("tulur", 2, "kg")
+    t = _satu("laku kelur stengah kilo")
+    assert (t["barang"], t["jumlah"], t["satuan"]) == ("kelur", 0.5, "kg")
