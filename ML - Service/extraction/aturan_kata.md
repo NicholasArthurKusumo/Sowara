@@ -71,7 +71,7 @@ Normalisasi, **hanya ini yang disamakan**: kilo / kilogram → `kg`, saset → `
 ## 8. Batal dan ubah_jumlah
 
 **Batal setelah tersimpan** (keputusan Arthur, 15 Des):
-- "barang + jumlah + ga jadi", mis. "Pantene lima sachet ga jadi": `jenis: batal`, `barang` = nama, `jumlah` dan `satuan` dicatat, `target` = nama barang.
+- "barang + jumlah + ga jadi", mis. "kopi tiga sachet ga jadi": `jenis: batal`, `barang` = nama, `jumlah` dan `satuan` dicatat, `target` = nama barang.
 - Tanpa nama ("yang tadi ga jadi", "batalin yang barusan"): `jenis: batal`, `barang: null`, `target: "terakhir"`.
 - Backend yang mencari transaksi hari itu (masuk atau terjual) dengan barang + jumlah + satuan sama dan menandainya `dibatalkan`; kalau tidak ada, hasilnya sama dengan tidak ada transaksi.
 
@@ -88,6 +88,7 @@ Normalisasi, **hanya ini yang disamakan**: kilo / kilogram → `kg`, saset → `
 - `status`:
   - `ok`: selain di bawah.
   - `perlu_konfirmasi`: (1) dua barang atau lebih dengan **satu** jumlah di akhir ("teh sosro dan teh pucuk empat botol laku"): jumlah dan satuan yang sama disalin ke semua barang; (2) nominal rupiah tanpa jumlah ("tahu isi laku sepuluh ribu"): `terjual`, jumlah null.
+  - `perlu_konfirmasi` (3): ada barang dan jumlah tapi **tanpa kata aksi** ("gula tiga kilo"): `jenis: null`, catatan "kata aksi tidak disebut" (bagian 14).
   - `tidak_ada_transaksi`: tidak ada kata aksi dan tidak ada angka ("halo tes", "makasih", "terima kasih telah menonton"), atau semua item dibatalkan di kalimat yang sama. `transaksi: []`.
   - Merek yang bisa berarti beberapa produk (ABC, Gaga, Fortune) tetap `ok`: pencocokan merek tugas backend.
 
@@ -124,7 +125,7 @@ python evaluate_extraction.py --gold ../data/manual/edge_cases.csv --pred hasil_
 
 ## 14. Keputusan saya waktu menulis ekstrak.py (mohon dikonfirmasi)
 
-1. **Ada jumlah + satuan atau nama katalog, tapi tanpa kata aksi** ("gula tiga kilo"): `terjual`, status `perlu_konfirmasi`, catatan "kata aksi tidak disebut". Tanpa satuan dan tanpa nama katalog ("halo tes satu dua tiga") dianggap bukan transaksi.
+1. **Ada jumlah + satuan atau nama katalog, tapi tanpa kata aksi** ("gula tiga kilo"): **jenis tidak ditebak**. `jenis: null`, status `perlu_konfirmasi`, catatan "kata aksi tidak disebut" (keputusan Arthur, 18 Des; sebelumnya saya menebak `terjual`). Tanpa satuan dan tanpa nama katalog ("halo tes satu dua tiga") dianggap bukan transaksi. "beli N gratis M", "ganti jadi" (ubah_jumlah) dan "ga jadi" (batal) **dihitung punya kata aksi**, jadi tidak kena aturan ini.
 2. **Jenis `terjual`, `masuk`, `ubah_jumlah` tanpa jumlah** ("laku teh"): status `perlu_konfirmasi`, catatan "jumlah tidak disebut". Sama dengan kasus nominal rupiah di aturan prompt.
 3. **"abis" di dua barang dengan satu jumlah** ("abis A dan B tiga bungkus", "A sama B abis tiga bungkus"): keduanya `terjual` dengan jumlah yang sama, `perlu_konfirmasi`. Kalau A dan B sama-sama punya "abis" sendiri ("A abis, B abis tiga"), A `habis` dan B `terjual`.
 4. **`ubah_jumlah` bentuk (b) juga memakai "ganti jadi"** kalau di depannya ada angka lama ("yang tiga tadi ganti jadi dua puluh empat"). Aturan prompt bilang bentuk (b) tanpa "ganti jadi"; data sintetis Arthur memberi label (b) untuk kalimat ini, jadi saya ikut data.
@@ -138,3 +139,32 @@ python evaluate_extraction.py --gold ../data/manual/edge_cases.csv --pred hasil_
 - "satu karung dua puluh lima kilo" menghasilkan dua entri (karung dan kg) karena aturan satu barang dua satuan = dua entri; konversi oleh backend.
 - Salah dengar STT dan merek yang salah eja tidak bisa diperbaiki di sini.
 - Label sintetis: 3 kalimat self_correction ("X setengah kilo ..., eh bukan, Y deng") berlabel jumlah tanpa "setengah"; `ekstrak` membaca 12,5 kg yang memang diucapkan. Dihitung salah di skor sintetis.
+
+## 16. Tinjauan label sintetis tanpa kata aksi (18 Des)
+
+Dari 2.981 kalimat sintetis unik (train + val), 180 tidak punya kata aksi (laku, masuk, abis, ga jadi, ganti jadi, ...):
+- 93 kategori `single_bonus` ("promo beli lima gratis satu", "beli tiga botol komix gratis satu"), berlabel `terjual`. Ini bentuk "beli N gratis M" yang sudah ada di tabel kata aksi (bagian 2), jadi labelnya sudah benar dan tidak diubah.
+- 87 kategori `edge_koreksi_sebagian` ("yang tiga tadi ganti jadi dua puluh empat ya"), berlabel `ubah_jumlah` bentuk (b). Ada kata "ganti jadi" / "jadi", jadi bukan kalimat tanpa kata aksi. Tidak diubah.
+- **0 kalimat** berbentuk "barang + jumlah" saja. Jadi tidak ada label sintetis yang perlu diubah, dan perilaku `jenis: null` belum punya data sintetis sama sekali. Ia diuji oleh `test_ekstrak.py` dan kategori `tanpa_kata_aksi` di `edge_cases.csv`. Kalau Arthur mau, generator bisa menambah kategori `single_tanpa_aksi` ("sabun cuci dua bungkus" -> jenis null, `perlu_konfirmasi`).
+
+## 17. Ejaan pecahan dari Whisper dan kalimat tanpa satuan (Arthur, 19 Des, tes mic)
+
+**Normalisasi ejaan** (`normalisasi_ejaan` di `ekstrak.py`, dijalankan sebelum angka dibaca; dibetulkan di aturan, bukan dengan melatih ulang STT):
+
+| Keluaran Whisper | Dibaca sebagai | Nilai |
+|---|---|---|
+| `stengah`, `setngah` | setengah | 0,5 |
+| `seper empat`, `sepra empat`, `seperang empat`, `seprang empat`, `sepera empat`, `seper-empat`, `seprempat` | seperempat | 0,25 |
+| `sepap`, `sepra pat`, `seper pat`, `sepera pat` | seprapat | 0,25 |
+| `tiga per empat` | tiga perempat | 0,75 |
+
+- Aturan umum: kata pecahan yang terpecah dua digabung dulu; kata (6 huruf atau lebih) yang beda **satu huruf** dari setengah / seperempat / seprapat dianggap kata itu, kecuali kata itu ada di nama katalog.
+- Pemetaan di atas diambil dari tes mic Arthur (stengah 5 dari 5; seper empat, seperang empat, sepra empat, seper-empat; sepap sekali). Varian "sepra pat", "setngah", "seprang", dan "sepera" adalah tebakan saya yang belum pernah terlihat.
+- Diperiksa: normalisasi tidak mengubah satu pun dari 5.976 kalimat sintetis (train + val), dan "sepatu" tetap "sepatu" ("sepatu empat buah" tidak digabung jadi pecahan).
+- Daftar ini hanya menutup ejaan yang sudah kelihatan. Ejaan baru yang jauh dari ini ("sepap" mirip, tapi "sepat" tidak) harus ditambah ke `EJAAN_TUNGGAL` atau `AWAL_SEPEREMPAT` di `ekstrak.py`.
+
+**Satuan tidak disebut**: `satuan: null`, `jumlah` tetap ("gula laku seprapat" = gula, 0,25, null). Ekstraktor tidak mengarang satuan; backend mengisi satuan bawaan barang setelah mencocokkan katalog. Sudah begitu sebelumnya, sekarang ada tes dan kategori `satuan_tidak_disebut` (5 kalimat) di `edge_cases.csv`.
+
+**Nama barang salah dengar** ("tulur", "kelur" untuk telur): ekstraktor tidak membetulkannya. `barang` dikembalikan seperti terdengar ("tulur"), pencocokan fuzzy ke katalog adalah tugas backend. Yang diuji di sini hanya bahwa salah dengar itu tidak merusak jumlah dan satuan ("laku tulur dua kilo" = tulur, 2 kg). Batas yang diketahui: katalog hanya dipakai untuk melindungi nama yang mengandung kata angka, satuan, atau aksi ("kopi sachet luwak", "dua kelinci"). Nama salah dengar yang mengandung kata seperti itu kehilangan perlindungan, misalnya "kopi sachet luwk" tetap utuh karena "sachet" tidak langsung sesudah angka, tapi "dua klinci" akan dibaca sebagai jumlah 2 dengan barang "klinci".
+
+**Catatan**: contoh dari tes mic ("gula sepra empat kilo", "Telur stengah kilo") tidak punya kata aksi, jadi hasilnya `jenis: null`, `perlu_konfirmasi` (bagian 14). Itu perilaku yang diminta, bukan salah baca pecahan.
