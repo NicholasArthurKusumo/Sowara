@@ -130,7 +130,8 @@ python evaluate_extraction.py --gold ../data/manual/edge_cases.csv --pred hasil_
 3. **"abis" di dua barang dengan satu jumlah** ("abis A dan B tiga bungkus", "A sama B abis tiga bungkus"): keduanya `terjual` dengan jumlah yang sama, `perlu_konfirmasi`. Kalau A dan B sama-sama punya "abis" sendiri ("A abis, B abis tiga"), A `habis` dan B `terjual`.
 4. **`ubah_jumlah` bentuk (b) juga memakai "ganti jadi"** kalau di depannya ada angka lama ("yang tiga tadi ganti jadi dua puluh empat"). Aturan prompt bilang bentuk (b) tanpa "ganti jadi"; data sintetis Arthur memberi label (b) untuk kalimat ini, jadi saya ikut data.
 5. **Harga per satuan** ("lima ribu sebungkus", "tiga ribu per bungkus") bukan jumlah.
-6. Kata pengisi tambahan: udah, sudah, catatan, transaksi (ditambahkan setelah satu kalimat val dan tiga kalimat edge meleset).
+6. **Entri tanpa nama barang** ("laku tiga bungkus"): `perlu_konfirmasi`, catatan "nama barang tidak disebut". Pengecualian: `batal` dan `ubah_jumlah` bentuk (b) boleh tanpa nama (`target` = "terakhir"). Sebelumnya status `ok`; backend sudah menandai ini sendiri, sekarang ekstraktor konsisten.
+7. Kata pengisi tambahan: udah, sudah, catatan, transaksi (ditambahkan setelah satu kalimat val dan tiga kalimat edge meleset).
 
 ## 15. Yang tidak bisa (diketahui)
 
