@@ -121,7 +121,9 @@ def create_app(stt=None, api_key=None, allowed_origins=None):
         if app.state.stt is None:
             base, sumber = _pilih_base(os.environ.get("STT_BASE_MODEL"))
             log.info("base model: %s (%s) | adapter: %s", base, sumber, adapter.name)
-            app.state.stt = await run_in_threadpool(infer.SowaraSTT, base, adapter)
+            prompt = os.environ.get("STT_PROMPT", "").strip()
+            extra = {"prompt": prompt} if prompt else {}
+            app.state.stt = await run_in_threadpool(lambda: infer.SowaraSTT(base, adapter, **extra))
             log.info("model siap")
         yield
 
