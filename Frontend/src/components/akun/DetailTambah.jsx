@@ -133,7 +133,8 @@ function BarisMerek({ nama, gambar, nilai, galat, umum, galatUmum, lain, onTamba
   )
 }
 
-export default function DetailTambah({ katalog, onSelesai, onBatal }) {
+export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, halangan = null }) {
+  const [sibuk, setSibuk] = useState(false)
   const awal = bacaIsianBarang(katalog.produkId)
   const polos = katalog.merek.length === 0
   const [baris, setBaris] = useState(() => {
@@ -181,7 +182,7 @@ export default function DetailTambah({ katalog, onSelesai, onBatal }) {
   const ubahUmum = (bidang, nilai) => setUmum((u) => ({ ...u, [bidang]: nilai }))
 
   function simpan() {
-    if (terkirim.current) return
+    if (terkirim.current || halangan) return
     const kunci = Object.keys(baris)
     const baru = { baris: {}, umum: {}, panel: null }
     if (kunci.length === 0) baru.panel = 'Tambahkan minimal satu: Tanpa Merek atau salah satu merek.'
@@ -200,9 +201,7 @@ export default function DetailTambah({ katalog, onSelesai, onBatal }) {
     if (baru.panel) akar.current?.querySelector('.dt-daftar .dt-tombol-kecil')?.focus()
     if (baru.panel || Object.keys(baru.umum).length || Object.keys(baru.baris).length) return
     const urut = ['tanpa', ...katalog.merek.map((m) => m.merekId)].filter((k) => k in baris)
-    simpanIsianBarang(
-      katalog.produkId,
-      urut.map((k) => ({
+    const isian = urut.map((k) => ({
         merekId: k === 'tanpa' ? null : k,
         hargaBeli: uraiAngka(baris[k].hargaBeli),
         harga: uraiAngka(baris[k].harga),
@@ -210,9 +209,18 @@ export default function DetailTambah({ katalog, onSelesai, onBatal }) {
         satuan: umum.satuan.trim(),
         satuanLain: lain ? umum.satuanLain.trim() : '',
         isiPerDus: lain && umum.isiPerDus.trim() !== '' ? uraiAngka(umum.isiPerDus) : null,
-      })),
-    )
+      }))
     terkirim.current = true
+    if (onKirim) {
+      setSibuk(true)
+      onKirim(isian).catch((e) => {
+        terkirim.current = false
+        setSibuk(false)
+        setGalat({ baris: {}, umum: {}, panel: e.message })
+      })
+      return
+    }
+    simpanIsianBarang(katalog.produkId, isian)
     const kepala = akar.current?.querySelector('.dt-kepala')?.getBoundingClientRect()
     onSelesai({
       dari: kepala ? { left: kepala.left, top: kepala.top, width: kepala.width, height: kepala.height } : null,
@@ -220,7 +228,7 @@ export default function DetailTambah({ katalog, onSelesai, onBatal }) {
     })
   }
 
-  const alasan = alasanDetail({ baris, umum, lain })
+  const alasan = sibuk ? 'Menyimpan barang ...' : (halangan ?? alasanDetail({ baris, umum, lain }))
   const pertama = ['tanpa', ...katalog.merek.map((m) => m.merekId)].find((k) => k in baris)
   const bersama = {
     umum,
@@ -255,7 +263,7 @@ export default function DetailTambah({ katalog, onSelesai, onBatal }) {
         <div className="dt-aksi">
           <BarisKunci id="alasan-detail" teks={alasan}>
             <button type="button" className="dt-tombol" onClick={simpan} aria-disabled={alasan ? 'true' : undefined} aria-describedby={alasan ? 'alasan-detail' : undefined}>
-              Selesaikan Penambahan
+              {sibuk ? 'Menyimpan ...' : 'Selesaikan Penambahan'}
             </button>
           </BarisKunci>
           <button type="button" className="dt-tombol" onClick={onBatal}>

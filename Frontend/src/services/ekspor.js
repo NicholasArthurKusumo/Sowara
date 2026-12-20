@@ -61,6 +61,11 @@ export async function eksporPenjualan(penjualan, sekarang = Date.now()) {
     ],
   }).toBlob()
   const nama = namaBerkas(sekarang)
+  unduhBlob(blob, nama)
+  return { nama, jumlah: penjualan.length }
+}
+
+export function unduhBlob(blob, nama) {
   const url = URL.createObjectURL(blob)
   const tautan = document.createElement('a')
   tautan.href = url
@@ -69,5 +74,4 @@ export async function eksporPenjualan(penjualan, sekarang = Date.now()) {
   tautan.click()
   tautan.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
-  return { nama, jumlah: penjualan.length }
 }

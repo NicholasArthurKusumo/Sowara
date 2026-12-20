@@ -32,16 +32,16 @@ export function bisaHover() {
 }
 
 export const STAGGER = {
-  jeda: 60,
-  durasi: 360,
-  naik: 12,
-  maksElemen: 8,
-  totalMaks: 600,
+  jeda: 24,
+  durasi: 220,
+  naik: 8,
+  maksElemen: 12,
+  totalMaks: 500,
 }
 
 export const TRANSISI = {
-  halamanDurasi: 280,
-  halamanNaik: 16,
+  halamanDurasi: 320,
+  halamanNaik: 8,
   scrimMasuk: 160,
   panelMasuk: 220,
   panelNaik: 12,
@@ -49,12 +49,26 @@ export const TRANSISI = {
 }
 
 export function indeksStagger(i) {
-  const maks = Math.floor((STAGGER.totalMaks - STAGGER.durasi) / STAGGER.jeda)
-  return Math.min(Math.max(i, 0), maks)
+  return Math.min(Math.max(i, 0), STAGGER.maksElemen - 1)
 }
 
 export function bolehGerak() {
   return !modeRingan() && !kurangiGerak()
+}
+
+export function terapkanGerak() {
+  const html = document.documentElement
+  if (bolehGerak()) html.setAttribute('data-animasi', '')
+  else html.removeAttribute('data-animasi')
+}
+
+export const DURASI_GULIR = 400
+
+export function nilaiAntara(dari, ke, t) {
+  if (t >= 1) return ke
+  const maju = 1 - (1 - Math.max(t, 0)) ** 3
+  const nilai = dari + (ke - dari) * maju
+  return Number.isInteger(dari) && Number.isInteger(ke) ? Math.round(nilai) : nilai
 }
 
 export function tutupDialogBergerak(el, sesudah) {

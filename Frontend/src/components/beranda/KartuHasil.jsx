@@ -1,7 +1,8 @@
 import { pindah, Tautan } from '../../lib/router.jsx'
 import { formatAngka, formatRupiah } from '../../lib/format.js'
-import { alasanItem, alasanKonfirmasi, labelJenis, nilaiItem, ringkasUang, satuanBeda, teksUang, yakinItem } from '../../lib/transaksiAturan.js'
+import { alasanItem, alasanKonfirmasi, labelJenis, namaItem, nilaiItem, ringkasUang, satuanBeda, yakinItem } from '../../lib/transaksiAturan.js'
 import IkonKotak from './IkonKotak.jsx'
+import Bergulir, { UangBergulir } from '../ui/Bergulir.jsx'
 
 const TANDA_STOK = { masuk: '+', terjual: '−' }
 
@@ -12,14 +13,20 @@ function jumlahTeks(item) {
 
 function uangItem(item, barang) {
   const nilai = nilaiItem(item, barang)
-  if (nilai !== null) return `${nilai < 0 ? '-' : '+'} ${formatRupiah(Math.abs(nilai))}`
+  if (nilai !== null) {
+    return (
+      <>
+        {nilai < 0 ? '-' : '+'} <Bergulir nilai={Math.abs(nilai)} kunci={`hasil-${item.uid}`} format={formatRupiah} />
+      </>
+    )
+  }
   const cocok = barang.find((b) => b.id === item.barangId)
   if (item.jenis === 'masuk' && cocok && (cocok.hargaBeli ?? null) === null) return 'Harga beli belum diisi'
   return null
 }
 
 function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
-  const nama = item.barangNama ?? item.barangMentah ?? 'Barang belum disebut'
+  const nama = namaItem(item)
   const uang = uangItem(item, barang)
   const beda = satuanBeda(item, barang)
   const alasan = alasanItem(item, barang).join('; ')
@@ -46,8 +53,8 @@ function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
             <option value="terjual">Barang Keluar</option>
           </select>
         ) : null}
-        {!terkunci && (!item.barangId || item.perluKonfirmasi) ? (
-          <button type="button" className="br-tombol br-tombol-krem" onClick={onPilihBarang}>
+        {!terkunci ? (
+          <button type="button" className="br-tombol br-tombol-krem" onClick={() => onPilihBarang(item)}>
             {item.barangId ? 'Ganti Item' : 'Pilih Barang'}
           </button>
         ) : null}
@@ -77,7 +84,7 @@ export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHap
       <div className="br-hasil-kiri">
         <h2 id="br-hasil-judul">Hasil Pencatatan Terbaru</h2>
         <p className="br-hasil-teks">“{teks}”</p>
-        <ul className="br-hasil-daftar">
+        <ul className="br-hasil-daftar gerak-daftar">
           {items.map((item) => (
             <BarisItem
               key={item.uid}
@@ -92,7 +99,7 @@ export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHap
         <p className="br-hasil-angka">
           <img src="/assets/beranda/uang-krem.svg" alt="Total uang" />
           <span>
-            {teksUang(uang)}
+            <UangBergulir uang={uang} kunci={`hasil-${kelompokId}`} />
             {uang.tanpaHargaBeli && (uang.masuk !== null || uang.keluar !== null) ? (
               <small>Harga beli belum diisi untuk sebagian barang</small>
             ) : null}
@@ -122,9 +129,9 @@ export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHap
         <button
           type="button"
           className="br-tombol br-tombol-gelap"
-          disabled={Boolean(alasan) || mengirim}
+          aria-disabled={alasan || mengirim ? 'true' : undefined}
           aria-describedby={alasan ? 'br-hasil-alasan' : undefined}
-          onClick={onKonfirmasi}
+          onClick={alasan || mengirim ? undefined : onKonfirmasi}
         >
           Konfirmasi Transaksi
         </button>

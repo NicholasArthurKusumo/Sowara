@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { BENTUK_GORESAN } from './bentukGoresan.js'
+import { amatiSekali } from '../../lib/amati.js'
 
 const tergambar = new Set()
 
@@ -14,9 +15,13 @@ export default function Goresan({ bentuk, kelas = '', tunda = '0s', sekali = fal
     else if (bentuk !== 'detail') tergambar.clear()
   }, [sekali, penanda, bentuk])
 
+  const ref = useRef(null)
+  useLayoutEffect(() => (statis ? undefined : amatiSekali(ref.current)), [statis])
+
   const g = b.gambar
   return (
     <svg
+      ref={ref}
       className={`gr gr-${bentuk} ${kelas}`.trim()}
       viewBox={`0 0 ${b.w} ${b.h}`}
       aria-hidden="true"

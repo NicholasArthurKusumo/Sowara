@@ -8,6 +8,8 @@ import './styles/shell.css'
 import './styles/beranda.css'
 import './styles/catat.css'
 import './styles/detail.css'
+import './styles/pilih.css'
+import './styles/laporan.css'
 import './styles/penjualan.css'
 import './styles/halaman.css'
 import './styles/barang.css'
@@ -24,12 +26,14 @@ import './styles/pengaturan.css'
 import './styles/gerak.css'
 import App from './App.jsx'
 import { terapkanRingan } from './lib/ringan.js'
+import { terapkanGerak } from './lib/gerak.js'
 import { migrasiData } from './store/migrasi.js'
 import { keluar } from './services/auth.js'
 import { bersihkanBilaAktif } from './services/pengaturan.js'
 import { pengaturanStore } from './store/index.js'
 
 terapkanRingan()
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', terapkanGerak)
 pengaturanStore.langganan(terapkanRingan)
 migrasiData()
 bersihkanBilaAktif()

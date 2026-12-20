@@ -7,14 +7,16 @@ import FilterKategori from '../components/FilterKategori.jsx'
 import Ikon from '../components/ui/Ikon.jsx'
 import { GalatForm, IsiTombol, PesanKosong } from '../components/ui/Status.jsx'
 import { FotoBarang } from '../components/barang/Foto.jsx'
+import * as api from '../lib/apiSowara.js'
+import { badanBarang, daftarkanBarang, daftarkanSemua } from '../lib/barangBaru.js'
 import { alasanSelesai } from '../lib/kunci.js'
 import { pindah } from '../lib/router.jsx'
 import { PESAN_KOSONG_DAFTAR, PESAN_SUKSES_BARANG, PESAN_SUKSES_SELESAI, PESAN_TAK_DITEMUKAN, bisaBersihkan, jalankanAmanAsync, keadaanDaftar } from '../lib/status.js'
-import { umumkan, useStagger } from '../lib/useStatus.js'
+import { umumkan, useOnline, useStagger } from '../lib/useStatus.js'
 import { barisBaru, bolehGerak, dalamLayar, persegiAwal, terbangkan, terlihat } from '../lib/terbang.js'
 import { simpanWarung } from '../services/auth.js'
 import { hapusDariDaftar } from '../services/barang.js'
-import { labelKategori, saringKatalog } from '../services/daftarBarang.js'
+import { bacaIsianBarang, labelKategori, saringKatalog } from '../services/daftarBarang.js'
 import { cariKatalog } from '../services/katalog.js'
 import { barangStore } from '../store/index.js'
 import { useStore } from '../store/buatStore.js'
@@ -55,11 +57,15 @@ export default function OnboardingBarang() {
   const akar = useRef(null)
   const [sibuk, setSibuk] = useState(false)
   const [galatSimpan, setGalatSimpan] = useState(false)
+  const [progres, setProgres] = useState('')
+  const [gagal, setGagal] = useState({})
+  const beres = useRef(new Set())
+  const online = useOnline()
   const dipilih = new Set(barang.map((b) => b.produkId))
   const tampil = saringKatalog(cari, kategori)
   const katalog = lihat ? cariKatalog(lihat) : null
   const hitung = barang.length - (terbang ? 1 : 0)
-  const alasan = alasanSelesai(hitung)
+  const alasan = alasanSelesai(hitung) ?? (online ? null : 'Butuh internet untuk menyimpan barang.')
   const keadaanGrid = keadaanDaftar({ jumlah: tampil.length, kueri: cari, kategori })
   useStagger(akar, URUTAN)
 
@@ -132,6 +138,8 @@ export default function OnboardingBarang() {
   }, [barang.length, lihat])
 
   function buka(produkId) {
+    beres.current.delete(produkId)
+    setGagal((lama) => Object.fromEntries(Object.entries(lama).filter(([id]) => id !== produkId)))
     terakhir.current = produkId
     sebelum.current = new Set(dipilih)
     setLihat(produkId)
@@ -146,6 +154,21 @@ export default function OnboardingBarang() {
     }
     setGalatSimpan(false)
     setSibuk(true)
+    const sisa = barang.filter((b) => !beres.current.has(b.produkId) && cariKatalog(b.produkId))
+    const kirimSemua = await daftarkanSemua(
+      sisa.map((b) => ({ id: b.produkId })),
+      ({ id }) => daftarkanBarang(badanBarang(cariKatalog(id), bacaIsianBarang(id)), api),
+      (ke, dari) => setProgres(`Menyimpan barang ${ke} dari ${dari} ...`),
+    )
+    kirimSemua.berhasil.forEach((id) => beres.current.add(id))
+    setGagal(kirimSemua.gagal)
+    setProgres('')
+    const jumlahGagal = Object.keys(kirimSemua.gagal).length
+    if (jumlahGagal) {
+      setSibuk(false)
+      umumkan(`${jumlahGagal} barang gagal disimpan.`)
+      return
+    }
     const hasil = await jalankanAmanAsync(async () => simpanWarung({ onboardingSelesai: true }))
     setSibuk(false)
     if (hasil.galat) {
@@ -269,7 +292,7 @@ export default function OnboardingBarang() {
             const k = cariKatalog(b.produkId)
             if (!k) return null
             return (
-              <li key={b.id} className="ob-item" data-menunggu={terbang?.id === b.produkId ? '' : undefined}>
+              <li key={b.id} className="ob-item" data-menunggu={terbang?.id === b.produkId ? '' : undefined} data-gagal={gagal[b.produkId] ? '' : undefined}>
                 <div className="ob-item-dalam">
                   <FotoBarang item={k} kelas="ob-item-foto" />
                   <div className="ob-item-teks">
@@ -291,10 +314,23 @@ export default function OnboardingBarang() {
                     </button>
                   </div>
                 </div>
+                {gagal[b.produkId] ? (
+                  <p className="ob-item-galat" role="alert">
+                    Gagal disimpan: {gagal[b.produkId]}
+                    <button type="button" disabled={sibuk} onClick={selesai}>
+                      Coba lagi
+                    </button>
+                  </p>
+                ) : null}
               </li>
             )
           })}
         </ul>
+        {progres ? (
+          <p className="ob-progres" role="status">
+            {progres}
+          </p>
+        ) : null}
         <BarisKunci id="alasan-selesai" teks={alasan} peringatan={kurang}>
           <button type="button" className="ob-selesai" disabled={sibuk} aria-disabled={alasan ? 'true' : undefined} aria-describedby={alasan ? 'alasan-selesai' : undefined} onClick={selesai}>
             <IsiTombol sibuk={sibuk}>Selesaikan Pendaftaran ({hitung})</IsiTombol>

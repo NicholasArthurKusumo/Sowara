@@ -1,5 +1,8 @@
 const AMBANG = 0.8;
 const SELISIH_MINIMUM = 0.1;
+const AMBANG_TERDEKAT = 0.5;
+const SERI_TERDEKAT = 0.05;
+const HURUF_MINIMUM = 3;
 
 export type Kandidat<T> = { barang: T; nama: string[] };
 
@@ -40,6 +43,23 @@ const kemiripan = (a: string, b: string) => {
    return 1 - jarakLevenshtein(a, b) / Math.max(a.length, b.length);
 };
 
+const peringkat = <T>(
+   dicari: string,
+   kandidat: Kandidat<T>[],
+   pecah: (nama: string) => string[],
+) =>
+   kandidat
+      .map((k) => ({
+         barang: k.barang,
+         skor: Math.max(
+            0,
+            ...k.nama.flatMap((n) =>
+               pecah(rapikan(n)).map((bagian) => kemiripan(dicari, bagian)),
+            ),
+         ),
+      }))
+      .sort((a, b) => b.skor - a.skor);
+
 export const cocokkanNama = <T>(
    nama: string,
    kandidat: Kandidat<T>[],
@@ -47,12 +67,7 @@ export const cocokkanNama = <T>(
    const dicari = rapikan(nama);
    if (!dicari) return { status: 'tidak_ada' };
 
-   const [pertama, kedua] = kandidat
-      .map((k) => ({
-         barang: k.barang,
-         skor: Math.max(0, ...k.nama.map((n) => kemiripan(dicari, rapikan(n)))),
-      }))
-      .sort((a, b) => b.skor - a.skor);
+   const [pertama, kedua] = peringkat(dicari, kandidat, (nama) => [nama]);
 
    if (!pertama || pertama.skor < AMBANG) return { status: 'tidak_ada' };
 
@@ -68,6 +83,24 @@ export const cocokkanNama = <T>(
 
    return { status: 'cocok', barang: pertama.barang };
 };
+
+export const cocokkanTerdekat = <T>(
+   nama: string,
+   kandidat: Kandidat<T>[],
+): T | null => {
+   const dicari = rapikan(nama);
+   const [pertama, kedua] = peringkat(dicari, kandidat, (lengkap) => [
+      lengkap,
+      ...lengkap.split(' '),
+   ]);
+
+   if (!pertama || pertama.skor < AMBANG_TERDEKAT) return null;
+   if (kedua && pertama.skor - kedua.skor <= SERI_TERDEKAT) return null;
+   return pertama.barang;
+};
+
+export const cukupPanjang = (nama: string) =>
+   (nama.match(/\p{L}/gu) ?? []).length >= HURUF_MINIMUM;
 
 export const cocokkanKata = <T extends { nama: string }>(
    nama: string,

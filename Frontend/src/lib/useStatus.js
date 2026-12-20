@@ -1,6 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react'
 import { DURASI_KONFIRMASI, onlineSekarang } from './status.js'
-import { indeksStagger } from './gerak.js'
+import { STAGGER, indeksStagger } from './gerak.js'
 
 export const STAGGER_MAKS = 6
 
@@ -56,6 +56,7 @@ export function useStagger(ref, selektor, varian = 'auth', pemicu = null) {
     if (!akar) return
     akar.querySelectorAll(selektor).forEach((el, i) => {
       if (varian === 'layar') {
+        if (i >= STAGGER.maksElemen) return
         el.style.setProperty('--i', String(indeksStagger(i)))
         el.setAttribute('data-stagger', '')
         return

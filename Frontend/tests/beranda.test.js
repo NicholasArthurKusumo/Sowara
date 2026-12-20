@@ -58,7 +58,7 @@ test('badan antrean memakai nama cocok, membuang satuan bawaan, menandai yang ra
     catatan: "dicocokkan sebagian dengan 'gula pasir'",
   })
   const lain = aturan.badanAntrean(hasil({ barangNama: null, catatan: 'x' }))
-  assert.equal(lain.barang, 'gula')
+  assert.equal(lain.barang, null)
   assert.equal(lain.satuan, 'kg')
   assert.equal(lain.catatan, '')
 })

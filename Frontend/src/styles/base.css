@@ -128,7 +128,7 @@ svg {
 
 .latar img {
   object-fit: cover;
-  animation: latar-masuk 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: latar-masuk 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .latar::after {

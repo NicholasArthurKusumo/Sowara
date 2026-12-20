@@ -1,14 +1,21 @@
+:root {
+  --gerak-halus: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --gerak-cepat: 220ms;
+  --gerak-sedang: 320ms;
+  --gerak-jeda: 24ms;
+}
+
 @keyframes stagger-masuk {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 }
 
 @keyframes halaman-masuk {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(8px);
   }
 }
 
@@ -39,11 +46,11 @@
 }
 
 [data-stagger] {
-  animation: stagger-masuk 360ms ease-out calc(var(--i, 0) * 60ms) backwards;
+  animation: stagger-masuk var(--gerak-cepat) var(--gerak-halus) calc(var(--i, 0) * var(--gerak-jeda)) backwards;
 }
 
 .halaman-transisi {
-  animation: halaman-masuk 280ms ease-out backwards;
+  animation: halaman-masuk var(--gerak-sedang) var(--gerak-halus) backwards;
 }
 
 .dialog[open] {
@@ -80,4 +87,45 @@ html[data-ringan] .dialog[open]::backdrop,
 html[data-ringan] .dialog[open][data-menutup],
 html[data-ringan] .dialog[open][data-menutup]::backdrop {
   animation: none;
+}
+
+html[data-animasi] .br-varian {
+  animation: stagger-masuk var(--gerak-sedang) var(--gerak-halus) backwards;
+}
+
+html[data-animasi] .gerak-daftar:not(:has(> :nth-child(13))) > :not(dialog) {
+  animation: stagger-masuk var(--gerak-cepat) var(--gerak-halus) calc(var(--i, 0) * var(--gerak-jeda)) backwards;
+}
+
+.gerak-daftar > :nth-child(2) { --i: 1; }
+.gerak-daftar > :nth-child(3) { --i: 2; }
+.gerak-daftar > :nth-child(4) { --i: 3; }
+.gerak-daftar > :nth-child(5) { --i: 4; }
+.gerak-daftar > :nth-child(6) { --i: 5; }
+.gerak-daftar > :nth-child(7) { --i: 6; }
+.gerak-daftar > :nth-child(8) { --i: 7; }
+.gerak-daftar > :nth-child(9) { --i: 8; }
+.gerak-daftar > :nth-child(10) { --i: 9; }
+.gerak-daftar > :nth-child(11) { --i: 10; }
+.gerak-daftar > :nth-child(12) { --i: 11; }
+.gerak-daftar > :first-child { --i: 0; }
+
+.gerak-daftar > [data-keluar] {
+  opacity: 0.45;
+}
+
+html[data-animasi] .gerak-daftar > * {
+  transition: opacity var(--gerak-cepat) var(--gerak-halus);
+}
+
+.gulir {
+  display: inline-grid !important;
+}
+
+.gulir > * {
+  grid-area: 1 / 1;
+}
+
+.gulir > :first-child {
+  opacity: 0;
 }

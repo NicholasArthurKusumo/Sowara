@@ -6,6 +6,8 @@ const ALASAN_JENIS = ['jenis transaksi tidak dikenali', 'kata aksi tidak disebut
 const ALASAN_JUMLAH = 'jumlah tidak disebut'
 const ALASAN_SATUAN = 'satuan tidak dikenal'
 const SATUAN_PECAHAN = ['kg', 'liter', 'l']
+const ALASAN_BARANG =
+  /^(dicocokkan sebagian|perkiraan terdekat|lebih dari satu barang cocok|barang tidak ditemukan|nama barang tidak disebut|nama barang ambigu)/
 
 export const waktuWib = (ms = Date.now()) =>
   new Date(ms + GESER_WIB).toISOString().replace('Z', '+07:00')
@@ -64,10 +66,35 @@ export function geserJumlah(jumlah, satuan, arah) {
   return baru > 0 ? baru : jumlah
 }
 
-export const bisaDikirim = (item) => Boolean(jenisDipilih(item.jenis) && item.barangId)
+export const namaItem = (item) => item.barangNama ?? 'Tidak Diketahui'
+
+export const bisaDikirim = (item) => Boolean(jenisDipilih(item.jenis) && item.barangId && item.barangNama)
+
+export function terapkanBarang(item, barang) {
+  const bawaan = item.satuanBawaan || !item.satuan
+  return {
+    barangId: barang.id,
+    barangNama: barang.nama,
+    satuan: bawaan ? barang.satuan : item.satuan,
+    satuanBawaan: bawaan,
+    perluKonfirmasi: false,
+    alasan: null,
+    alasanServer: null,
+  }
+}
+
+export function terapkanTanda(item, tanda) {
+  if (!item.id || tanda[item.id] !== item.barangId) return item
+  const sisa = (item.alasan ?? '')
+    .split(';')
+    .map((a) => a.trim())
+    .filter((a) => a && !ALASAN_BARANG.test(a))
+  const alasan = sisa.join('; ') || null
+  return { ...item, alasan, perluKonfirmasi: Boolean(alasan || item.alasanServer) }
+}
 
 export const badanAntrean = (item) => ({
-  barang: item.barangNama ?? item.barangMentah ?? null,
+  barang: item.barangNama ?? null,
   jumlah: item.jumlah,
   satuan: item.satuanBawaan ? null : item.satuan || null,
   jenis: item.jenis,
@@ -111,7 +138,7 @@ export const dariTersimpan = (baris) => ({
 export function nilaiItem(item, daftar) {
   const jenis = jenisDipilih(item.jenis)
   if (item.terkunci) {
-    if (!jenis || item.total === null) return null
+    if (!jenis || item.total === null || (jenis === 'masuk' && !item.total)) return null
     return jenis === 'masuk' ? -item.total : item.total
   }
   const barang = daftar.find((b) => b.id === item.barangId)
@@ -132,7 +159,8 @@ export function ringkasUang(items, daftar) {
     const beda = satuanBeda(item, daftar)
     if (beda) hasil.satuanBeda = beda
     const barang = daftar.find((b) => b.id === item.barangId)
-    if (item.jenis === 'masuk' && barang && (barang.hargaBeli ?? null) === null) {
+    const tanpaHarga = item.terkunci ? !item.total : barang && (barang.hargaBeli ?? null) === null
+    if (item.jenis === 'masuk' && tanpaHarga) {
       hasil.tanpaHargaBeli = true
     }
     if (nilai === null) continue
@@ -160,7 +188,7 @@ export function alasanKonfirmasi(items, daftar = []) {
   return items.find((i) => i.alasanServer)?.alasanServer ?? null
 }
 
-export function susunAntrean(baris, draf, kelompok, daftar) {
+export function susunAntrean(baris, draf, kelompok, daftar, tanda = {}) {
   const grup = new Map()
   const ambil = (kunci, kelompokId, waktu) => {
     if (!grup.has(kunci)) {
@@ -172,7 +200,7 @@ export function susunAntrean(baris, draf, kelompok, daftar) {
   for (const b of baris) {
     const g = ambil(b.kelompokId ?? `id-${b.id}`, b.kelompokId ?? null, b.waktu)
     g.ids.push(b.id)
-    g.items.push(dariBaris(b))
+    g.items.push(terapkanTanda(dariBaris(b), tanda))
     if (Date.parse(b.waktu) < Date.parse(g.waktu)) g.waktu = b.waktu
   }
 

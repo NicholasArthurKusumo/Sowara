@@ -283,7 +283,7 @@ describe('POST /api/ekstraksi', () => {
       );
    });
 
-   for (const nama of ['rokok', 'min', 'gula merah']) {
+   for (const nama of ['rokok', 'xyzqw']) {
       it(`kata "${nama}" tetap tidak ditemukan`, async () => {
          pakaiNamaLengkap();
 
@@ -291,6 +291,111 @@ describe('POST /api/ekstraksi', () => {
 
          assert.equal(hasil.barangId, null);
          assert.equal(hasil.alasan, 'barang tidak ditemukan di katalog');
+      });
+   }
+
+   const NAMA_SEED = [
+      barang(2, 'indomie goreng'),
+      barang(3, 'indomie soto'),
+      barang(4, 'aqua 600ml', 'botol'),
+      barang(8, 'telur', 'butir'),
+      barang(10, 'gula pasir', 'kg'),
+      barang(12, 'kapal api', 'sachet'),
+   ];
+
+   const pakaiNamaSeed = () => {
+      mock.method(ekstraksiRepository, 'daftarBarang', async () => NAMA_SEED);
+      mock.method(ekstraksiRepository, 'daftarMerek', async () => []);
+   };
+
+   for (const nama of ['mil instan', 'Mi Instan', 'mie instan', 'mi']) {
+      it(`alias "${nama}" tetap ambigu di antara indomie`, async () => {
+         pakaiNamaSeed();
+
+         const hasil = await satu({ barang: nama, satuan: null });
+
+         assert.equal(hasil.barangId, null);
+         assert.equal(hasil.barangMentah, nama);
+         assert.equal(hasil.perluKonfirmasi, true);
+         assert.equal(
+            hasil.alasan,
+            'lebih dari satu barang cocok: indomie goreng, indomie soto',
+         );
+      });
+   }
+
+   for (const [nama, barangId, barangNama] of [
+      ['kopi', 12, 'kapal api'],
+      ['air putih', 4, 'aqua 600ml'],
+      ['Air Mineral', 4, 'aqua 600ml'],
+   ] as const) {
+      it(`alias "${nama}" mengisi ${barangNama} tetapi ragu`, async () => {
+         pakaiNamaSeed();
+
+         const hasil = await satu({ barang: nama, satuan: null });
+
+         assert.equal(hasil.barangId, barangId);
+         assert.equal(hasil.barangNama, barangNama);
+         assert.equal(hasil.barangMentah, nama);
+         assert.equal(hasil.perluKonfirmasi, true);
+         assert.equal(hasil.alasan, `dicocokkan sebagian dengan '${barangNama}'`);
+      });
+   }
+
+   for (const [nama, barangId, barangNama] of [
+      ['gual', 10, 'gula pasir'],
+      ['gula merah', 10, 'gula pasir'],
+   ] as const) {
+      it(`memperkirakan "${nama}" sebagai ${barangNama}`, async () => {
+         pakaiNamaSeed();
+
+         const hasil = await satu({ barang: nama, satuan: null });
+
+         assert.equal(hasil.barangId, barangId);
+         assert.equal(hasil.barangNama, barangNama);
+         assert.equal(hasil.barangMentah, nama);
+         assert.equal(hasil.perluKonfirmasi, true);
+         assert.equal(
+            hasil.alasan,
+            `perkiraan terdekat dari '${nama}': ${barangNama}`,
+         );
+      });
+   }
+
+   it('tidak memperkirakan jika dua kandidat terdekat seri', async () => {
+      mock.method(ekstraksiRepository, 'daftarBarang', async () => [
+         barang(20, 'gulu'),
+         barang(21, 'gala'),
+      ]);
+      mock.method(ekstraksiRepository, 'daftarMerek', async () => []);
+
+      const hasil = await satu({ barang: 'gual' });
+
+      assert.equal(hasil.barangId, null);
+      assert.equal(hasil.alasan, 'barang tidak ditemukan di katalog');
+   });
+
+   it('tidak memperkirakan nama dengan kurang dari 3 huruf', async () => {
+      pakaiNamaSeed();
+
+      const hasil = await satu({ barang: 'gu' });
+
+      assert.equal(hasil.barangId, null);
+      assert.equal(hasil.alasan, 'barang tidak ditemukan di katalog');
+   });
+
+   for (const [masukan, terkirim] of [
+      ['beras masuk seklio', 'beras masuk sekilo'],
+      ['gula laku Sekiloan', 'gula laku sekilo'],
+      ['gula laku sekilo', 'gula laku sekilo'],
+      ['telur lima ribu sekilo laku dua kilo', 'telur lima ribu sekilo laku dua kilo'],
+      ['seklion dan asekiloan laku dua', 'seklion dan asekiloan laku dua'],
+   ] as const) {
+      it(`mengirim "${masukan}" sebagai "${terkirim}"`, async () => {
+         const hasil = await kirim({ teks: masukan });
+
+         assert.equal(hasil.status, 200, hasil.text);
+         assert.deepEqual(JSON.parse(recorded[0].body), { teks: terkirim });
       });
    }
 
