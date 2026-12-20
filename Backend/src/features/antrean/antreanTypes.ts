@@ -50,6 +50,7 @@ export type PerubahanBaris = {
    barangId?: number | null;
    jumlah?: number;
    satuan?: string;
+   jenis?: JenisTransaksi;
    jumlahDasar?: number;
    hargaSatuan?: number;
    total?: number | null;

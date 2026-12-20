@@ -36,10 +36,11 @@ export const ubahSchema = z
       barang_id: id.optional(),
       jumlah: angka.optional(),
       satuan: teks.optional(),
+      jenis: z.enum(['terjual', 'masuk']).optional(),
    })
    .strict()
    .refine((body) => Object.keys(body).length > 0, {
-      message: 'Isi minimal satu dari barang_id, jumlah, atau satuan',
+      message: 'Isi minimal satu dari barang_id, jumlah, satuan, atau jenis',
    });
 
 export const konfirmasiSchema = z.union(

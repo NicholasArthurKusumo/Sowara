@@ -234,6 +234,32 @@ describe('endpoint database', () => {
       assert.equal(hasil.json.data[1].dari_kemarin, false);
    });
 
+   it('PATCH jenis mengubah baris yang sama', async () => {
+      const lama = baris({ kelompokId: 'ucapan-1', jenis: 'terjual' });
+      const perubahan: [number, PerubahanBaris][] = [];
+      mock.method(antreanRepository, 'daftarBarang', async () => DAFTAR);
+      mock.method(antreanRepository, 'cari', async () => lama);
+      mock.method(
+         antreanRepository,
+         'ubah',
+         async (id: number, data: PerubahanBaris) => {
+            perubahan.push([id, data]);
+            return { ...lama, jenis: data.jenis ?? lama.jenis };
+         },
+      );
+
+      const hasil = await kirim('PATCH', '/antrean/1', { jenis: 'masuk' });
+      const salah = await kirim('PATCH', '/antrean/1', { jenis: 'batal' });
+
+      assert.equal(hasil.status, 200);
+      assert.equal(hasil.json.data.id, 1);
+      assert.equal(hasil.json.data.jenis, 'masuk');
+      assert.equal(hasil.json.data.kelompokId, 'ucapan-1');
+      assert.equal(perubahan.length, 1);
+      assert.equal(perubahan[0][1].jenis, 'masuk');
+      assert.equal(salah.status, 400);
+   });
+
    it('PATCH menghitung ulang perlu_perhatian', async () => {
       mock.method(antreanRepository, 'daftarBarang', async () => DAFTAR);
       mock.method(antreanRepository, 'cari', async () =>
