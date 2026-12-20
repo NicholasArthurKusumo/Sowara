@@ -29,6 +29,13 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 import infer
 
+EKSTRAKSI = ROOT / "extraction"
+if str(EKSTRAKSI) not in sys.path:
+    sys.path.insert(0, str(EKSTRAKSI))
+from ekstrak import ekstrak
+
+MAX_TEKS = 500
+
 from .audio import AudioError, decode_audio
 
 HOST = "127.0.0.1"
@@ -154,6 +161,20 @@ def create_app(stt=None, api_key=None, allowed_origins=None):
         if total > len(y):
             hasil["durasi_s"] = round(total / infer.SR, 2)
         return hasil
+
+    @app.post("/ekstrak")
+    async def ekstrak_teks(request: Request):
+        _cek_kunci(request, kunci)
+        try:
+            isi = await request.json()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="body harus JSON") from None
+        teks = isi.get("teks") if isinstance(isi, dict) else None
+        if not isinstance(teks, str) or not teks.strip():
+            raise HTTPException(status_code=400, detail='field "teks" (string, tidak kosong) wajib ada')
+        if len(teks) > MAX_TEKS:
+            raise HTTPException(status_code=413, detail=f"teks melebihi {MAX_TEKS} karakter")
+        return await run_in_threadpool(ekstrak, teks.strip())
 
     return app
 

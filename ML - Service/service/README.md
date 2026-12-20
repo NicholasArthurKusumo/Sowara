@@ -80,6 +80,10 @@ Error berbentuk `{"detail": "<pesan>"}`:
 | 413 | Unggahan lebih dari 5 MB |
 | 500 | Kesalahan tak terduga di server |
 
+### `POST /ekstrak`
+
+Header `X-API-Key`, body JSON `{"teks": "..."}` (maks. 500 karakter); respons dan kode status (200, 400, 401, 413) mengikuti [`extraction/kontrak_ekstrak.md`](../extraction/kontrak_ekstrak.md).
+
 ## Contoh `curl.exe`
 
 Pakai `curl.exe`, bukan `curl` (di PowerShell `curl` adalah alias `Invoke-WebRequest`).
