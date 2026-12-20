@@ -1,8 +1,14 @@
-function Rincian({ nilai }) {
+import Bergulir from '../ui/Bergulir.jsx'
+
+function Rincian({ nilai, kunci }) {
   return (
     <p className="br-rincian">
-      <span>{nilai?.terkonfirmasi ?? '–'} Terkonfirmasi</span>
-      <span>{nilai?.belum_dikonfirmasi ?? '–'} Belum dikonfirmasi</span>
+      <span>
+        <Bergulir nilai={nilai?.terkonfirmasi} kunci={`${kunci}-sudah`} /> Terkonfirmasi
+      </span>
+      <span>
+        <Bergulir nilai={nilai?.belum_dikonfirmasi} kunci={`${kunci}-belum`} /> Belum dikonfirmasi
+      </span>
     </p>
   )
 }
@@ -12,7 +18,7 @@ export function KartuRingkasan({ ringkasan, galat, onUlang }) {
     <section className="br-kartu br-hari" aria-labelledby="br-hari-judul" data-varian="ringkasan">
       <h2 id="br-hari-judul">Transaksi Hari ini</h2>
       <p className="br-hari-total">
-        <strong>{ringkasan?.total.jumlah ?? '–'}</strong> Transaksi
+        <strong><Bergulir nilai={ringkasan?.total.jumlah} kunci="hari-total" /></strong> Transaksi
       </p>
       {galat ? (
         <p className="br-galat" role="alert">
@@ -24,8 +30,8 @@ export function KartuRingkasan({ ringkasan, galat, onUlang }) {
       ) : null}
       <div className="br-hari-dua">
         <div className="br-hari-sisi">
-          <strong>{ringkasan?.pembelian.jumlah ?? '–'}</strong>
-          <Rincian nilai={ringkasan?.pembelian} />
+          <strong><Bergulir nilai={ringkasan?.pembelian.jumlah} kunci="hari-beli" /></strong>
+          <Rincian nilai={ringkasan?.pembelian} kunci="hari-beli" />
           <h3>
             Transaksi
             <br />
@@ -33,8 +39,8 @@ export function KartuRingkasan({ ringkasan, galat, onUlang }) {
           </h3>
         </div>
         <div className="br-hari-sisi br-hari-kanan">
-          <strong>{ringkasan?.penjualan.jumlah ?? '–'}</strong>
-          <Rincian nilai={ringkasan?.penjualan} />
+          <strong><Bergulir nilai={ringkasan?.penjualan.jumlah} kunci="hari-jual" /></strong>
+          <Rincian nilai={ringkasan?.penjualan} kunci="hari-jual" />
           <h3>
             Transaksi
             <br />

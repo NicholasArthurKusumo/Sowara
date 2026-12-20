@@ -12,6 +12,10 @@
   animation: gr-lukis var(--dur, 1s) ease-in-out var(--tunda, 0s) forwards;
 }
 
+.gr[data-tunggu] mask path {
+  animation-play-state: paused;
+}
+
 @keyframes gr-lukis {
   to {
     stroke-dashoffset: 0;

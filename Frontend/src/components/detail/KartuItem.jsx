@@ -1,11 +1,18 @@
 import { formatAngka, formatRupiah, uraiAngka } from '../../lib/format.js'
+import Bergulir from '../ui/Bergulir.jsx'
 import { fotoBarang } from '../../lib/fotoBarang.js'
 import { infoKatalog } from '../../lib/infoKatalog.js'
 import { alasanItem, geserJumlah, labelJenis, namaItem, nilaiItem, satuanBeda, yakinItem } from '../../lib/transaksiAturan.js'
 
-function teksNilai(item, barang) {
+function teksNilai(item, barang, diam) {
   const nilai = nilaiItem(item, barang)
-  if (nilai !== null) return `${nilai < 0 ? '-' : '+'} ${formatRupiah(Math.abs(nilai))}`
+  if (nilai !== null) {
+    return (
+      <span>
+        {nilai < 0 ? '-' : '+'} <Bergulir nilai={Math.abs(nilai)} kunci={`item-${item.uid}`} format={formatRupiah} diam={diam} />
+      </span>
+    )
+  }
   const cocok = barang.find((b) => b.id === item.barangId)
   if (item.jenis === 'masuk' && cocok && (cocok.hargaBeli ?? null) === null) return 'Harga beli belum diisi'
   if (!item.jenis) return 'Pilih jenis untuk melihat uang'
@@ -13,7 +20,7 @@ function teksNilai(item, barang) {
   return 'Belum bisa dihitung'
 }
 
-export default function KartuItem({ item, barang, terkunci, sibuk, onUbah, onGanti, onHapus }) {
+export default function KartuItem({ item, barang, terkunci, sibuk, onUbah, onGanti, onHapus, keluar, diam }) {
   const nama = namaItem(item)
   const cocok = barang.find((b) => b.id === item.barangId)
   const { kategori } = infoKatalog(item.barangNama)
@@ -31,7 +38,7 @@ export default function KartuItem({ item, barang, terkunci, sibuk, onUbah, onGan
   }
 
   return (
-    <li className="rinci-item" data-kenal={kenal}>
+    <li className="rinci-item" data-kenal={kenal} data-keluar={keluar ? '' : undefined}>
       <div className="rinci-foto">
         {foto ? <img src={foto} alt="" /> : <span aria-hidden="true">{nama.slice(0, 1).toUpperCase()}</span>}
       </div>
@@ -46,7 +53,7 @@ export default function KartuItem({ item, barang, terkunci, sibuk, onUbah, onGan
         <h3>{nama}</h3>
         <p className="rinci-uang">
           <img src="/assets/detail/uang.svg" alt="Uang" />
-          {teksNilai(item, barang)}
+          {teksNilai(item, barang, diam)}
         </p>
         <p className="rinci-status">
           <span className="br-lencana" data-yakin={yakin}>

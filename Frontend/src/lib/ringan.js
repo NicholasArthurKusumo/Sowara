@@ -1,4 +1,5 @@
 import { pengaturanStore } from '../store/index.js'
+import { bolehGerak, terapkanGerak } from './gerak.js'
 
 export function deteksiOtomatis() {
   const memori = navigator.deviceMemory
@@ -38,11 +39,9 @@ export function terapkanRingan() {
   else html.removeAttribute('data-ringan')
   if (refraksiUntuk(efek)) html.setAttribute('data-refraksi', '')
   else html.removeAttribute('data-refraksi')
+  terapkanGerak()
 }
 
 export function gerakDikurangi() {
-  return (
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
-    document.documentElement.hasAttribute('data-ringan')
-  )
+  return !bolehGerak()
 }

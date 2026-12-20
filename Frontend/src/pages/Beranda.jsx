@@ -12,7 +12,7 @@ import { buatId } from '../lib/format.js'
 import { AWAL, BATAS_DIAM_MS, kartuMesin, tampilanKartu } from '../lib/kartuMesin.js'
 import { kirim } from '../lib/pengirim.js'
 import { bacaTanda, simpanPilihan } from '../lib/pilihBarang.js'
-import { gerakDikurangi } from '../lib/ringan.js'
+import { bolehGerak } from '../lib/gerak.js'
 import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, terapkanBarang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
 import { umumkan, useOnline } from '../lib/useStatus.js'
 import { useStore } from '../store/buatStore.js'
@@ -220,7 +220,7 @@ export default function Beranda() {
   }
 
   function keAntrean() {
-    antreanRef.current.scrollIntoView({ behavior: gerakDikurangi() ? 'auto' : 'smooth', block: 'start' })
+    antreanRef.current.scrollIntoView({ behavior: bolehGerak() ? 'smooth' : 'auto', block: 'start' })
     antreanRef.current.focus({ preventScroll: true })
   }
 
@@ -233,7 +233,7 @@ export default function Beranda() {
   const sentuh = () => setSentuhan((n) => n + 1)
 
   return (
-    <div className="br" data-gerak={gerakDikurangi() ? undefined : ''}>
+    <div className="br gerak-daftar">
       <header className="br-kepala">
         <h1>
           Hai <span>Juragan</span>
@@ -263,7 +263,7 @@ export default function Beranda() {
           ) : null}
           <div
             className="br-varian"
-            key={tampilan === 'hasil' ? kartu.hasil.kelompokId : tampilan}
+            key={tampilan === 'hasil' ? kartu.hasil.kelompokId : `${tampilan}-${Boolean(data.ringkasan)}`}
             onPointerDown={sentuh}
             onKeyDown={sentuh}
           >

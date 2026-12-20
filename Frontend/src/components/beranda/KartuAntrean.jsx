@@ -1,8 +1,9 @@
 import { pindah, Tautan } from '../../lib/router.jsx'
-import { jamPendek, labelJenis, tanggalPanjang, teksUang } from '../../lib/transaksiAturan.js'
+import { jamPendek, labelJenis, tanggalPanjang } from '../../lib/transaksiAturan.js'
 import IkonKotak from './IkonKotak.jsx'
+import { UangBergulir } from '../ui/Bergulir.jsx'
 
-function Baris({ grup, sibuk, onKonfirmasi }) {
+function Baris({ grup, sibuk, banyak, onKonfirmasi }) {
   const id = `br-alasan-${grup.kunci}`
   const arah = grup.jenis.length === 1 && grup.jenis[0] === 'masuk' ? 'masuk' : 'keluar'
 
@@ -11,6 +12,7 @@ function Baris({ grup, sibuk, onKonfirmasi }) {
   return (
     <li
       className="br-baris"
+      data-keluar={sibuk ? '' : undefined}
       onClick={(event) => {
         if (!event.target.closest('button, a')) pindah(tujuan)
       }}
@@ -32,7 +34,7 @@ function Baris({ grup, sibuk, onKonfirmasi }) {
       </p>
       <p className="br-baris-uang">
         <img src="/assets/beranda/uang.svg" alt="Uang" />
-        {teksUang(grup.uang)}
+        <UangBergulir uang={grup.uang} kunci={`antre-${grup.kunci}`} diam={banyak} />
       </p>
       <div className="br-baris-jenis">
         {grup.jenis.map((jenis) => (
@@ -83,9 +85,9 @@ export default function KartuAntrean({ ref, grup, siap, sibuk, pesan, galat, onU
         </div>
       ) : null}
       {grup.length ? (
-        <ul>
+        <ul className="gerak-daftar">
           {grup.map((g) => (
-            <Baris key={g.kunci} grup={g} sibuk={sibuk === g.kunci} onKonfirmasi={onKonfirmasi} />
+            <Baris key={g.kunci} grup={g} sibuk={sibuk === g.kunci} banyak={grup.length > 12} onKonfirmasi={onKonfirmasi} />
           ))}
         </ul>
       ) : siap ? (

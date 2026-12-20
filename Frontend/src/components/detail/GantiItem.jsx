@@ -5,7 +5,7 @@ import { badanBarang, belumTerdaftar, daftarkanBarang } from '../../lib/barangBa
 import { fotoBarang } from '../../lib/fotoBarang.js'
 import { infoKatalog } from '../../lib/infoKatalog.js'
 import { PESAN_OFFLINE, PESAN_SUKSES_BARANG, PESAN_TAK_DITEMUKAN } from '../../lib/status.js'
-import { umumkan, useOnline } from '../../lib/useStatus.js'
+import { umumkan, useOnline, useStagger } from '../../lib/useStatus.js'
 import { labelKategori, saringKatalog, simpanIsianBarang } from '../../services/daftarBarang.js'
 
 const AWAL = { siap: false, galat: '', daftar: [] }
@@ -40,6 +40,9 @@ function Isi({ item, onTutup, onPilih, tahap, setTahap }) {
   const [cari, setCari] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [galat, setGalat] = useState('')
+
+  const akar = useRef(null)
+  useStagger(akar, '.pl-grid > .pl-kartu', 'layar', `${data.siap}-${tahap.nama}-${Boolean(tahap.katalog)}`)
 
   const muat = useCallback(async () => {
     setData(AWAL)
@@ -96,7 +99,7 @@ function Isi({ item, onTutup, onPilih, tahap, setTahap }) {
   const belum = keKatalog ? belumTerdaftar(saringKatalog(cari), data.daftar) : []
 
   return (
-    <div className="pl">
+    <div className="pl" ref={akar}>
       <h2 id="pl-judul">{keKatalog ? 'Tambah Barang Baru' : 'Pilih Barang yang kamu bicarakan'}</h2>
       {online ? null : (
         <p className="pl-offline" role="status">

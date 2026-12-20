@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import GantiItem from '../components/detail/GantiItem.jsx'
 import KartuItem from '../components/detail/KartuItem.jsx'
 import BackButton from '../components/ui/BackButton.jsx'
+import Bergulir from '../components/ui/Bergulir.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
 import * as api from '../lib/apiSowara.js'
 import { drafStore, teksStore } from '../lib/drafStore.js'
@@ -40,12 +41,18 @@ async function ambilData() {
   }
 }
 
-function Total({ judul, ikon, nilai, tanpaHarga }) {
+function Total({ judul, ikon, nilai, tanpaHarga, kunci }) {
   return (
     <div className="rinci-total">
       <img src={ikon} alt="" />
       <h2>{judul}</h2>
-      <p>{nilai === null && tanpaHarga ? 'Harga beli belum diisi' : formatRupiah(nilai ?? 0)}</p>
+      <p>
+        {nilai === null && tanpaHarga ? (
+          'Harga beli belum diisi'
+        ) : (
+          <Bergulir nilai={nilai ?? 0} kunci={kunci} format={formatRupiah} />
+        )}
+      </p>
       {nilai !== null && tanpaHarga ? <small>Harga beli belum diisi untuk sebagian barang</small> : null}
     </div>
   )
@@ -62,6 +69,7 @@ export default function DetailTransaksi({ kunci }) {
   const [sukses, setSukses] = useState(false)
   const [dialog, setDialog] = useState(false)
   const [ganti, setGanti] = useState(null)
+  const [dibuang, setDibuang] = useState(null)
   const urutan = useRef(0)
   const jamSukses = useRef(null)
 
@@ -177,6 +185,7 @@ export default function DetailTransaksi({ kunci }) {
       return
     }
     setSibuk(true)
+    setDibuang(item.uid)
     try {
       simpanBaris.batal(item.id)
       await api.hapusBaris(item.id)
@@ -184,6 +193,7 @@ export default function DetailTransaksi({ kunci }) {
       setPesan(galat.message)
     }
     await muat()
+    setDibuang(null)
     setSibuk(false)
   }
 
@@ -246,7 +256,7 @@ export default function DetailTransaksi({ kunci }) {
   const teks = draf[kunci]?.teks ?? teksStore.ambil(kunci)
 
   return (
-    <div className="br rinci">
+    <div className="br rinci gerak-daftar">
       <BackButton onKlik={() => pindah('/beranda')} />
       <h1>Detail Transaksi</h1>
 
@@ -307,7 +317,7 @@ export default function DetailTransaksi({ kunci }) {
           </section>
 
           <section className="br-kartu rinci-daftar" aria-label="Barang">
-            <ul>
+            <ul className="gerak-daftar">
               {items.map((item) => (
                 <KartuItem
                   key={item.uid}
@@ -318,6 +328,8 @@ export default function DetailTransaksi({ kunci }) {
                   onUbah={ubah}
                   onGanti={setGanti}
                   onHapus={hapusItem}
+                  keluar={dibuang === item.uid}
+                  diam={items.length > 12}
                 />
               ))}
             </ul>
@@ -348,8 +360,9 @@ export default function DetailTransaksi({ kunci }) {
                 ikon="/assets/detail/total-beli.svg"
                 nilai={uang.masuk}
                 tanpaHarga={uang.tanpaHargaBeli}
+                kunci={`total-beli-${kunci}`}
               />
-              <Total judul="Total Penjualan Barang" ikon="/assets/detail/total-jual.svg" nilai={uang.keluar} />
+              <Total judul="Total Penjualan Barang" ikon="/assets/detail/total-jual.svg" nilai={uang.keluar} kunci={`total-jual-${kunci}`} />
             </section>
             {sudah ? null : (
               <div className="rinci-tindakan">

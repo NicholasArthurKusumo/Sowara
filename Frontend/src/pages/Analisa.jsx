@@ -7,8 +7,9 @@ import { masukStore, penjualanStore, prediksiStore, warungStore } from '../store
 import { useStore } from '../store/buatStore.js'
 import { useDaftarBarang } from '../services/barang.js'
 import { barangTerlaris, hitungPerkiraan, susunHarian } from '../services/analisa.js'
-import { buatId, formatAngka, formatRupiah, formatTanggal } from '../lib/format.js'
+import { buatId, formatRupiah, formatTanggal } from '../lib/format.js'
 import { gerakDikurangi } from '../lib/ringan.js'
+import Bergulir from '../components/ui/Bergulir.jsx'
 import { pindah } from '../lib/router.jsx'
 import { tampilkan } from '../store/notifikasi.js'
 
@@ -158,15 +159,15 @@ export default function Analisa() {
           <dl className="ringkasan padat">
             <div>
               <dt>Total penjualan</dt>
-              <dd className="angka">{formatRupiah(harian.ringkas.total)}</dd>
+              <dd className="angka"><Bergulir nilai={harian.ringkas.total} kunci="analisa-total" format={formatRupiah} /></dd>
             </div>
             <div>
               <dt>Catatan terjual</dt>
-              <dd className="angka">{formatAngka(harian.ringkas.catatanTerjual)}</dd>
+              <dd className="angka"><Bergulir nilai={harian.ringkas.catatanTerjual} kunci="analisa-terjual" /></dd>
             </div>
             <div>
               <dt>Catatan masuk</dt>
-              <dd className="angka">{formatAngka(harian.ringkas.catatanMasuk)}</dd>
+              <dd className="angka"><Bergulir nilai={harian.ringkas.catatanMasuk} kunci="analisa-masuk" /></dd>
             </div>
           </dl>
 
