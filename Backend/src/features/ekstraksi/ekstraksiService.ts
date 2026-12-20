@@ -98,9 +98,10 @@ const lengkapi = (
    if (item.jenis === null) alasan.push('jenis transaksi tidak dikenali');
 
    if (perluDariEkstraktor || item.status === 'perlu_konfirmasi') {
-      alasan.push(item.catatan || 'ekstraktor meminta konfirmasi');
+      alasan.push(...(item.catatan || 'ekstraktor meminta konfirmasi').split('; '));
    }
 
+   const alasanUnik = [...new Set(alasan)];
    const satuanBawaan = !item.satuan && barang !== null;
 
    return {
@@ -114,8 +115,8 @@ const lengkapi = (
       bonus: item.bonus,
       target: item.target,
       catatan: item.catatan,
-      perluKonfirmasi: alasan.length > 0,
-      alasan: alasan.length ? alasan.join('; ') : null,
+      perluKonfirmasi: alasanUnik.length > 0,
+      alasan: alasanUnik.length ? alasanUnik.join('; ') : null,
    };
 };
 

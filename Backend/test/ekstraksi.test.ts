@@ -267,6 +267,43 @@ describe('POST /api/ekstraksi', () => {
       assert.match(hasil.alasan, /tidak disebut/);
    });
 
+   it('tidak menggandakan alasan yang sama dengan catatan', async () => {
+      hasilMl(
+         [
+            item({
+               barang: null,
+               jenis: null,
+               catatan: 'nama barang tidak disebut; kata aksi tidak disebut',
+            }),
+         ],
+         'perlu_konfirmasi',
+      );
+
+      const hasil = await kirim();
+
+      assert.equal(
+         hasil.json.data.transaksi[0].alasan,
+         'nama barang tidak disebut; jenis transaksi tidak dikenali; kata aksi tidak disebut',
+      );
+   });
+
+   it('menerima item tanpa nama barang dari ekstraktor', async () => {
+      hasilMl(
+         [item({ barang: null, catatan: 'nama barang tidak disebut' })],
+         'perlu_konfirmasi',
+      );
+
+      const hasil = await kirim();
+
+      assert.equal(hasil.status, 200, hasil.text);
+      const [transaksi] = hasil.json.data.transaksi;
+      assert.equal(transaksi.barangId, null);
+      assert.equal(transaksi.barangMentah, null);
+      assert.equal(transaksi.perluKonfirmasi, true);
+      assert.equal(transaksi.catatan, 'nama barang tidak disebut');
+      assert.equal(transaksi.alasan, 'nama barang tidak disebut');
+   });
+
    it('mengembalikan daftar kosong jika tidak ada transaksi', async () => {
       hasilMl([], 'tidak_ada_transaksi');
 
