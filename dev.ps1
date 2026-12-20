@@ -1,5 +1,6 @@
 param(
-    [string]$Model = 'D:\DATA25\models\whisper-small'
+    [string]$Model = 'D:\DATA25\models\whisper-small',
+    [switch]$TanpaPrompt
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,9 +43,7 @@ if ([string]::IsNullOrWhiteSpace($kunci)) {
 if (-not (Test-Path -LiteralPath $python)) {
     Stop-Dengan "Python virtualenv tidak ditemukan: $python. Tidak ada service yang dijalankan."
 }
-if (-not (Test-Path -LiteralPath $Model)) {
-    Stop-Dengan "Folder model tidak ditemukan: $Model. Gunakan -Model untuk menunjuk lokasi yang benar. Tidak ada service yang dijalankan."
-}
+$modelLokal = Test-Path -LiteralPath $Model -PathType Container
 
 $terpakai = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
     Where-Object { $_.LocalPort -in 8001, 8000, 5173 } |
@@ -53,7 +52,23 @@ if ($terpakai.Count -gt 0) {
     Stop-Dengan ('Port ini sudah dipakai proses lain: ' + ($terpakai -join ', ') + '. Hentikan prosesnya dulu (misalnya .\dev-stop.ps1). Tidak ada service yang dijalankan.')
 }
 
-$perintahStt = '$env:STT_BASE_MODEL = ' + (Quote-Ps $Model) + '; $env:STT_PORT = ''8001''; $env:HF_HUB_OFFLINE = ''1''; $env:PYTHONUTF8 = ''1''; & ''.\.venv\Scripts\python.exe'' -m service.app'
+if ($modelLokal) {
+    $perintahStt = '$env:STT_BASE_MODEL = ' + (Quote-Ps $Model) + '; $env:HF_HUB_OFFLINE = ''1''; '
+}
+else {
+    Write-Host "Folder model lokal tidak ada ($Model). STT memakai openai/whisper-small dari Hugging Face." -ForegroundColor Yellow
+    $perintahStt = 'Remove-Item Env:STT_BASE_MODEL, Env:HF_HUB_OFFLINE -ErrorAction SilentlyContinue; '
+}
+$perintahStt += '$env:STT_PORT = ''8001''; $env:PYTHONUTF8 = ''1''; & ''.\.venv\Scripts\python.exe'' -m service.app'
+
+$promptDiset = $false
+if ($TanpaPrompt) {
+    Remove-Item Env:STT_PROMPT -ErrorAction SilentlyContinue
+}
+elseif ([string]::IsNullOrWhiteSpace($env:STT_PROMPT)) {
+    $env:STT_PROMPT = 'gula seperempat kilo, beras seprapat kilo, telur setengah kilo'
+    $promptDiset = $true
+}
 
 $env:STT_API_KEY = $kunci
 try {
@@ -61,6 +76,7 @@ try {
 }
 finally {
     Remove-Item Env:STT_API_KEY -ErrorAction SilentlyContinue
+    if ($promptDiset) { Remove-Item Env:STT_PROMPT -ErrorAction SilentlyContinue }
     $kunci = $null
 }
 

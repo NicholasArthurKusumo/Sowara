@@ -7,7 +7,7 @@ Environment:
     STT_API_KEY      wajib; server tidak menyala kalau kosong
     STT_BASE_MODEL   model dasar Whisper (nama Hugging Face atau folder lokal), default openai/whisper-small
     ALLOWED_ORIGINS  daftar origin CORS dipisah koma; kosong = tanpa CORS
-    STT_PORT         port, default 8000 (selalu bind 127.0.0.1)
+    STT_PORT         port, default 8001 (selalu bind 127.0.0.1)
 """
 import asyncio
 import hmac
@@ -29,6 +29,13 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 import infer
 
+EKSTRAKSI = ROOT / "extraction"
+if str(EKSTRAKSI) not in sys.path:
+    sys.path.insert(0, str(EKSTRAKSI))
+from ekstrak import ekstrak
+
+MAX_TEKS = 500
+
 from .audio import AudioError, decode_audio
 
 HOST = "127.0.0.1"
@@ -42,6 +49,15 @@ log = logging.getLogger("sowara.stt")
 
 def _origins(nilai):
     return [o.strip() for o in (nilai or "").split(",") if o.strip()]
+
+
+def _pilih_base(nilai):
+    jalur = (nilai or "").strip()
+    if jalur and Path(jalur).is_dir():
+        return jalur, "lokal"
+    if jalur:
+        log.warning("STT_BASE_MODEL %s tidak ditemukan, memakai %s dari Hugging Face", jalur, infer.BASE_MODEL)
+    return infer.BASE_MODEL, "Hugging Face"
 
 
 def _cek_kunci(request: Request, kunci: str) -> None:
@@ -110,9 +126,12 @@ def create_app(stt=None, api_key=None, allowed_origins=None):
     @asynccontextmanager
     async def lifespan(app):
         if app.state.stt is None:
-            base = os.environ.get("STT_BASE_MODEL", "").strip() or infer.BASE_MODEL
-            log.info("memuat model dasar %s + adapter %s", base, adapter.name)
-            app.state.stt = await run_in_threadpool(infer.SowaraSTT, base, adapter)
+            base, sumber = _pilih_base(os.environ.get("STT_BASE_MODEL"))
+            log.info("base model: %s (%s) | adapter: %s", base, sumber, adapter.name)
+            prompt = os.environ.get("STT_PROMPT", "").strip()
+            extra = {"prompt": prompt} if prompt else {}
+            log.info("prompt: %s", f"aktif ({len(prompt)} karakter)" if prompt else "nonaktif")
+            app.state.stt = await run_in_threadpool(lambda: infer.SowaraSTT(base, adapter, **extra))
             log.info("model siap")
         yield
 
@@ -143,6 +162,20 @@ def create_app(stt=None, api_key=None, allowed_origins=None):
             hasil["durasi_s"] = round(total / infer.SR, 2)
         return hasil
 
+    @app.post("/ekstrak")
+    async def ekstrak_teks(request: Request):
+        _cek_kunci(request, kunci)
+        try:
+            isi = await request.json()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="body harus JSON") from None
+        teks = isi.get("teks") if isinstance(isi, dict) else None
+        if not isinstance(teks, str) or not teks.strip():
+            raise HTTPException(status_code=400, detail='field "teks" (string, tidak kosong) wajib ada')
+        if len(teks) > MAX_TEKS:
+            raise HTTPException(status_code=413, detail=f"teks melebihi {MAX_TEKS} karakter")
+        return await run_in_threadpool(ekstrak, teks.strip())
+
     return app
 
 
@@ -150,7 +183,7 @@ def main():
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    port = int(os.environ.get("STT_PORT", "8000"))
+    port = int(os.environ.get("STT_PORT", "8001"))
     try:
         app = create_app()
     except RuntimeError as exc:

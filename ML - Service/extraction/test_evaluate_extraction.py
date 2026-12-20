@@ -73,3 +73,53 @@ def test_parse_prediction_tolerates_fences_and_text():
     assert parse_prediction(raw) == {"status": "ok", "transaksi": []}
     assert parse_prediction("{rusak") is None
     assert parse_prediction(json.dumps({"status": "ok"})) is None
+
+
+def test_only_predicted_ignores_unrun_sentences(tmp_path, capsys):
+    import csv
+    gold = tmp_path / "g.csv"
+    with open(gold, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["file", "kategori", "text", "status", "transaksi_json"])
+        w.writerow(["a", "single", "sarimi laku tiga bungkus", "ok", json.dumps([item("sarimi", 3, "bungkus", "terjual")])])
+        w.writerow(["b", "single", "belum dijalankan", "ok", json.dumps([item("x", 1, None, "terjual")])])
+    pred = tmp_path / "p.jsonl"
+    pred.write_text(json.dumps({"file": "a", "pred": wrap([item("sarimi", 3, "bungkus", "terjual")])}) + "\n")
+    from evaluate_extraction import main
+    main(["--gold", str(gold), "--pred", str(pred), "--only-predicted"])
+    assert "OVERALL                          1" in capsys.readouterr().out
+
+
+def test_batal_target_is_an_item_name_compared_fuzzily():
+    g = [{"file": "a", "kategori": "batal", "text": "x", "status": "ok",
+          "items": [item("pantene", 5, "sachet", "batal", target="pantene")]}]
+    ok = {"a": wrap([item("Pantene", 5, "sachet", "batal", target="Pantene")])}
+    assert evaluate(g, ok)[0]["overall"]["target_acc"] == 100.0
+    wrong = {"a": wrap([item("pantene", 5, "sachet", "batal", target="terakhir")])}
+    assert evaluate(g, wrong)[0]["overall"]["target_acc"] == 0.0
+    assert evaluate(g, wrong, lenient_batal=True)[0]["overall"]["target_acc"] == 100.0
+
+
+def test_same_item_with_two_units_is_paired_in_any_order():
+    g = [{"file": "a", "kategori": "satuan", "text": "x", "status": "ok",
+          "items": [item("aqua", 1, "dus", "terjual"), item("aqua", 3, "botol", "terjual")]}]
+    swapped = {"a": wrap([item("aqua", 3, "botol", "terjual"), item("aqua", 1, "dus", "terjual")])}
+    assert evaluate(g, swapped)[0]["overall"]["sentence_full_exact"] == 100.0
+    merged = {"a": wrap([item("aqua", 1, "dus", "terjual")])}
+    assert evaluate(g, merged)[0]["overall"]["sentence_full_exact"] == 0.0
+
+
+def test_jenis_null_dinilai_benar_kalau_sama_null():
+    gold = [{"file": "a", "kategori": "tanpa_kata_aksi", "text": "sabun cuci dua bungkus", "status": "perlu_konfirmasi",
+             "items": [item("sabun cuci", 2, "bungkus", None)]}]
+    ok = {"a": wrap([item("sabun cuci", 2, "bungkus", None)], "perlu_konfirmasi")}
+    summary, errors = evaluate(gold, ok)
+    assert summary["overall"]["jenis_acc"] == 100.0 and summary["overall"]["sentence_full_exact"] == 100.0 and not errors
+    # "null" sebagai teks atau kunci jenis yang hilang juga dihitung null
+    for variant in ("null", "", None):
+        it = item("sabun cuci", 2, "bungkus", variant)
+        summary, _ = evaluate(gold, {"a": wrap([it], "perlu_konfirmasi")})
+        assert summary["overall"]["jenis_acc"] == 100.0, variant
+    # menebak terjual salah
+    summary, errors = evaluate(gold, {"a": wrap([item("sabun cuci", 2, "bungkus", "terjual")], "perlu_konfirmasi")})
+    assert summary["overall"]["jenis_acc"] == 0.0 and errors

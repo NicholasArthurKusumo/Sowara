@@ -402,15 +402,18 @@ class PencatatSTT:
         PencatatSTT.dibuat.append((base, Path(adapter)))
 
 
-@pytest.mark.parametrize("env,harap", [(None, "openai/whisper-small"),
-                                        ("D:/models/whisper-small", "D:/models/whisper-small")])
-def test_model_dimuat_sekali_dari_stt_base_model(monkeypatch, env, harap):
+@pytest.mark.parametrize("mode", ["kosong", "ada", "tidak_ada"])
+def test_model_dimuat_sekali_dari_stt_base_model(monkeypatch, tmp_path, mode):
     PencatatSTT.dibuat = []
     monkeypatch.setattr(infer, "SowaraSTT", PencatatSTT)
-    if env is None:
+    harap = "openai/whisper-small"
+    if mode == "kosong":
         monkeypatch.delenv("STT_BASE_MODEL", raising=False)
+    elif mode == "ada":
+        harap = str(tmp_path)
+        monkeypatch.setenv("STT_BASE_MODEL", harap)
     else:
-        monkeypatch.setenv("STT_BASE_MODEL", env)
+        monkeypatch.setenv("STT_BASE_MODEL", str(tmp_path / "tidak-ada"))
     with TestClient(create_app(api_key=KUNCI, allowed_origins="")) as c:
         c.get("/health")
         c.get("/health")
@@ -425,7 +428,7 @@ def test_main_bind_127_0_0_1(monkeypatch, stt):
     monkeypatch.setattr(service_app, "create_app", lambda: "aplikasi")
     monkeypatch.setattr(uvicorn, "run", lambda app, host, port: dipanggil.update(app=app, host=host, port=port))
     service_app.main()
-    assert dipanggil == {"app": "aplikasi", "host": "127.0.0.1", "port": 8000}
+    assert dipanggil == {"app": "aplikasi", "host": "127.0.0.1", "port": 8001}
 
 
 def test_main_keluar_tanpa_api_key(monkeypatch):
@@ -433,3 +436,93 @@ def test_main_keluar_tanpa_api_key(monkeypatch):
     with pytest.raises(SystemExit) as e:
         service_app.main()
     assert e.value.code == 1
+
+
+def _wav_sintetis(tmp_path):
+    t = np.arange(SR) / SR
+    jalur = tmp_path / "nada.wav"
+    sf.write(str(jalur), (0.3 * np.sin(2 * np.pi * 440 * t)).astype("float32"), SR)
+    return jalur
+
+
+def test_default_tanpa_prompt_ids_dan_kw_sama_dengan_gen_kw(tmp_path):
+    stt = fake_stt()
+    hasil = stt.transcribe(_wav_sintetis(tmp_path))
+    assert stt.model.kw == [infer.GEN_KW]
+    assert "prompt_ids" not in stt.model.kw[0]
+    assert hasil["text"] == "teks palsu"
+
+
+def test_prompt_ids_dikirim_ke_generate_dan_teks_prompt_dibuang(tmp_path):
+    stt = fake_stt()
+    stt.prompt = "gula seperempat kilo"
+    stt.prompt_ids = "ids-prompt"
+    stt.processor.batch_decode = lambda ids, skip_special_tokens: [" gula seperempat kilo telur dua kilo "]
+    hasil = stt.transcribe(_wav_sintetis(tmp_path))
+    assert stt.model.kw[0]["prompt_ids"] == "ids-prompt"
+    assert {k: v for k, v in stt.model.kw[0].items() if k != "prompt_ids"} == infer.GEN_KW
+    assert hasil["text"] == "telur dua kilo"
+
+
+@pytest.mark.parametrize("env,kw", [(None, {}), ("", {}), ("  ", {}), ("gula seperempat kilo", {"prompt": "gula seperempat kilo"})])
+def test_stt_prompt_env_diteruskan_hanya_bila_terisi(monkeypatch, env, kw):
+    dibuat = []
+
+    class Perekam:
+        def __init__(self, base, adapter, **extra):
+            dibuat.append(extra)
+
+    monkeypatch.setattr(infer, "SowaraSTT", Perekam)
+    if env is None:
+        monkeypatch.delenv("STT_PROMPT", raising=False)
+    else:
+        monkeypatch.setenv("STT_PROMPT", env)
+    with TestClient(create_app(api_key=KUNCI, allowed_origins="")):
+        pass
+    assert dibuat == [kw]
+
+
+def kirim_teks(client, teks, kunci=KUNCI):
+    headers = {"X-API-Key": kunci} if kunci is not None else {}
+    return client.post("/ekstrak", headers=headers, json={"teks": teks})
+
+
+@pytest.mark.parametrize("kunci", [None, "", "salah"])
+def test_ekstrak_401_kunci_tidak_ada_atau_salah(client, kunci):
+    r = kirim_teks(client, "laku tiga bungkus", kunci=kunci)
+    assert r.status_code == 401
+    assert "X-API-Key" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("teks", ["", "   "])
+def test_ekstrak_400_teks_kosong(client, teks):
+    r = kirim_teks(client, teks)
+    assert r.status_code == 400 and "teks" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("teks,jumlah,satuan", [("gula laku seprapat", 0.25, None),
+                                                ("Telur stengah kilo", 0.5, "kg")])
+def test_ekstrak_jumlah_pecahan_dan_satuan(client, teks, jumlah, satuan):
+    r = kirim_teks(client, teks)
+    assert r.status_code == 200, r.text
+    [t] = r.json()["transaksi"]
+    assert t["jumlah"] == jumlah and t["satuan"] == satuan
+
+
+def test_ekstrak_tanpa_nama_barang_perlu_konfirmasi(client):
+    r = kirim_teks(client, "laku tiga bungkus")
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["status"] == "perlu_konfirmasi"
+    assert [t["catatan"] for t in j["transaksi"]] == ["nama barang tidak disebut"]
+
+
+def test_ekstrak_kalimat_tidak_dikenali(client):
+    r = kirim_teks(client, "halo tes tes")
+    assert r.status_code == 200, r.text
+    assert r.json() == {"status": "tidak_ada_transaksi", "transaksi": []}
+
+
+def test_ekstrak_413_teks_sangat_panjang(client):
+    r = kirim_teks(client, "a" * 5000)
+    assert r.status_code == 413

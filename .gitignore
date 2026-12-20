@@ -12,6 +12,9 @@
 ML - Service/data/processed/audio/
 ML - Service/data/raw/
 
+.venv/
+.env
+__pycache__/
 ML - Service/data/manual_16k/
 ML - Service/data/manual_16k_numbered/
 ML - Service/data/syntethic/audio/
