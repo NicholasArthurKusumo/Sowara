@@ -480,3 +480,49 @@ def test_stt_prompt_env_diteruskan_hanya_bila_terisi(monkeypatch, env, kw):
     with TestClient(create_app(api_key=KUNCI, allowed_origins="")):
         pass
     assert dibuat == [kw]
+
+
+def kirim_teks(client, teks, kunci=KUNCI):
+    headers = {"X-API-Key": kunci} if kunci is not None else {}
+    return client.post("/ekstrak", headers=headers, json={"teks": teks})
+
+
+@pytest.mark.parametrize("kunci", [None, "", "salah"])
+def test_ekstrak_401_kunci_tidak_ada_atau_salah(client, kunci):
+    r = kirim_teks(client, "laku tiga bungkus", kunci=kunci)
+    assert r.status_code == 401
+    assert "X-API-Key" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("teks", ["", "   "])
+def test_ekstrak_400_teks_kosong(client, teks):
+    r = kirim_teks(client, teks)
+    assert r.status_code == 400 and "teks" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("teks,jumlah,satuan", [("gula laku seprapat", 0.25, None),
+                                                ("Telur stengah kilo", 0.5, "kg")])
+def test_ekstrak_jumlah_pecahan_dan_satuan(client, teks, jumlah, satuan):
+    r = kirim_teks(client, teks)
+    assert r.status_code == 200, r.text
+    [t] = r.json()["transaksi"]
+    assert t["jumlah"] == jumlah and t["satuan"] == satuan
+
+
+def test_ekstrak_tanpa_nama_barang_perlu_konfirmasi(client):
+    r = kirim_teks(client, "laku tiga bungkus")
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["status"] == "perlu_konfirmasi"
+    assert [t["catatan"] for t in j["transaksi"]] == ["nama barang tidak disebut"]
+
+
+def test_ekstrak_kalimat_tidak_dikenali(client):
+    r = kirim_teks(client, "halo tes tes")
+    assert r.status_code == 200, r.text
+    assert r.json() == {"status": "tidak_ada_transaksi", "transaksi": []}
+
+
+def test_ekstrak_413_teks_sangat_panjang(client):
+    r = kirim_teks(client, "a" * 5000)
+    assert r.status_code == 413
