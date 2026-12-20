@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import GantiItem from '../components/detail/GantiItem.jsx'
 import KartuItem from '../components/detail/KartuItem.jsx'
 import BackButton from '../components/ui/BackButton.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
@@ -7,6 +8,7 @@ import { drafStore, teksStore } from '../lib/drafStore.js'
 import { formatRupiah } from '../lib/format.js'
 import { kirim } from '../lib/pengirim.js'
 import { buatPenunda } from '../lib/penunda.js'
+import { bacaTanda, simpanPilihan } from '../lib/pilihBarang.js'
 import { pindah, Tautan } from '../lib/router.jsx'
 import {
   alasanKonfirmasi,
@@ -59,6 +61,7 @@ export default function DetailTransaksi({ kunci }) {
   const [sibuk, setSibuk] = useState(false)
   const [sukses, setSukses] = useState(false)
   const [dialog, setDialog] = useState(false)
+  const [ganti, setGanti] = useState(null)
   const urutan = useRef(0)
   const jamSukses = useRef(null)
 
@@ -130,7 +133,7 @@ export default function DetailTransaksi({ kunci }) {
     }
   }, [simpanBaris])
 
-  const grup = susunAntrean(data.antrean, draf, data.kelompok, data.barang).find((g) => g.kunci === kunci)
+  const grup = susunAntrean(data.antrean, draf, data.kelompok, data.barang, bacaTanda()).find((g) => g.kunci === kunci)
   const bisaUbah = (grup?.items ?? []).map((i) => ({ ...i, ...(i.id ? ubahan[i.id] : null) }))
   const terkunci = data.tersimpan.filter((t) => (t.kelompokId ?? `id-${t.id}`) === kunci).map(dariTersimpan)
   const items = [...terkunci, ...bisaUbah].sort((a, b) => (a.id ?? Infinity) - (b.id ?? Infinity))
@@ -148,10 +151,18 @@ export default function DetailTransaksi({ kunci }) {
     if ((drafStore.ambil()[kunci]?.items ?? []).some(bisaDikirim)) kirimDrafnya.jadwal(kunci, {})
   }
 
-  function gantiItem() {
-    const teks = 'Ganti Item belum tersedia di versi ini.'
-    setPesan(teks)
-    umumkan(teks)
+  async function pilihBarang(barang) {
+    setPesan('')
+    setDilewati([])
+    await simpanBaris.tuntaskan()
+    await simpanPilihan(kunci, ganti, barang)
+    if (!ganti.id) {
+      kirimDrafnya.jadwal(kunci, {})
+      await kirimDrafnya.tuntaskan().catch(() => {})
+    }
+    await muat()
+    setGanti(null)
+    umumkan(`Barang diganti ke ${barang.nama}.`)
   }
 
   async function hapusItem(item) {
@@ -305,7 +316,7 @@ export default function DetailTransaksi({ kunci }) {
                   terkunci={item.terkunci}
                   sibuk={sibuk}
                   onUbah={ubah}
-                  onGanti={gantiItem}
+                  onGanti={setGanti}
                   onHapus={hapusItem}
                 />
               ))}
@@ -346,15 +357,15 @@ export default function DetailTransaksi({ kunci }) {
                   type="button"
                   className="rinci-tombol rinci-tombol-besar rinci-tombol-gelap"
                   disabled={Boolean(alasan) || sibuk || !online}
-                  aria-describedby={alasan || !online ? 'rinci-alasan' : undefined}
+                  aria-describedby={sibuk || alasan || !online ? 'rinci-alasan' : undefined}
                   onClick={konfirmasi}
                 >
                   <img src="/assets/detail/konfirmasi.svg" alt="" />
                   Konfirmasi Transaksi
                 </button>
-                {alasan || !online ? (
+                {sibuk || alasan || !online ? (
                   <p id="rinci-alasan" className="rinci-alasan">
-                    {online ? alasan : 'Butuh internet untuk mengonfirmasi.'}
+                    {sibuk ? 'Menyimpan perubahan ...' : online ? alasan : 'Butuh internet untuk mengonfirmasi.'}
                   </p>
                 ) : null}
                 <button
@@ -371,6 +382,8 @@ export default function DetailTransaksi({ kunci }) {
           </div>
         </>
       )}
+
+      <GantiItem item={ganti} onTutup={() => setGanti(null)} onPilih={pilihBarang} />
 
       <Dialog
         terbuka={dialog}

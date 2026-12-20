@@ -64,7 +64,7 @@ function Baris({ grup, sibuk, onKonfirmasi }) {
   )
 }
 
-export default function KartuAntrean({ ref, grup, siap, sibuk, pesan, onKonfirmasi }) {
+export default function KartuAntrean({ ref, grup, siap, sibuk, pesan, galat, onUlang, onKonfirmasi }) {
   return (
     <section ref={ref} className="br-kartu br-antrean" aria-labelledby="br-antrean-judul" tabIndex={-1}>
       <h2 id="br-antrean-judul">Antrean Konfirmasi Pencatatan Barang</h2>
@@ -74,6 +74,14 @@ export default function KartuAntrean({ ref, grup, siap, sibuk, pesan, onKonfirma
           {pesan}
         </p>
       ) : null}
+      {galat ? (
+        <div className="br-galat" role="alert">
+          <p>{galat}</p>
+          <button type="button" className="br-tautan" onClick={onUlang}>
+            Coba lagi
+          </button>
+        </div>
+      ) : null}
       {grup.length ? (
         <ul>
           {grup.map((g) => (
@@ -82,8 +90,12 @@ export default function KartuAntrean({ ref, grup, siap, sibuk, pesan, onKonfirma
         </ul>
       ) : siap ? (
         <p className="br-antrean-kosong">Belum ada Transaksi apapun yang belum dikonfirmasi</p>
-      ) : (
-        <p className="br-antrean-muat">Memuat antrean ...</p>
+      ) : galat ? null : (
+        <div className="br-antrean-kerangka" aria-busy="true" aria-label="Memuat antrean">
+          <span />
+          <span />
+          <span />
+        </div>
       )}
     </section>
   )

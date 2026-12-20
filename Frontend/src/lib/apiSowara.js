@@ -17,7 +17,7 @@ async function minta(jalur, { method = 'GET', badan, batas = BATAS_MS, tetapKiri
   if (respons.status === 204) return null
   const data = await respons.json().catch(() => null)
   if (!respons.ok || !data) {
-    throw new Error(data?.msg ?? 'Server sedang bermasalah. Coba lagi.')
+    throw Object.assign(new Error(data?.msg ?? 'Server sedang bermasalah. Coba lagi.'), { status: respons.status })
   }
   return data
 }
@@ -26,6 +26,12 @@ export const ekstraksi = async (teks) =>
   (await minta('/ekstraksi', { method: 'POST', badan: { teks }, batas: BATAS_EKSTRAKSI_MS })).data
 
 export const daftarBarang = async () => (await minta('/barang')).data
+
+export const tambahBarang = async (badan) => (await minta('/barang', { method: 'POST', badan })).data
+
+export const ubahBarang = async (id, badan) => (await minta(`/barang/${id}`, { method: 'PATCH', badan })).data
+
+export const aturStokMerek = (id, badan) => minta(`/barang/${id}/stok-merek`, { method: 'PUT', badan })
 
 export const daftarAntrean = async () => (await minta('/antrean')).data
 

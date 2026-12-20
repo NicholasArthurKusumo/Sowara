@@ -1,6 +1,6 @@
 import { pindah, Tautan } from '../../lib/router.jsx'
 import { formatAngka, formatRupiah } from '../../lib/format.js'
-import { alasanItem, alasanKonfirmasi, labelJenis, nilaiItem, ringkasUang, satuanBeda, teksUang, yakinItem } from '../../lib/transaksiAturan.js'
+import { alasanItem, alasanKonfirmasi, labelJenis, namaItem, nilaiItem, ringkasUang, satuanBeda, teksUang, yakinItem } from '../../lib/transaksiAturan.js'
 import IkonKotak from './IkonKotak.jsx'
 
 const TANDA_STOK = { masuk: '+', terjual: '−' }
@@ -19,7 +19,7 @@ function uangItem(item, barang) {
 }
 
 function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
-  const nama = item.barangNama ?? item.barangMentah ?? 'Barang belum disebut'
+  const nama = namaItem(item)
   const uang = uangItem(item, barang)
   const beda = satuanBeda(item, barang)
   const alasan = alasanItem(item, barang).join('; ')
@@ -46,8 +46,8 @@ function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
             <option value="terjual">Barang Keluar</option>
           </select>
         ) : null}
-        {!terkunci && (!item.barangId || item.perluKonfirmasi) ? (
-          <button type="button" className="br-tombol br-tombol-krem" onClick={onPilihBarang}>
+        {!terkunci ? (
+          <button type="button" className="br-tombol br-tombol-krem" onClick={() => onPilihBarang(item)}>
             {item.barangId ? 'Ganti Item' : 'Pilih Barang'}
           </button>
         ) : null}
@@ -122,9 +122,9 @@ export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHap
         <button
           type="button"
           className="br-tombol br-tombol-gelap"
-          disabled={Boolean(alasan) || mengirim}
+          aria-disabled={alasan || mengirim ? 'true' : undefined}
           aria-describedby={alasan ? 'br-hasil-alasan' : undefined}
-          onClick={onKonfirmasi}
+          onClick={alasan || mengirim ? undefined : onKonfirmasi}
         >
           Konfirmasi Transaksi
         </button>

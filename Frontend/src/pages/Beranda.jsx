@@ -4,14 +4,16 @@ import KartuAntrean from '../components/beranda/KartuAntrean.jsx'
 import KartuHasil from '../components/beranda/KartuHasil.jsx'
 import { KartuMengolah, KartuRingkasan } from '../components/beranda/KartuHariIni.jsx'
 import KartuMikrofon from '../components/beranda/KartuMikrofon.jsx'
+import GantiItem from '../components/detail/GantiItem.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
 import * as api from '../lib/apiSowara.js'
 import { drafStore, teksStore } from '../lib/drafStore.js'
 import { buatId } from '../lib/format.js'
 import { AWAL, BATAS_DIAM_MS, kartuMesin, tampilanKartu } from '../lib/kartuMesin.js'
 import { kirim } from '../lib/pengirim.js'
+import { bacaTanda, simpanPilihan } from '../lib/pilihBarang.js'
 import { gerakDikurangi } from '../lib/ringan.js'
-import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
+import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, terapkanBarang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
 import { umumkan, useOnline } from '../lib/useStatus.js'
 import { useStore } from '../store/buatStore.js'
 import { warungStore } from '../store/index.js'
@@ -43,6 +45,7 @@ export default function Beranda() {
   const [pesanAntrean, setPesanAntrean] = useState('')
   const [sibukBaris, setSibukBaris] = useState(null)
   const [hapus, setHapus] = useState(false)
+  const [ganti, setGanti] = useState(null)
   const [sentuhan, setSentuhan] = useState(0)
   const urutan = useRef(0)
   const antreanRef = useRef(null)
@@ -89,10 +92,10 @@ export default function Beranda() {
   const tampilan = tampilanKartu({ ...kartu, sibuk: kartu.sibuk || rekam.status === 'mengirim' })
 
   useEffect(() => {
-    if (tampilan !== 'hasil' || hapus) return undefined
+    if (tampilan !== 'hasil' || hapus || ganti) return undefined
     const jeda = setTimeout(() => kerjakan({ tipe: 'tutup' }), BATAS_DIAM_MS)
     return () => clearTimeout(jeda)
-  }, [tampilan, hapus, sentuhan, kartu.hasil?.kelompokId])
+  }, [tampilan, hapus, ganti, sentuhan, kartu.hasil?.kelompokId])
 
   async function proses(teks) {
     setGalatMik('')
@@ -194,6 +197,19 @@ export default function Beranda() {
     muat()
   }
 
+  async function pilihBarang(barang) {
+    const { kelompokId } = kartu.hasil
+    const baris = await simpanPilihan(kelompokId, ganti, barang)
+    ubahHasil(kelompokId, (h) => ({
+      ...h,
+      items: h.items.map((i) => (i.uid === ganti.uid ? { ...i, ...terapkanBarang(i, barang), alasanServer: baris?.alasan ?? null } : i)),
+    }))
+    if (!ganti.id) await kirimKelompok(kelompokId)
+    await muat()
+    setGanti(null)
+    umumkan(`Barang diganti ke ${barang.nama}.`)
+  }
+
   function tekanMik() {
     if (rekam.status === 'merekam') {
       rekam.stop()
@@ -213,7 +229,7 @@ export default function Beranda() {
   else if (tampilan === 'mengolah') keadaanMik = 'tunggu'
   else if (!online) keadaanMik = 'offline'
 
-  const grup = susunAntrean(data.antrean, draf, data.kelompok, data.barang)
+  const grup = susunAntrean(data.antrean, draf, data.kelompok, data.barang, bacaTanda())
   const sentuh = () => setSentuhan((n) => n + 1)
 
   return (
@@ -263,7 +279,7 @@ export default function Beranda() {
                 onTutup={tutup}
                 onHapus={() => setHapus(true)}
                 onJenis={pilihJenis}
-                onPilihBarang={() => umumkan('Ganti Item belum tersedia di versi ini.')}
+                onPilihBarang={setGanti}
               />
             ) : null}
           </div>
@@ -276,8 +292,12 @@ export default function Beranda() {
         siap={data.siap}
         sibuk={sibukBaris}
         pesan={pesanAntrean}
+        galat={data.galat}
+        onUlang={muat}
         onKonfirmasi={(g) => konfirmasi(g.kelompokId, g.ids)}
       />
+
+      <GantiItem item={ganti} onTutup={() => setGanti(null)} onPilih={pilihBarang} />
 
       <Dialog
         terbuka={hapus}
