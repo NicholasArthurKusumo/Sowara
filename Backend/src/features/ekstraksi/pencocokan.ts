@@ -68,3 +68,16 @@ export const cocokkanNama = <T>(
 
    return { status: 'cocok', barang: pertama.barang };
 };
+
+export const cocokkanKata = <T extends { nama: string }>(
+   nama: string,
+   daftar: T[],
+): T[] => {
+   const kata = rapikan(nama).split(' ').filter(Boolean);
+   if (!kata.length) return [];
+
+   return daftar.filter((barang) => {
+      const milik = new Set(rapikan(barang.nama).split(' '));
+      return kata.every((k) => milik.has(k));
+   });
+};

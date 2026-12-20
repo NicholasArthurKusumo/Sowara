@@ -5,6 +5,7 @@ import {
    type ItemEkstrak,
 } from '@/features/ekstraksi/ekstraksiSchema.js';
 import {
+   cocokkanKata,
    cocokkanNama,
    type Kandidat,
 } from '@/features/ekstraksi/pencocokan.js';
@@ -90,7 +91,19 @@ const lengkapi = (
       else if (hasil.status === 'ambigu') {
          const [a, b] = hasil.barang;
          alasan.push(`nama barang ambigu: "${a.nama}" atau "${b.nama}"`);
-      } else alasan.push('barang tidak ditemukan di katalog');
+      } else {
+         const semua = cocokkanKata(
+            item.barang,
+            kandidat.map((k) => k.barang),
+         );
+         if (semua.length === 1) {
+            barang = semua[0];
+            alasan.push(`dicocokkan sebagian dengan '${barang.nama}'`);
+         } else if (semua.length > 1) {
+            const nama = semua.map((b) => b.nama).join(', ');
+            alasan.push(`lebih dari satu barang cocok: ${nama}`);
+         } else alasan.push('barang tidak ditemukan di katalog');
+      }
    } else if (item.jenis !== 'batal') {
       alasan.push('nama barang tidak disebut');
    }
