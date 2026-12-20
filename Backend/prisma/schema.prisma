@@ -28,6 +28,7 @@ model Barang {
   nama         String
   satuanDasar  String           @default("bungkus") @map("satuan_dasar")
   hargaJual    Int              @default(0) @map("harga_jual")
+  hargaBeli    Int?             @map("harga_beli")
   dibuatPada   DateTime         @default(dbgenerated("(now() AT TIME ZONE 'Asia/Jakarta')")) @map("dibuat_pada") @db.Timestamp(6)
   konversi     KonversiSatuan[]
   riwayatHarga RiwayatHarga[]
@@ -67,7 +68,7 @@ model Transaksi {
   satuan       String?
   jumlahDasar  Decimal         @default(0) @map("jumlah_dasar") @db.Decimal(12, 3)
   hargaSatuan  Int             @default(0) @map("harga_satuan")
-  total        Int             @default(0)
+  total        Int?            @default(0)
   bonus        Decimal         @default(0) @db.Decimal(12, 3)
   target       String?
   status       StatusTransaksi @default(tersimpan)
@@ -80,9 +81,11 @@ model Transaksi {
   @@index([waktu], map: "idx_transaksi_waktu")
   @@index([barangId, jenis, status], map: "idx_transaksi_barang")
   @@index([status, tanggal], map: "idx_transaksi_status")
+  @@index([kelompokId], map: "idx_transaksi_kelompok")
   @@map("transaksi")
   merekId   String? @map("merek_id")
   merekNama String? @map("merek_nama")
+  kelompokId String? @map("kelompok_id")
 }
 
 view StokBarang {

@@ -12,11 +12,12 @@ const denganBarang = { barang: { include: { konversi: true } } } as const;
 const antre = { status: 'belum_dikonfirmasi' } as const;
 
 const buatStore = (db: Prisma.TransactionClient) => ({
-   antrean: (filter: { ids?: number[]; tanggal?: Date }) =>
+   antrean: (filter: { ids?: number[]; kelompokId?: string; tanggal?: Date }) =>
       db.transaksi.findMany({
          where: {
             ...antre,
             ...(filter.ids ? { id: { in: filter.ids } } : {}),
+            ...(filter.kelompokId ? { kelompokId: filter.kelompokId } : {}),
             ...(filter.tanggal ? { tanggal: filter.tanggal } : {}),
          },
          include: denganBarang,
@@ -112,6 +113,13 @@ export const antreanRepository = {
    hapus: async (id: number) => {
       const { count } = await prisma.transaksi.deleteMany({
          where: { id, ...antre },
+      });
+      return count;
+   },
+
+   hapusKelompok: async (kelompokId: string) => {
+      const { count } = await prisma.transaksi.deleteMany({
+         where: { kelompokId, ...antre },
       });
       return count;
    },

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import {
    idSchema,
+   kelompokSchema,
    konfirmasiSchema,
    tambahSchema,
    ubahSchema,
@@ -8,14 +9,17 @@ import {
 import {
    daftarAntrean,
    hapusAntrean,
+   hapusKelompokAntrean,
    konfirmasiAntrean,
    tambahAntrean,
    ubahAntrean,
 } from '@/features/antrean/antreanService.js';
 
 export const tambah = async (req: Request, res: Response) => {
-   const { transaksi } = tambahSchema.parse(req.body);
-   res.status(201).json({ data: await tambahAntrean(transaksi) });
+   const { transaksi, kelompokId } = tambahSchema.parse(req.body);
+   res.status(201).json({
+      data: await tambahAntrean(transaksi, kelompokId),
+   });
 };
 
 export const daftar = async (_req: Request, res: Response) => {
@@ -31,6 +35,12 @@ export const ubah = async (req: Request, res: Response) => {
 export const hapus = async (req: Request, res: Response) => {
    const { id } = idSchema.parse(req.params);
    await hapusAntrean(id);
+   res.status(204).end();
+};
+
+export const hapusKelompok = async (req: Request, res: Response) => {
+   const { kelompokId } = kelompokSchema.parse(req.params);
+   await hapusKelompokAntrean(kelompokId);
    res.status(204).end();
 };
 
