@@ -1,7 +1,7 @@
 import { adaGagalTulis, setelGagalTulis } from '../store/buatStore.js'
 
 export const PESAN_GALAT = 'Terjadi masalah. Coba lagi.'
-export const PESAN_OFFLINE = 'Kamu sedang offline. Data tersimpan di perangkat ini.'
+export const PESAN_OFFLINE = 'Kamu sedang offline. Data yang sudah kamu isi tetap tersimpan.'
 export const PESAN_KOSONG_DAFTAR = 'Belum ada barang terdaftar. Pilih barang dari daftar.'
 export const PESAN_TAK_DITEMUKAN = 'Barang tidak ditemukan. Coba kata lain.'
 export const PESAN_SUKSES_BARANG = 'Barang berhasil didaftarkan.'

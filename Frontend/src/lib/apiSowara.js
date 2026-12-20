@@ -1,0 +1,44 @@
+const BATAS_MS = 20000
+const BATAS_EKSTRAKSI_MS = 35000
+
+async function minta(jalur, { method = 'GET', badan, batas = BATAS_MS } = {}) {
+  let respons
+  try {
+    respons = await fetch(`/api${jalur}`, {
+      method,
+      headers: badan === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: badan === undefined ? undefined : JSON.stringify(badan),
+      signal: AbortSignal.timeout(batas),
+    })
+  } catch {
+    throw new Error('Server tidak bisa dihubungi. Cek koneksi, lalu coba lagi.')
+  }
+  if (respons.status === 204) return null
+  const data = await respons.json().catch(() => null)
+  if (!respons.ok || !data) {
+    throw new Error(data?.msg ?? 'Server sedang bermasalah. Coba lagi.')
+  }
+  return data
+}
+
+export const ekstraksi = async (teks) =>
+  (await minta('/ekstraksi', { method: 'POST', badan: { teks }, batas: BATAS_EKSTRAKSI_MS })).data
+
+export const daftarBarang = async () => (await minta('/barang')).data
+
+export const daftarAntrean = async () => (await minta('/antrean')).data
+
+export const tambahAntrean = async (kelompokId, transaksi) =>
+  (await minta('/antrean', { method: 'POST', badan: { kelompokId, transaksi } })).data
+
+export const konfirmasiAntrean = async (badan) =>
+  (await minta('/antrean/konfirmasi', { method: 'POST', badan })).data
+
+export const hapusKelompok = (kelompokId) =>
+  minta(`/antrean/kelompok/${encodeURIComponent(kelompokId)}`, { method: 'DELETE' })
+
+export const hapusBaris = (id) => minta(`/antrean/${id}`, { method: 'DELETE' })
+
+export const ringkasanHari = async (tanggal) => (await minta(`/penjualan/ringkasan?tanggal=${tanggal}`)).data
+
+export const transaksiHarian = (tanggal) => minta(`/transaksi-harian?tanggal=${tanggal}`)

@@ -20,6 +20,7 @@ const Barang = lazy(() => import('./pages/Barang.jsx'))
 const Analisa = lazy(() => import('./pages/Analisa.jsx'))
 const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 const DataWarung = lazy(() => import('./pages/DataWarung.jsx'))
+const Sementara = lazy(() => import('./pages/Sementara.jsx'))
 
 const RUTE = {
   '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
@@ -28,12 +29,15 @@ const RUTE = {
   '/daftar': { akses: 'tamu', polos: true, tahap: 1, judul: 'Daftar di Sowara', deskripsi: 'Buat akun Sowara untuk mencatat stok dan penjualan warungmu lewat suara.', tampil: () => <Daftar /> },
   '/onboarding/warung': { akses: 'masuk', polos: true, tahap: 2, judul: 'Data warung | Sowara', deskripsi: 'Isi nama dan lokasi warungmu.', tampil: () => <OnboardingWarung /> },
   '/onboarding/barang': { akses: 'masuk', polos: true, judul: 'Barang warung | Sowara', deskripsi: 'Pilih barang yang dijual di warungmu.', tampil: () => <OnboardingBarang /> },
-  '/beranda': { akses: 'app', judul: 'Catat transaksi | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat penjualan hari ini.', tampil: () => <Beranda /> },
+  '/beranda': { akses: 'app', judul: 'Beranda | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat transaksi hari ini.', tanpaLatar: true, tampil: () => <Beranda /> },
+  '/detail-harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi hari ini.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Harian" /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Analisa /> },
   '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tanpaLatar: true, tampil: () => <Pengaturan /> },
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
+
+const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Transaksi" /> }
 
 const TAK_ADA = { akses: 'publik', hero: true, judul: 'Halaman tidak ditemukan | Sowara', deskripsi: 'Halaman yang kamu cari tidak ada.', tampil: () => <Kosong judul="Halaman tidak ditemukan" /> }
 
@@ -50,7 +54,7 @@ export default function App() {
   const rute = useRute()
   const sesi = useStore(sesiStore)
   const warung = useStore(warungStore)
-  const definisi = RUTE[rute]
+  const definisi = RUTE[rute] ?? (rute.startsWith('/transaksi/') ? RUTE_TRANSAKSI : undefined)
   const tujuan = tentukanTujuan(rute, definisi, sesi, warung)
   const aktif = tujuan || !definisi ? null : definisi
 

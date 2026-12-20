@@ -1,209 +1,303 @@
-import { useEffect, useRef, useState } from 'react'
-import { useStagger } from '../lib/useStatus.js'
-import PanelMikrofon from '../components/beranda/PanelMikrofon.jsx'
-import DaftarAntrean from '../components/beranda/DaftarAntrean.jsx'
-import PenjualanHariIni from '../components/beranda/PenjualanHariIni.jsx'
-import DialogAturBarang from '../components/DialogAturBarang.jsx'
-import DialogKelolaBarang from '../components/barang/DialogKelolaBarang.jsx'
-import { terapkanKelola, useDaftarBarang } from '../services/barang.js'
-import Tombol from '../components/ui/Tombol.jsx'
-import { useRecorder } from '../useRecorder.js'
-import { ekstrak } from '../services/ekstraksi.js'
-import {
-  aturCatatan,
-  butuhPengaturan,
-  cocokkanUlang,
-  hapus,
-  konfirmasi,
-  konfirmasiSemuaJelas,
-  pilihKandidat,
-  pulihkan,
-  tambahDariEkstraksi,
-} from '../services/antrean.js'
-import { antreanStore, penjualanStore, warungStore } from '../store/index.js'
-import { tampilkan, tutup } from '../store/notifikasi.js'
-import { awalHari } from '../lib/format.js'
+import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import Chip from '../components/beranda/Chip.jsx'
+import KartuAntrean from '../components/beranda/KartuAntrean.jsx'
+import KartuHasil from '../components/beranda/KartuHasil.jsx'
+import { KartuMengolah, KartuRingkasan } from '../components/beranda/KartuHariIni.jsx'
+import KartuMikrofon from '../components/beranda/KartuMikrofon.jsx'
+import Dialog from '../components/ui/Dialog.jsx'
+import * as api from '../lib/apiSowara.js'
+import { drafStore } from '../lib/drafStore.js'
+import { buatId } from '../lib/format.js'
+import { AWAL, BATAS_DIAM_MS, kartuMesin, tampilanKartu } from '../lib/kartuMesin.js'
+import { buatPengirim } from '../lib/kirimDraf.js'
+import { gerakDikurangi } from '../lib/ringan.js'
+import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
+import { umumkan, useOnline } from '../lib/useStatus.js'
 import { useStore } from '../store/buatStore.js'
+import { warungStore } from '../store/index.js'
+import { transcribe } from '../transcribe.js'
+import { useRecorder } from '../useRecorder.js'
 
-const PAKSA = {
-  mendengarkan: 'mendengarkan',
-  memuat: 'memuat',
-  'tidak-jelas': 'tidak_jelas',
-  izin: 'izin',
+const kirim = buatPengirim(drafStore, api.tambahAntrean)
+
+const DATA_AWAL = { barang: [], antrean: [], kelompok: [], ringkasan: null, siap: false, galat: '' }
+
+async function ambilData() {
+  const hariIni = tanggalWib()
+  const [barang, antrean, ringkasan] = await Promise.all([
+    api.daftarBarang(),
+    api.daftarAntrean(),
+    api.ringkasanHari(hariIni),
+  ])
+  const tanggal = [...new Set([hariIni, ...antrean.map((b) => b.waktu.slice(0, 10))])]
+  const harian = await Promise.all(tanggal.map(api.transaksiHarian))
+  return { barang, antrean, ringkasan, kelompok: harian.flatMap((h) => h.kelompok), siap: true, galat: '' }
 }
-
-function bacaPaksa() {
-  if (!import.meta.env.DEV) return null
-  const nama = new URLSearchParams(window.location.search).get('state')
-  return PAKSA[nama] ?? null
-}
-
-const URUTAN = ':scope > .beranda-atas > *, :scope > :not(.beranda-atas):not(dialog)'
 
 export default function Beranda() {
-  const akar = useRef(null)
-  useStagger(akar, URUTAN, 'layar')
   const warung = useStore(warungStore)
-  const antrean = useStore(antreanStore)
-  const daftarBarang = useDaftarBarang()
-  const penjualan = useStore(penjualanStore)
-  const rekam = useRecorder()
-  const [fase, setFase] = useState('diam')
-  const [galatProses, setGalatProses] = useState('')
-  const [paksa, setPaksa] = useState(bacaPaksa)
-  const [sunting, setSunting] = useState(null)
-  const [kelola, setKelola] = useState(null)
+  const online = useOnline()
+  const rekam = useRecorder({ berhentiSaatDiam: false })
+  const draf = useSyncExternalStore(drafStore.langganan, drafStore.ambil)
+  const [kartu, kerjakan] = useReducer(kartuMesin, AWAL)
+  const [data, setData] = useState(DATA_AWAL)
+  const [galatMik, setGalatMik] = useState('')
+  const [pesanAntrean, setPesanAntrean] = useState('')
+  const [sibukBaris, setSibukBaris] = useState(null)
+  const [hapus, setHapus] = useState(false)
+  const [sentuhan, setSentuhan] = useState(0)
+  const urutan = useRef(0)
+  const antreanRef = useRef(null)
+
+  const muat = useCallback(async () => {
+    const nomor = ++urutan.current
+    try {
+      const baru = await ambilData()
+      if (nomor === urutan.current) setData(baru)
+    } catch (galat) {
+      if (nomor === urutan.current) setData((lama) => ({ ...lama, galat: galat.message }))
+    }
+  }, [])
+
+  const ubahHasil = useCallback((kelompokId, ubah) => kerjakan({ tipe: 'ubah', kelompokId, ubah }), [])
+
+  const kirimKelompok = useCallback(
+    async (kelompokId) => {
+      ubahHasil(kelompokId, (h) => ({ ...h, mengirim: true, pesan: '' }))
+      try {
+        const terkirim = await kirim(kelompokId)
+        ubahHasil(kelompokId, (h) => ({
+          ...h,
+          mengirim: false,
+          items: h.items.map((item) => {
+            const cocok = terkirim.find((t) => t.uid === item.uid)
+            return cocok ? { ...item, id: cocok.baris.id, alasanServer: cocok.baris.alasan } : item
+          }),
+        }))
+        return true
+      } catch (galat) {
+        ubahHasil(kelompokId, (h) => ({ ...h, mengirim: false, pesan: `Belum masuk antrean. ${galat.message}` }))
+        return false
+      }
+    },
+    [ubahHasil],
+  )
 
   useEffect(() => {
-    if (!rekam.result) return undefined
-    let batal = false
-    const teks = rekam.result.text
-    setFase('memuat')
-    ekstrak(teks)
-      .then((hasil) => {
-        if (batal) return
-        if (hasil.status === 'tidak_ada_transaksi') {
-          setFase('tidak_jelas')
-          return
-        }
-        const ringkas = tambahDariEkstraksi(hasil, teks)
-        if (ringkas.dibuat === 0 && ringkas.dibatalkan === 0) {
-          setFase('tidak_jelas')
-          return
-        }
-        if (ringkas.dibuat === 0) {
-          tampilkan({ judul: 'Catatan dibatalkan.', durasi: 5000 })
-        }
-        setFase('diam')
-      })
-      .catch(() => {
-        if (batal) return
-        setGalatProses('Catatan belum bisa dibuat dari suara ini. Coba lagi sebentar.')
-        setFase('lainnya')
-      })
-    return () => {
-      batal = true
+    if (!online) return
+    Promise.all(Object.keys(drafStore.ambil()).map(kirimKelompok)).then(muat)
+  }, [online, muat, kirimKelompok])
+
+  const tampilan = tampilanKartu({ ...kartu, sibuk: kartu.sibuk || rekam.status === 'mengirim' })
+
+  useEffect(() => {
+    if (tampilan !== 'hasil' || hapus) return undefined
+    const jeda = setTimeout(() => kerjakan({ tipe: 'tutup' }), BATAS_DIAM_MS)
+    return () => clearTimeout(jeda)
+  }, [tampilan, hapus, sentuhan, kartu.hasil?.kelompokId])
+
+  async function proses(teks) {
+    setGalatMik('')
+    kerjakan({ tipe: 'olah' })
+    try {
+      const hasil = await api.ekstraksi(teks)
+      const items = siapkanItem(hasil.transaksi)
+      if (!items.length) {
+        setGalatMik(
+          hasil.transaksi.length
+            ? 'Tidak ada yang perlu dicatat.'
+            : 'Tidak ada transaksi yang terdengar. Coba ucapkan lagi.',
+        )
+        kerjakan({ tipe: 'gagal' })
+        return
+      }
+      const kelompokId = globalThis.crypto?.randomUUID?.() ?? buatId('k')
+      drafStore.simpan({ kelompokId, teks, waktu: waktuWib(), items })
+      kerjakan({ tipe: 'hasil', hasil: { kelompokId, teks, items, terkonfirmasi: false, mengirim: false, pesan: '' } })
+      await kirimKelompok(kelompokId)
+      await muat()
+    } catch (galat) {
+      setGalatMik(galat.message)
+      kerjakan({ tipe: 'gagal' })
     }
+  }
+
+  const prosesRekaman = useRef(proses)
+  useEffect(() => {
+    prosesRekaman.current = proses
+  })
+
+  useEffect(() => {
+    if (rekam.result) prosesRekaman.current(rekam.result.text)
   }, [rekam.result])
 
-  let keadaan = 'siap'
-  if (rekam.status === 'merekam') keadaan = 'mendengarkan'
-  else if (rekam.status === 'meminta') keadaan = 'meminta'
-  else if (rekam.status === 'mengirim' || fase === 'memuat') keadaan = 'memuat'
-  else if (rekam.errorKind === 'izin') keadaan = 'izin'
-  else if (rekam.errorKind === 'tidak_jelas' || fase === 'tidak_jelas') keadaan = 'tidak_jelas'
-  else if (rekam.errorKind === 'lainnya' || fase === 'lainnya') keadaan = 'lainnya'
-  if (paksa) keadaan = paksa
+  async function prosesBerkas(berkas) {
+    setGalatMik('')
+    kerjakan({ tipe: 'olah' })
+    try {
+      const jawaban = await transcribe(berkas)
+      if (!jawaban.text?.trim()) throw new Error('Tidak ada kata yang terdengar jelas dari rekaman itu.')
+      await proses(jawaban.text)
+    } catch (galat) {
+      setGalatMik(galat.message)
+      kerjakan({ tipe: 'gagal' })
+    }
+  }
 
-  function mulai() {
-    setPaksa(null)
-    setFase('diam')
-    setGalatProses('')
+  async function konfirmasi(kelompokId, ids) {
+    setSibukBaris(kelompokId ?? `id-${ids[0]}`)
+    setPesanAntrean('')
+    try {
+      if (kelompokId) await kirim(kelompokId)
+      const jawaban = await api.konfirmasiAntrean(kelompokId ? { kelompokId } : { ids })
+      if (jawaban.dilewati.length) {
+        const alasan = `Sebagian belum bisa dikonfirmasi: ${[...new Set(jawaban.dilewati.map((d) => d.alasan))].join('; ')}`
+        setPesanAntrean(alasan)
+        ubahHasil(kelompokId, (h) => ({ ...h, pesan: alasan }))
+      } else {
+        umumkan('Transaksi sudah tercatat.')
+        ubahHasil(kelompokId, (h) => ({ ...h, terkonfirmasi: true, pesan: '' }))
+      }
+    } catch (galat) {
+      setPesanAntrean(galat.message)
+      ubahHasil(kelompokId, (h) => ({ ...h, pesan: galat.message }))
+    }
+    await muat()
+    setSibukBaris(null)
+  }
+
+  async function tutup() {
+    const { kelompokId } = kartu.hasil
+    const perluKirim = (drafStore.ambil()[kelompokId]?.items ?? []).some(bisaDikirim)
+    if (perluKirim && !(await kirimKelompok(kelompokId))) return
+    kerjakan({ tipe: 'tutup' })
+    muat()
+  }
+
+  async function hapusHasil() {
+    const { kelompokId, items } = kartu.hasil
+    setHapus(false)
+    try {
+      if (items.some((i) => i.id)) await api.hapusKelompok(kelompokId)
+      drafStore.buang(kelompokId)
+      kerjakan({ tipe: 'tutup' })
+    } catch (galat) {
+      ubahHasil(kelompokId, (h) => ({ ...h, pesan: galat.message }))
+    }
+    muat()
+  }
+
+  async function pilihJenis(uid, jenis) {
+    const { kelompokId } = kartu.hasil
+    drafStore.ubahItem(kelompokId, uid, { jenis })
+    ubahHasil(kelompokId, (h) => ({ ...h, items: h.items.map((i) => (i.uid === uid ? { ...i, jenis } : i)) }))
+    await kirimKelompok(kelompokId)
+    muat()
+  }
+
+  function tekanMik() {
+    if (rekam.status === 'merekam') {
+      rekam.stop()
+      return
+    }
+    setGalatMik('')
     rekam.start()
   }
 
-  function batalkan() {
-    setPaksa(null)
-    rekam.batal()
+  function keAntrean() {
+    antreanRef.current.scrollIntoView({ behavior: gerakDikurangi() ? 'auto' : 'smooth', block: 'start' })
+    antreanRef.current.focus({ preventScroll: true })
   }
 
-  function selesai() {
-    if (paksa) {
-      setPaksa(null)
-      return
-    }
-    rekam.stop()
-  }
+  let keadaanMik = 'siap'
+  if (rekam.status === 'merekam') keadaanMik = 'merekam'
+  else if (tampilan === 'mengolah') keadaanMik = 'tunggu'
+  else if (!online) keadaanMik = 'offline'
 
-  const mulaiHari = awalHari()
-  const jumlahJelas = antrean.filter(
-    (c) => c.dibuat >= mulaiHari && !c.ragu && !butuhPengaturan(c),
-  ).length
-
-  function konfirmasiSatu(catatan) {
-    if (butuhPengaturan(catatan)) {
-      setSunting(catatan)
-      return
-    }
-    const pesan = konfirmasi(catatan.id)
-    if (pesan) tampilkan({ judul: pesan, durasi: 5000 })
-  }
-
-  function konfirmasiBanyak() {
-    const n = konfirmasiSemuaJelas()
-    if (n > 0) tampilkan({ judul: `${n} catatan sudah tercatat.`, durasi: 5000 })
-  }
-
-  function hapusSatu(catatan) {
-    const dihapus = hapus(catatan.id)
-    tampilkan({
-      nada: 'netral',
-      ikon: 'hapus',
-      judul: 'Catatan sudah dihapus.',
-      aksi: (
-        <Tombol
-          varian="sekunder"
-          onClick={() => {
-            pulihkan(dihapus)
-            tutup()
-          }}
-        >
-          Batalkan
-        </Tombol>
-      ),
-      durasi: 6000,
-    })
-  }
+  const grup = susunAntrean(data.antrean, draf, data.kelompok, data.barang)
+  const sentuh = () => setSentuhan((n) => n + 1)
 
   return (
-    <div className="beranda" ref={akar}>
-      <div className="beranda-atas">
-        <PanelMikrofon
-          keadaan={keadaan}
-          namaWarung={warung.nama}
-          analyser={rekam.analyser}
-          pesanGalat={galatProses || rekam.error}
-          onMulai={mulai}
-          onSelesai={selesai}
-          onBatal={batalkan}
-          onCobaLagi={mulai}
-        />
-        <DaftarAntrean
-          antrean={antrean}
-          daftarBarang={daftarBarang}
-          jumlahJelas={jumlahJelas}
-          onKonfirmasi={konfirmasiSatu}
-          onKonfirmasiSemua={konfirmasiBanyak}
-          onUbah={setSunting}
-          onHapus={hapusSatu}
-          onPilihKandidat={pilihKandidat}
-          onTambahKeDaftar={(catatan, ids) => setKelola({ catatanId: catatan.id, ids })}
-        />
-      </div>
-      <PenjualanHariIni penjualan={penjualan} />
+    <div className="br" data-gerak={gerakDikurangi() ? undefined : ''}>
+      <header className="br-kepala">
+        <h1>
+          Hai <span>Juragan</span>
+        </h1>
+        <p>
+          <img src="/assets/beranda/toko.svg" alt="Toko" />
+          {warung.nama}
+        </p>
+        <p>
+          <img src="/assets/beranda/kalender-kepala.svg" alt="Tanggal" />
+          {tanggalPanjang(waktuWib())}
+        </p>
+      </header>
 
-      <DialogAturBarang
-        key={sunting?.id ?? 'tutup'}
-        terbuka={sunting !== null}
-        onTutup={() => setSunting(null)}
-        awal={sunting ?? {}}
-        onSimpan={(data) => {
-          if (sunting) aturCatatan(sunting.id, data)
-          setSunting(null)
-        }}
-      />
-      {kelola ? (
-        <DialogKelolaBarang
-          barangAda={daftarBarang.map((b) => b.id)}
-          awalDicentang={[...daftarBarang.map((b) => b.id), ...kelola.ids]}
-          onBatal={() => setKelola(null)}
-          onSimpan={(ids) => {
-            terapkanKelola(ids)
-            cocokkanUlang(kelola.catatanId)
-            setKelola(null)
-          }}
+      <div className="br-atas">
+        <KartuMikrofon
+          keadaan={keadaanMik}
+          meminta={rekam.status === 'meminta'}
+          galat={galatMik || rekam.error}
+          onTekan={tekanMik}
+          onTeks={proses}
+          onBerkas={prosesBerkas}
         />
-      ) : null}
+        <div className="br-kanan" data-chip={data.siap || undefined}>
+          {data.siap ? (
+            <Chip habis={data.barang.some((b) => b.stok <= 0)} belum={grup.length} onSekarang={keAntrean} />
+          ) : null}
+          <div
+            className="br-varian"
+            key={tampilan === 'hasil' ? kartu.hasil.kelompokId : tampilan}
+            onPointerDown={sentuh}
+            onKeyDown={sentuh}
+          >
+            {tampilan === 'mengolah' ? <KartuMengolah /> : null}
+            {tampilan === 'ringkasan' ? (
+              <KartuRingkasan ringkasan={data.ringkasan} galat={data.galat} onUlang={muat} />
+            ) : null}
+            {tampilan === 'hasil' ? (
+              <KartuHasil
+                hasil={kartu.hasil}
+                barang={data.barang}
+                onKonfirmasi={() => konfirmasi(kartu.hasil.kelompokId)}
+                onTutup={tutup}
+                onHapus={() => setHapus(true)}
+                onJenis={pilihJenis}
+                onPilihBarang={() => umumkan('Ganti Item belum tersedia di versi ini.')}
+              />
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      <KartuAntrean
+        ref={antreanRef}
+        grup={grup}
+        siap={data.siap}
+        sibuk={sibukBaris}
+        pesan={pesanAntrean}
+        onKonfirmasi={(g) => konfirmasi(g.kelompokId, g.ids)}
+      />
+
+      <Dialog
+        terbuka={hapus}
+        onTutup={() => setHapus(false)}
+        judul="Hapus transaksi ini?"
+        kelas="br-dialog"
+        kaki={
+          <>
+            <button type="button" className="br-tombol br-tombol-krem" data-fokus onClick={() => setHapus(false)}>
+              Batal
+            </button>
+            <button type="button" className="br-tombol br-tombol-pink" onClick={hapusHasil}>
+              Ya, hapus
+            </button>
+          </>
+        }
+      >
+        <p>Semua barang dari ucapan ini akan dibuang dari antrean.</p>
+      </Dialog>
     </div>
   )
 }

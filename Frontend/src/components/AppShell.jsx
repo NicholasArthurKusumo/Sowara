@@ -5,7 +5,7 @@ import { keluar } from '../services/auth.js'
 import { useNotifikasi } from '../store/notifikasi.js'
 
 const MENU = [
-  { ke: '/beranda', ikon: 'mikrofon', penuh: 'Catat Transaksi', pendek: 'Catat' },
+  { ke: '/beranda', ikon: 'mikrofon', penuh: 'Beranda', pendek: 'Beranda' },
   { ke: '/barang', ikon: 'menu-barang', penuh: 'Daftar Barang', pendek: 'Barang' },
   { ke: '/analisa', ikon: 'menu-analisa', penuh: 'Analisa Penjualan', pendek: 'Analisa' },
   { ke: '/pengaturan', ikon: 'menu-atur', penuh: 'Pengaturan', pendek: 'Atur' },
@@ -21,6 +21,12 @@ function Notifikasi() {
       </Pita>
     </div>
   )
+}
+
+function latar(rute) {
+  if (rute.startsWith('/pengaturan')) return 'krem'
+  const kisi = rute === '/beranda' || rute === '/detail-harian' || rute.startsWith('/transaksi/')
+  return kisi ? 'kisi' : undefined
 }
 
 export default function AppShell({ children }) {
@@ -70,7 +76,7 @@ export default function AppShell({ children }) {
           <span>Keluar dari akun</span>
         </button>
       </nav>
-      <main className="isi-aplikasi" data-latar={rute.startsWith('/pengaturan') ? 'krem' : undefined}>{children}</main>
+      <main className="isi-aplikasi" data-latar={latar(rute)}>{children}</main>
       <Notifikasi />
     </>
   )
