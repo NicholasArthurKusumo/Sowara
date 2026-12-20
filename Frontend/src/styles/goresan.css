@@ -1,0 +1,110 @@
+.gr {
+  --gu: var(--u, 1px);
+  position: absolute;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gr mask path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gr-lukis var(--dur, 1s) ease-in-out var(--tunda, 0s) forwards;
+}
+
+@keyframes gr-lukis {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr mask path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+html[data-ringan] .gr mask path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+.gr-kananAtas {
+  top: calc(var(--gu) * -25);
+  right: calc(var(--gu) * -69.017);
+  width: calc(var(--gu) * 242.017);
+  height: calc(var(--gu) * 278.826);
+  transform: scaleX(-1);
+}
+
+.gr-kiriBawah {
+  top: 100%;
+  left: 0;
+  width: calc(var(--gu) * 587.715);
+  height: calc(var(--gu) * 225.49);
+  transform-origin: 0 0;
+  transform: translate(calc(var(--gu) * 385.764), calc(var(--gu) * -17.9)) matrix(-0.81915, -0.57358, -0.57358, 0.81915, 0, 0);
+}
+
+.gr-ponselAtas,
+.gr-ponselBawah {
+  display: none;
+}
+
+.au,
+.ob {
+  isolation: isolate;
+}
+
+.au > .gr,
+.ob > .gr {
+  z-index: -1;
+  display: none;
+}
+
+.cb > .gr {
+  --gu: var(--k);
+  z-index: 1;
+}
+
+@media (min-width: 1024px) {
+  .au > .gr,
+  .ob > .gr {
+    display: block;
+  }
+
+  .au {
+    overflow: clip;
+  }
+}
+
+@media (max-width: 767.98px) and (orientation: portrait) {
+  .cb > .gr {
+    --gu: var(--p);
+  }
+
+  .cb > .gr-kananAtas,
+  .cb > .gr-kiriBawah {
+    display: none;
+  }
+
+  .cb > .gr-ponselAtas {
+    top: calc(var(--gu) * -21);
+    right: 0;
+    display: block;
+    width: calc(var(--gu) * 121);
+    height: calc(var(--gu) * 261);
+    transform: scaleX(-1);
+  }
+
+  .cb > .gr-ponselBawah {
+    top: 100%;
+    left: 0;
+    display: block;
+    width: calc(var(--gu) * 341.277);
+    height: calc(var(--gu) * 99.19);
+    transform-origin: 0 0;
+    transform: translate(calc(var(--gu) * 220.451), calc(var(--gu) * -4.252)) matrix(-0.81915, -0.57358, -0.57358, 0.81915, 0, 0);
+  }
+}

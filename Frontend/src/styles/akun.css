@@ -1,0 +1,280 @@
+.latar[data-akun]::after {
+  background: rgba(11, 23, 18, 0.62);
+}
+
+.akun {
+  display: grid;
+  align-content: start;
+  gap: var(--s6);
+  min-height: 100svh;
+  padding: var(--s4) var(--s2) var(--s8);
+}
+
+.akun-kiri {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s4);
+  padding-inline: var(--s2);
+}
+
+.akun-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--s2);
+  min-height: var(--sentuh);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.akun-panggung {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+}
+
+.akun-judul {
+  display: grid;
+  font-size: min(6svh, 14vw);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.akun-judul span {
+  justify-self: center;
+}
+
+.akun-judul span:first-child {
+  justify-self: start;
+}
+
+.akun-judul span:last-child {
+  justify-self: end;
+}
+
+.akun-mic,
+.akun-mic-statis {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.akun-mic-statis {
+  left: 50%;
+  bottom: 0;
+  height: 75%;
+  aspect-ratio: 2 / 5;
+  transform: translateX(-50%);
+}
+
+.akun-mic {
+  display: none;
+}
+
+.akun-ket {
+  color: var(--text);
+}
+
+.akun-kanan {
+  display: grid;
+  align-content: center;
+}
+
+.akun-kartu {
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+  align-content: start;
+}
+
+.akun-pilihan {
+  display: grid;
+  gap: var(--s2);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--hair);
+}
+
+.akun-pilihan h2 {
+  font-size: 1.25rem;
+}
+
+.akun-alih {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--s1);
+}
+
+.indikator {
+  display: grid;
+  grid-template-columns: 3rem 3rem;
+  gap: var(--s2);
+}
+
+.indikator span {
+  height: 0.25rem;
+  border-radius: var(--radius-pil);
+  background: var(--hair);
+}
+
+.indikator span[data-isi] {
+  background: var(--gold);
+}
+
+.pilih {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  max-width: 47rem;
+  min-height: 100svh;
+  margin-inline: auto;
+  align-content: start;
+  padding: var(--s4) var(--gutter) 14rem;
+}
+
+.pilih-kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.pilih-judul {
+  font-size: clamp(2.75rem, 13vw, 7rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.pilih-daftar {
+  position: relative;
+  display: grid;
+  gap: var(--s8);
+  margin-top: calc(-1 * var(--s8));
+}
+
+.pilih-daftar section {
+  display: grid;
+  gap: var(--s3);
+}
+
+.pilih-daftar section:first-child h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pilih-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+
+.pilih-grid li,
+.pilih-grid .kartu-barang {
+  height: 100%;
+}
+
+.pilih-bawah {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(var(--s4), env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  width: min(26rem, calc(100% - 1rem));
+  transform: translateX(-50%);
+}
+
+.pilih-jumlah {
+  padding: var(--s1) var(--s4);
+  border: 1px solid var(--hair);
+  border-radius: var(--radius-pil);
+  background: var(--ink);
+  font-weight: 500;
+}
+
+.pilih-dock {
+  display: flex;
+  justify-content: center;
+  gap: var(--s2);
+  padding: var(--s2);
+  border-radius: var(--radius-pil);
+}
+
+.isian-bantuan {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.atur-foto {
+  width: 8rem;
+  justify-self: center;
+}
+
+@media (min-width: 768px) {
+  .akun {
+    padding-inline: var(--s6);
+  }
+
+  .akun-kartu {
+    padding: var(--s8);
+  }
+
+  .pilih-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .akun {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-content: stretch;
+    column-gap: var(--s6);
+    padding: var(--s8) clamp(1.25rem, 4vw, 4rem);
+  }
+
+  .akun-kiri {
+    grid-column: 1 / 8;
+    min-height: calc(100svh - 4rem);
+    padding: 0;
+  }
+
+  .akun-kanan {
+    grid-column: 8 / 13;
+  }
+
+  .akun-judul {
+    align-self: end;
+    font-size: min(12svh, 9.5vw);
+    line-height: 0.92;
+  }
+
+  .akun-ket {
+    max-width: 26rem;
+    font-size: 1.125rem;
+  }
+
+  .akun-mic {
+    display: block;
+    inset: 0 18% 0 -18%;
+  }
+
+  .akun-mic-statis {
+    height: 70%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pilih-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
