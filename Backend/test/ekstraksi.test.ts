@@ -180,7 +180,7 @@ describe('POST /api/ekstraksi', () => {
       });
    }
 
-   for (const nama of ['rokok', 'teh', 'aqua 1500ml', 'indomie']) {
+   for (const nama of ['rokok', 'teh', 'aqua 1500ml']) {
       it(`tidak mencocokkan "${nama}" yang tidak ada di katalog`, async () => {
          const hasil = await satu({ barang: nama, satuan: null });
 
@@ -201,6 +201,96 @@ describe('POST /api/ekstraksi', () => {
          assert.equal(hasil.barangId, null);
          assert.equal(hasil.perluKonfirmasi, true);
          assert.match(hasil.alasan, /ambigu/);
+      });
+   }
+
+   const NAMA_LENGKAP = [
+      barang(1, 'telur', 'butir'),
+      barang(2, 'indomie goreng'),
+      barang(3, 'indomie soto'),
+      barang(4, 'aqua 600ml', 'botol'),
+      barang(10, 'gula pasir', 'kg'),
+      barang(11, 'minyak goreng', 'liter'),
+      barang(13, 'teh botol', 'botol'),
+      barang(14, 'sabun mandi', 'batang'),
+   ];
+
+   const pakaiNamaLengkap = () => {
+      mock.method(
+         ekstraksiRepository,
+         'daftarBarang',
+         async () => NAMA_LENGKAP,
+      );
+      mock.method(ekstraksiRepository, 'daftarMerek', async () => []);
+   };
+
+   for (const [nama, barangId, barangNama, satuanDasar, sebagian] of [
+      ['gula', 10, 'gula pasir', 'kg', true],
+      ['minyak', 11, 'minyak goreng', 'liter', true],
+      ['teh', 13, 'teh botol', 'botol', true],
+      ['aqua', 4, 'aqua 600ml', 'botol', true],
+      ['sabun', 14, 'sabun mandi', 'batang', true],
+      ['indomie goreng', 2, 'indomie goreng', 'bungkus', false],
+      ['tulur', 1, 'telur', 'butir', false],
+   ] as const) {
+      it(`mencocokkan nama "${nama}" ke "${barangNama}"`, async () => {
+         pakaiNamaLengkap();
+
+         const hasil = await satu({ barang: nama, satuan: null });
+
+         assert.equal(hasil.barangId, barangId);
+         assert.equal(hasil.barangNama, barangNama);
+         assert.equal(hasil.barangMentah, nama);
+         assert.equal(hasil.satuan, satuanDasar);
+         assert.equal(hasil.satuanBawaan, true);
+         assert.equal(hasil.perluKonfirmasi, sebagian);
+         assert.equal(
+            hasil.alasan,
+            sebagian ? `dicocokkan sebagian dengan '${barangNama}'` : null,
+         );
+      });
+   }
+
+   it('mencocokkan "teh" penuh jika "teh" dan "teh botol" terdaftar', async () => {
+      mock.method(ekstraksiRepository, 'daftarBarang', async () => [
+         barang(13, 'teh botol', 'botol'),
+         barang(15, 'teh'),
+      ]);
+      mock.method(ekstraksiRepository, 'daftarMerek', async () => []);
+
+      const hasil = await satu({ barang: 'teh' });
+
+      assert.equal(hasil.barangId, 15);
+      assert.equal(hasil.barangNama, 'teh');
+      assert.equal(hasil.perluKonfirmasi, false);
+      assert.equal(hasil.alasan, null);
+   });
+
+   it('tidak memilih jika lebih dari satu barang memuat kata itu', async () => {
+      pakaiNamaLengkap();
+
+      const hasil = await satu({ barang: 'indomie', satuan: null });
+
+      assert.equal(hasil.barangId, null);
+      assert.equal(hasil.barangNama, null);
+      assert.equal(hasil.barangMentah, 'indomie');
+      assert.equal(hasil.satuan, null);
+      assert.equal(hasil.satuanBawaan, false);
+      assert.equal(hasil.perluKonfirmasi, true);
+      assert.equal(
+         hasil.alasan,
+         'lebih dari satu barang cocok: indomie goreng, indomie soto',
+      );
+   });
+
+   for (const nama of ['rokok', 'min', 'gula merah']) {
+      it(`kata "${nama}" tetap tidak ditemukan`, async () => {
+         pakaiNamaLengkap();
+
+         const hasil = await satu({ barang: nama });
+
+         assert.equal(hasil.barangId, null);
+         assert.equal(hasil.alasan, 'barang tidak ditemukan di katalog');
       });
    }
 
