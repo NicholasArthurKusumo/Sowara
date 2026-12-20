@@ -14,7 +14,7 @@ import type {
    BarisTransaksi,
 } from '@/features/antrean/antreanTypes.js';
 import { AppError } from '@/utils/appError.js';
-import { keTanggal, tanggalWib } from '@/utils/waktu.js';
+import { formatWaktu, keTanggal, tanggalWib } from '@/utils/waktu.js';
 
 export const ALASAN = {
    ambigu: 'merek ambigu',
@@ -101,9 +101,14 @@ const tampilkan = (baris: BarisTampil, hariIni: string) => ({
    perlu_perhatian: baris.alasan !== null,
    alasan: baris.alasan,
    dari_kemarin: baris.tanggal.toISOString().slice(0, 10) < hariIni,
+   waktu: formatWaktu(baris.waktu),
+   kelompokId: baris.kelompokId,
 });
 
-export const tambahAntrean = async (input: TambahInput[]) => {
+export const tambahAntrean = async (
+   input: TambahInput[],
+   kelompokId: string | null = null,
+) => {
    const daftar = await antreanRepository.daftarBarang();
    const data = input.map((item) => ({
       ...nilai({ ...item, barangId: null }, daftar),
@@ -116,6 +121,7 @@ export const tambahAntrean = async (input: TambahInput[]) => {
       bonus: item.bonus,
       target: item.target,
       catatan: item.catatan,
+      kelompokId,
    }));
    const hasil = await antreanRepository.tambah(data);
    const hariIni = tanggalWib();
@@ -172,6 +178,12 @@ export const hapusAntrean = async (id: number) => {
    if (!(await antreanRepository.hapus(id))) throw tidakAda();
 };
 
+export const hapusKelompokAntrean = async (kelompokId: string) => {
+   if (!(await antreanRepository.hapusKelompok(kelompokId))) {
+      throw tidakAda();
+   }
+};
+
 const deltaStok = (baris: BarisTransaksi, jumlahDasar: number) => {
    switch (baris.jenis) {
       case 'masuk':
@@ -184,6 +196,16 @@ const deltaStok = (baris: BarisTransaksi, jumlahDasar: number) => {
       default:
          return 0;
    }
+};
+
+const totalBaris = (
+   jenis: JenisTransaksi,
+   jumlahDasar: number,
+   harga: number | null,
+) => {
+   if (jenis === 'masuk' && harga === null) return null;
+   if (jenis !== 'masuk' && jenis !== 'terjual') return 0;
+   return Math.round(jumlahDasar * (harga ?? 0));
 };
 
 const ubahStokMerek = async (
@@ -236,14 +258,14 @@ const simpanBaris = async (
       const isi = isiSatuan(barang, satuan);
       if (isi === null) return ALASAN.satuan;
       const jumlahDasar = jumlah * isi;
+      const dibeli = sasaran.jenis === 'masuk';
+      const harga = dibeli ? barang.hargaBeli : sasaran.hargaSatuan;
       await store.ubah(sasaran.id, {
          jumlah,
          satuan,
          jumlahDasar,
-         total:
-            sasaran.jenis === 'terjual'
-               ? Math.round(jumlahDasar * sasaran.hargaSatuan)
-               : 0,
+         ...(dibeli ? { hargaSatuan: harga ?? 0 } : {}),
+         total: totalBaris(sasaran.jenis, jumlahDasar, harga),
       });
       await store.ubah(baris.id, { status: 'dibatalkan' });
       return null;
@@ -255,13 +277,13 @@ const simpanBaris = async (
    let jumlahDasar = jumlah * isi;
    if (jenis === 'ubah_jumlah') jumlahDasar -= await store.stok(barang.id);
 
+   const harga = jenis === 'masuk' ? barang.hargaBeli : barang.hargaJual;
    await store.ubah(baris.id, {
       status: 'tersimpan',
       satuan,
       jumlahDasar,
-      hargaSatuan: barang.hargaJual,
-      total:
-         jenis === 'terjual' ? Math.round(jumlahDasar * barang.hargaJual) : 0,
+      hargaSatuan: harga ?? 0,
+      total: totalBaris(jenis, jumlahDasar, harga),
    });
    await ubahStokMerek(store, baris, barang.id, jumlahDasar, tambahMerek);
    return null;
@@ -271,9 +293,15 @@ export const konfirmasiAntrean = (input: KonfirmasiInput) =>
    antreanRepository.transaksi(async (store) => {
       const tambahMerek = input.tambah_stok_merek ?? false;
       const ids = 'ids' in input ? [...new Set(input.ids)] : undefined;
+      const kelompokId = 'kelompokId' in input ? input.kelompokId : undefined;
       const baris = await store.antrean(
-         ids ? { ids } : { tanggal: keTanggal(tanggalWib()) },
+         ids
+            ? { ids }
+            : kelompokId
+              ? { kelompokId }
+              : { tanggal: keTanggal(tanggalWib()) },
       );
+      if (kelompokId && !baris.length) throw tidakAda();
       const dilewati: { id: number; alasan: string }[] = (ids ?? [])
          .filter((id) => !baris.some((b) => b.id === id))
          .map((id) => ({ id, alasan: ALASAN.antrean }));

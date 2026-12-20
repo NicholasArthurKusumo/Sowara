@@ -5,6 +5,7 @@ import antreanRoutes from '@/features/antrean/antreanRoutes.js';
 import barangRoutes from '@/features/barang/barangRoutes.js';
 import penjualanRoutes from '@/features/penjualan/penjualanRoutes.js';
 import ekstraksiRoutes from '@/features/ekstraksi/ekstraksiRoutes.js';
+import transaksiHarianRoutes from '@/features/transaksiHarian/transaksiHarianRoutes.js';
 
 const router: Router = express.Router();
 
@@ -21,5 +22,6 @@ router.use('/antrean', antreanRoutes);
 router.use('/barang', barangRoutes);
 router.use('/penjualan', penjualanRoutes);
 router.use('/ekstraksi', ekstraksiRoutes);
+router.use('/transaksi-harian', transaksiHarianRoutes);
 
 export default router;

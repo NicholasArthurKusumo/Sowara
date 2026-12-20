@@ -16,6 +16,7 @@ import type {
 } from '@/features/antrean/antreanTypes.js';
 import { barangRepository } from '@/features/barang/barangRepository.js';
 import { penjualanRepository } from '@/features/penjualan/penjualanRepository.js';
+import { transaksiHarianRepository } from '@/features/transaksiHarian/transaksiHarianRepository.js';
 import { globalErrorHandler } from '@/middleware/errorMiddleware.js';
 import routes from '@/routes/routes.js';
 import { keTanggal, tanggalWib } from '@/utils/waktu.js';
@@ -29,6 +30,7 @@ const barang = (
    nama,
    satuanDasar,
    hargaJual: 3500,
+   hargaBeli: null,
    konversi: [{ satuan: 'dus', isi: 40 }],
 });
 
@@ -54,6 +56,7 @@ const baris = (ubah: Partial<BarisTransaksi> = {}): BarisTransaksi => ({
    status: 'belum_dikonfirmasi',
    catatan: '',
    alasan: null,
+   kelompokId: null,
    tanggal: keTanggal(tanggalWib()),
    waktu: new Date('2026-01-01T10:00:00.000Z'),
    barang: DAFTAR[0],
@@ -104,10 +107,11 @@ const palsukanStore = (
    const perubahan: [number, PerubahanBaris][] = [];
    const pencarian: CariTersimpan[] = [];
    const store: AntreanStore = {
-      antrean: async ({ ids, tanggal }) =>
+      antrean: async ({ ids, kelompokId, tanggal }) =>
          antrean.filter(
             (b) =>
                (!ids || ids.includes(b.id)) &&
+               (!kelompokId || b.kelompokId === kelompokId) &&
                (!tanggal || b.tanggal.getTime() === tanggal.getTime()),
          ),
       cariTersimpan: async (cari) => {
@@ -449,6 +453,337 @@ describe('endpoint database', () => {
       const bentrok = await kirim('POST', '/barang', body);
       assert.equal(bentrok.status, 409);
       assert.equal(bentrok.json.msg, 'Nama barang sudah ada');
+   });
+
+   it('POST antrean menyimpan kelompokId ke setiap baris', async () => {
+      palsukanTambah();
+
+      const hasil = await kirim('POST', '/antrean', {
+         kelompokId: 'ucapan-1',
+         transaksi: [item(), item({ barang: 'aqua' })],
+      });
+      const tanpa = await kirim('POST', '/antrean', { transaksi: [item()] });
+
+      assert.equal(hasil.status, 201);
+      assert.deepEqual(
+         hasil.json.data.map((d: { kelompokId: string }) => d.kelompokId),
+         ['ucapan-1', 'ucapan-1'],
+      );
+      assert.equal(tanpa.json.data[0].kelompokId, null);
+   });
+
+   it('GET antrean mengembalikan kelompokId', async () => {
+      mock.method(antreanRepository, 'semua', async () => [
+         baris({ kelompokId: 'ucapan-1' }),
+      ]);
+
+      const hasil = await kirim('GET', '/antrean');
+
+      assert.equal(hasil.json.data[0].kelompokId, 'ucapan-1');
+   });
+
+   it('konfirmasi per kelompok hanya menyimpan baris kelompok itu', async () => {
+      const { perubahan } = palsukanStore([
+         baris({ id: 1, kelompokId: 'a' }),
+         baris({ id: 2, kelompokId: 'b' }),
+         baris({ id: 3, kelompokId: 'a', alasan: 'merek ambigu' }),
+         baris({ id: 4, kelompokId: 'a', tanggal: KEMARIN }),
+      ]);
+
+      const hasil = await konfirmasi({ kelompokId: 'a' });
+
+      assert.deepEqual(hasil.json.data, {
+         tersimpan: 2,
+         dilewati: [{ id: 3, alasan: 'merek ambigu' }],
+      });
+      assert.deepEqual(
+         perubahan.map(([id]) => id),
+         [1, 4],
+      );
+   });
+
+   it('konfirmasi kelompok yang tidak ada membalas 404', async () => {
+      palsukanStore([baris({ kelompokId: 'a' })]);
+
+      assert.equal((await konfirmasi({ kelompokId: 'z' })).status, 404);
+   });
+
+   it('400 untuk kelompokId yang salah', async () => {
+      const jalur: unknown[] = [
+         { kelompokId: '' },
+         { kelompokId: 'a', ids: [1] },
+      ];
+
+      for (const body of jalur) {
+         assert.equal((await konfirmasi(body)).status, 400);
+      }
+      const tambah = await kirim('POST', '/antrean', {
+         kelompokId: 'x'.repeat(65),
+         transaksi: [item()],
+      });
+      assert.equal(tambah.status, 400);
+   });
+
+   it('DELETE per kelompok membalas 204, lalu 404 jika kosong', async () => {
+      const hapus = mock.method(
+         antreanRepository,
+         'hapusKelompok',
+         async () => 2,
+      );
+
+      const ada = await kirim('DELETE', '/antrean/kelompok/ucapan-1');
+      assert.equal(ada.status, 204);
+      assert.deepEqual(hapus.mock.calls[0].arguments, ['ucapan-1']);
+
+      mock.method(antreanRepository, 'hapusKelompok', async () => 0);
+      const kosong = await kirim('DELETE', '/antrean/kelompok/ucapan-1');
+      assert.equal(kosong.status, 404);
+   });
+
+   it('GET ringkasan menghitung transaksi per kelompok', async () => {
+      const pada = mock.method(penjualanRepository, 'ringkasan', async () => [
+         { id: 1, kelompokId: 'a', jenis: 'terjual', status: 'tersimpan' },
+         { id: 2, kelompokId: 'a', jenis: 'terjual', status: 'tersimpan' },
+         {
+            id: 3,
+            kelompokId: 'b',
+            jenis: 'masuk',
+            status: 'belum_dikonfirmasi',
+         },
+         { id: 4, kelompokId: 'c', jenis: 'masuk', status: 'tersimpan' },
+         {
+            id: 5,
+            kelompokId: 'c',
+            jenis: 'terjual',
+            status: 'belum_dikonfirmasi',
+         },
+         { id: 6, kelompokId: null, jenis: 'terjual', status: 'tersimpan' },
+         { id: 7, kelompokId: null, jenis: 'terjual', status: 'tersimpan' },
+      ]);
+
+      const hasil = await kirim(
+         'GET',
+         '/penjualan/ringkasan?tanggal=2026-01-01',
+      );
+
+      assert.equal(hasil.status, 200);
+      assert.deepEqual(hasil.json.data, {
+         tanggal: '2026-01-01',
+         total: { jumlah: 5, terkonfirmasi: 3, belum_dikonfirmasi: 2 },
+         pembelian: { jumlah: 2, terkonfirmasi: 1, belum_dikonfirmasi: 1 },
+         penjualan: { jumlah: 4, terkonfirmasi: 3, belum_dikonfirmasi: 1 },
+      });
+      assert.deepEqual(pada.mock.calls[0].arguments, [keTanggal('2026-01-01')]);
+   });
+
+   const DIBELI = { ...DAFTAR[0], hargaBeli: 3000 };
+
+   it('POST barang meneruskan hargaBeli dan membolehkan kosong', async () => {
+      mock.method(barangRepository, 'cariNama', async () => null);
+      const buat = mock.method(
+         barangRepository,
+         'buat',
+         async (input: { hargaBeli?: number | null }) => ({
+            ...DAFTAR[0],
+            hargaBeli: input.hargaBeli ?? null,
+         }),
+      );
+      const body = { nama: 'x', satuan: 'bungkus', harga: 3500 };
+
+      const dengan = await kirim('POST', '/barang', {
+         ...body,
+         hargaBeli: 3000,
+      });
+      const tanpa = await kirim('POST', '/barang', body);
+      const salah = await kirim('POST', '/barang', { ...body, hargaBeli: -1 });
+
+      assert.equal(dengan.json.data.hargaBeli, 3000);
+      assert.equal(buat.mock.calls[0].arguments[0].hargaBeli, 3000);
+      assert.equal(tanpa.json.data.hargaBeli, null);
+      assert.equal(salah.status, 400);
+   });
+
+   it('GET barang menyertakan hargaBeli', async () => {
+      mock.method(barangRepository, 'daftar', async () => [DIBELI]);
+      mock.method(barangRepository, 'stok', async () => []);
+
+      const hasil = await kirim('GET', '/barang');
+
+      assert.equal(hasil.json.data[0].hargaBeli, 3000);
+   });
+
+   it('PATCH barang mengubah harga', async () => {
+      const ubah = mock.method(barangRepository, 'ubah', async () => DIBELI);
+      mock.method(barangRepository, 'stok', async () => [
+         { barangId: 1, stok: '7.000' },
+      ]);
+
+      const hasil = await kirim('PATCH', '/barang/1', { hargaBeli: 3000 });
+
+      assert.equal(hasil.status, 200);
+      assert.equal(hasil.json.data.hargaBeli, 3000);
+      assert.equal(hasil.json.data.stok, 7);
+      assert.deepEqual(ubah.mock.calls[0].arguments, [1, { hargaBeli: 3000 }]);
+   });
+
+   it('PATCH barang 404 dan 400', async () => {
+      mock.method(barangRepository, 'ubah', async () => null);
+
+      const asing = await kirim('PATCH', '/barang/9', { harga: 1 });
+      assert.equal(asing.status, 404);
+      for (const body of [{}, { nama: 'x' }, { hargaBeli: -1 }]) {
+         const hasil = await kirim('PATCH', '/barang/1', body);
+         assert.equal(hasil.status, 400, JSON.stringify(body));
+      }
+   });
+
+   it('GET antrean mengembalikan waktu WIB', async () => {
+      mock.method(antreanRepository, 'semua', async () => [baris()]);
+
+      const hasil = await kirim('GET', '/antrean');
+
+      assert.equal(hasil.json.data[0].waktu, '2026-01-01T10:00:00.000+07:00');
+   });
+
+   for (const [nama, dibeli, hargaSatuan, total] of [
+      ['memakai hargaBeli', DIBELI, 3000, 240000],
+      ['tanpa hargaBeli menyimpan total null', DAFTAR[0], 0, null],
+   ] as const) {
+      it(`konfirmasi masuk ${nama}`, async () => {
+         const { perubahan } = palsukanStore([
+            baris({ jenis: 'masuk', satuan: 'dus', barang: dibeli }),
+         ]);
+
+         await konfirmasi({ ids: [1] });
+
+         assert.equal(perubahan[0][1].hargaSatuan, hargaSatuan);
+         assert.equal(perubahan[0][1].total, total);
+      });
+   }
+
+   it('ubah_jumlah pada barang masuk menghitung ulang dari hargaBeli', async () => {
+      const { perubahan } = palsukanStore(
+         [
+            baris({
+               id: 5,
+               jenis: 'ubah_jumlah',
+               jumlah: 3,
+               target: 'terakhir',
+               barang: DIBELI,
+            }),
+         ],
+         [
+            baris({
+               id: 4,
+               jenis: 'masuk',
+               status: 'tersimpan',
+               satuan: 'bungkus',
+               hargaSatuan: 3500,
+            }),
+         ],
+      );
+
+      await konfirmasi({ ids: [5] });
+
+      assert.deepEqual(perubahan[0], [
+         4,
+         {
+            jumlah: 3,
+            satuan: 'bungkus',
+            jumlahDasar: 3,
+            hargaSatuan: 3000,
+            total: 9000,
+         },
+      ]);
+   });
+
+   it('GET transaksi-harian memberi nomor per kelompok', async () => {
+      const jam = (menit: number) =>
+         new Date(Date.UTC(2026, 0, 1, 10, menit));
+      const tersimpan = (ubah: Partial<BarisTransaksi>) => ({
+         ...baris({ status: 'tersimpan', satuan: 'bungkus' }),
+         total: 7000,
+         hargaSatuan: 3500,
+         ...ubah,
+      });
+      const pada = mock.method(
+         transaksiHarianRepository,
+         'pada',
+         async () => [
+            tersimpan({ id: 1, kelompokId: 'a', waktu: jam(1) }),
+            tersimpan({
+               id: 2,
+               kelompokId: 'b',
+               waktu: jam(2),
+               status: 'belum_dikonfirmasi',
+            }),
+            tersimpan({ id: 3, waktu: jam(3) }),
+            {
+               ...tersimpan({
+                  id: 4,
+                  kelompokId: 'a',
+                  waktu: jam(4),
+                  jenis: 'masuk',
+                  hargaSatuan: 0,
+               }),
+               total: null,
+            },
+         ],
+      );
+
+      const hasil = await kirim(
+         'GET',
+         '/transaksi-harian?tanggal=2026-01-01',
+      );
+
+      assert.equal(hasil.status, 200);
+      assert.deepEqual(pada.mock.calls[0].arguments, [keTanggal('2026-01-01')]);
+      assert.deepEqual(hasil.json.data[0], {
+         id: 1,
+         kelompokId: 'a',
+         nomor: 1,
+         barang_id: 1,
+         barang_nama: 'indomie goreng',
+         jumlah: 2,
+         satuan: 'bungkus',
+         jenis: 'terjual',
+         waktu: '2026-01-01T10:01:00.000+07:00',
+         hargaSatuan: 3500,
+         total: 7000,
+      });
+      assert.deepEqual(
+         hasil.json.data.map((d: { id: number; nomor: number }) => [
+            d.id,
+            d.nomor,
+         ]),
+         [
+            [1, 1],
+            [3, 3],
+            [4, 1],
+         ],
+      );
+      assert.equal(hasil.json.data[2].hargaSatuan, null);
+      assert.equal(hasil.json.data[2].total, null);
+      assert.deepEqual(
+         hasil.json.kelompok.map(
+            (k: { nomor: number; kelompokId: string; ids: number[] }) => [
+               k.nomor,
+               k.kelompokId,
+               k.ids,
+            ],
+         ),
+         [
+            [1, 'a', [1, 4]],
+            [2, 'b', [2]],
+            [3, null, [3]],
+         ],
+      );
+   });
+
+   it('400 untuk tanggal transaksi-harian yang salah', async () => {
+      const hasil = await kirim('GET', '/transaksi-harian?tanggal=2026-02-30');
+
+      assert.equal(hasil.status, 400);
    });
 
    it('GET penjualan memakai tanggal dan waktu WIB', async () => {

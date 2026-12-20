@@ -5,6 +5,7 @@ export type BarangCocok = {
    nama: string;
    satuanDasar: string;
    hargaJual: number;
+   hargaBeli: number | null;
    konversi: { satuan: string; isi: unknown }[];
 };
 
@@ -24,6 +25,7 @@ export type BarisTransaksi = {
    status: StatusTransaksi;
    catatan: string;
    alasan: string | null;
+   kelompokId: string | null;
    tanggal: Date;
    waktu: Date;
    barang: BarangCocok | null;
@@ -41,6 +43,7 @@ export type BarisBaru = {
    target: string | null;
    catatan: string;
    alasan: string | null;
+   kelompokId: string | null;
 };
 
 export type PerubahanBaris = {
@@ -49,7 +52,7 @@ export type PerubahanBaris = {
    satuan?: string;
    jumlahDasar?: number;
    hargaSatuan?: number;
-   total?: number;
+   total?: number | null;
    status?: StatusTransaksi;
    alasan?: string | null;
 };

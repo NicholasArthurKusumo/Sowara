@@ -3,8 +3,13 @@ import {
    barangSchema,
    idBarangSchema,
    stokMerekSchema,
+   ubahBarangSchema,
 } from '@/features/barang/barangSchema.js';
-import { daftarBarang, tambahBarang } from '@/features/barang/barangService.js';
+import {
+   daftarBarang,
+   tambahBarang,
+   ubahBarang,
+} from '@/features/barang/barangService.js';
 import { aturStokMerek } from '@/features/barang/stokMerekService.js';
 
 export const daftar = async (_req: Request, res: Response) => {
@@ -23,4 +28,10 @@ export const ubahStokMerek = async (req: Request, res: Response) => {
    res.status(200).json({
       data: hasil.map((r) => ({ merek_id: r.merekId, stok: Number(r.stok) })),
    });
+};
+
+export const ubah = async (req: Request, res: Response) => {
+   const { id } = idBarangSchema.parse(req.params);
+   const input = ubahBarangSchema.parse(req.body);
+   res.status(200).json({ data: await ubahBarang(id, input) });
 };

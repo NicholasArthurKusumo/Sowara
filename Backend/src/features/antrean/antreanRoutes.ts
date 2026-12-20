@@ -3,6 +3,7 @@ import type { Router } from 'express';
 import {
    daftar,
    hapus,
+   hapusKelompok,
    konfirmasi,
    tambah,
    ubah,
@@ -15,5 +16,6 @@ router.get('/', daftar);
 router.post('/konfirmasi', konfirmasi);
 router.patch('/:id', ubah);
 router.delete('/:id', hapus);
+router.delete('/kelompok/:kelompokId', hapusKelompok);
 
 export default router;
