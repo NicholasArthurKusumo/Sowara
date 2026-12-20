@@ -19,6 +19,10 @@ export function useRute() {
   return useSyncExternalStore(langganan, ambil, () => '/')
 }
 
+export function useKueri() {
+  return useSyncExternalStore(langganan, () => window.location.search, () => '')
+}
+
 export function pindah(tujuan, { ganti = false, tanpa = [] } = {}) {
   const url = new URL(tujuan, window.location.href)
   const bawaan = new URLSearchParams(window.location.search)

@@ -138,7 +138,7 @@ export const dariTersimpan = (baris) => ({
 export function nilaiItem(item, daftar) {
   const jenis = jenisDipilih(item.jenis)
   if (item.terkunci) {
-    if (!jenis || item.total === null) return null
+    if (!jenis || item.total === null || (jenis === 'masuk' && !item.total)) return null
     return jenis === 'masuk' ? -item.total : item.total
   }
   const barang = daftar.find((b) => b.id === item.barangId)
@@ -159,7 +159,8 @@ export function ringkasUang(items, daftar) {
     const beda = satuanBeda(item, daftar)
     if (beda) hasil.satuanBeda = beda
     const barang = daftar.find((b) => b.id === item.barangId)
-    if (item.jenis === 'masuk' && barang && (barang.hargaBeli ?? null) === null) {
+    const tanpaHarga = item.terkunci ? !item.total : barang && (barang.hargaBeli ?? null) === null
+    if (item.jenis === 'masuk' && tanpaHarga) {
       hasil.tanpaHargaBeli = true
     }
     if (nilai === null) continue

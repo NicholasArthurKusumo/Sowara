@@ -18,6 +18,7 @@ const OnboardingBarang = lazy(() => import('./pages/OnboardingBarang.jsx'))
 const Beranda = lazy(() => import('./pages/Beranda.jsx'))
 const Barang = lazy(() => import('./pages/Barang.jsx'))
 const Analisa = lazy(() => import('./pages/Analisa.jsx'))
+const DetailHarian = lazy(() => import('./pages/DetailHarian.jsx'))
 const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 const DataWarung = lazy(() => import('./pages/DataWarung.jsx'))
 const Sementara = lazy(() => import('./pages/Sementara.jsx'))
@@ -33,7 +34,9 @@ const RUTE = {
   '/beranda': { akses: 'app', judul: 'Beranda | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat transaksi hari ini.', tanpaLatar: true, tampil: () => <Beranda /> },
   '/detail-harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi hari ini.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Harian" /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
-  '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tampil: () => <Analisa /> },
+  '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tanpaLatar: true, tampil: () => <Analisa /> },
+  '/analisa/harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi pada satu tanggal.', tanpaLatar: true, tampil: () => <DetailHarian /> },
+  '/analisa/minggu': { akses: 'app', judul: 'Detail mingguan | Sowara', deskripsi: 'Transaksi dalam satu minggu.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Mingguan" pesan="Segera hadir" kembali="/analisa" /> },
   '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tanpaLatar: true, tampil: () => <Pengaturan /> },
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
