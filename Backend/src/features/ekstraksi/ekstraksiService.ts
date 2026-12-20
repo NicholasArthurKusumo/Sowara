@@ -1,3 +1,4 @@
+import { ALIAS } from '@/features/ekstraksi/alias.js';
 import { ekstraksiRepository } from '@/features/ekstraksi/ekstraksiRepository.js';
 import {
    hasilEkstrakSchema,
@@ -7,8 +8,11 @@ import {
 import {
    cocokkanKata,
    cocokkanNama,
+   cocokkanTerdekat,
+   cukupPanjang,
    type Kandidat,
 } from '@/features/ekstraksi/pencocokan.js';
+import { normalisasiTeks } from '@/features/ekstraksi/normalisasi.js';
 import { getSttApiKey } from '@/features/stt/sttService.js';
 import { AppError } from '@/utils/appError.js';
 
@@ -86,14 +90,18 @@ const lengkapi = (
    let barang: Barang | null = null;
 
    if (item.barang) {
-      const hasil = cocokkanNama(item.barang, kandidat);
-      if (hasil.status === 'cocok') barang = hasil.barang;
-      else if (hasil.status === 'ambigu') {
+      const alias = ALIAS[item.barang.toLowerCase().replace(/\s+/g, ' ')];
+      const dicari = alias ?? item.barang;
+      const hasil = cocokkanNama(dicari, kandidat);
+      if (hasil.status === 'cocok') {
+         barang = hasil.barang;
+         if (alias) alasan.push(`dicocokkan sebagian dengan '${barang.nama}'`);
+      } else if (hasil.status === 'ambigu') {
          const [a, b] = hasil.barang;
          alasan.push(`nama barang ambigu: "${a.nama}" atau "${b.nama}"`);
       } else {
          const semua = cocokkanKata(
-            item.barang,
+            dicari,
             kandidat.map((k) => k.barang),
          );
          if (semua.length === 1) {
@@ -102,7 +110,16 @@ const lengkapi = (
          } else if (semua.length > 1) {
             const nama = semua.map((b) => b.nama).join(', ');
             alasan.push(`lebih dari satu barang cocok: ${nama}`);
-         } else alasan.push('barang tidak ditemukan di katalog');
+         } else {
+            barang = cukupPanjang(item.barang)
+               ? cocokkanTerdekat(dicari, kandidat)
+               : null;
+            alasan.push(
+               barang
+                  ? `perkiraan terdekat dari '${item.barang}': ${barang.nama}`
+                  : 'barang tidak ditemukan di katalog',
+            );
+         }
       }
    } else if (item.jenis !== 'batal') {
       alasan.push('nama barang tidak disebut');
@@ -134,7 +151,7 @@ const lengkapi = (
 };
 
 export const ekstrakTransaksi = async (teks: string) => {
-   const { status, transaksi } = await panggilEkstrak(teks);
+   const { status, transaksi } = await panggilEkstrak(normalisasiTeks(teks));
    const kandidat = transaksi.length ? await daftarKandidat() : [];
 
    return {
