@@ -47,7 +47,7 @@ function rmsOf(analyser, buffer) {
   return Math.sqrt(sum / buffer.length)
 }
 
-export function useRecorder() {
+export function useRecorder({ berhentiSaatDiam = true } = {}) {
   const [status, setStatus] = useState('siap')
   const [seconds, setSeconds] = useState(0)
   const [result, setResult] = useState(null)
@@ -221,6 +221,7 @@ export function useRecorder() {
           stop()
           return
         }
+        if (!berhentiSaatDiam) return
         const rms = rmsOf(node, buffer)
         if (rms > VOICE_RMS) {
           heard = true

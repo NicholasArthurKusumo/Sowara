@@ -161,7 +161,7 @@ export const ubahAntrean = async (id: number, input: UbahInput) => {
          barangId: input.barang_id ?? lama.barangId,
          jumlah,
          satuan,
-         jenis: lama.jenis,
+         jenis: input.jenis ?? lama.jenis,
          target: lama.target,
       },
       daftar,
@@ -170,6 +170,7 @@ export const ubahAntrean = async (id: number, input: UbahInput) => {
       ...hasil,
       jumlah: input.jumlah,
       satuan: input.satuan,
+      jenis: input.jenis,
    });
    return tampilkan(baru, tanggalWib());
 };

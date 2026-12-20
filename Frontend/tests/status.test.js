@@ -47,7 +47,7 @@ test('pesan keadaan memakai kalimat yang diminta', () => {
   assert.equal(status.PESAN_KOSONG_DAFTAR, 'Belum ada barang terdaftar. Pilih barang dari daftar.')
   assert.equal(status.PESAN_TAK_DITEMUKAN, 'Barang tidak ditemukan. Coba kata lain.')
   assert.equal(status.PESAN_GALAT, 'Terjadi masalah. Coba lagi.')
-  assert.equal(status.PESAN_OFFLINE, 'Kamu sedang offline. Data tersimpan di perangkat ini.')
+  assert.equal(status.PESAN_OFFLINE, 'Kamu sedang offline. Data yang sudah kamu isi tetap tersimpan.')
   assert.equal(status.PESAN_SUKSES_BARANG, 'Barang berhasil didaftarkan.')
 })
 
