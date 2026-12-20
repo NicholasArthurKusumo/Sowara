@@ -1,9 +1,9 @@
 import { ringkasanHari } from './apiSowara.js'
-import { geser, hariIni } from './tanggal.js'
+import { hariIni, jendela7 } from './tanggal.js'
 import { dariTersimpan, ringkasUang } from './transaksiAturan.js'
 
 export async function getAnalisa7Hari({ akhir = hariIni(), ambil = ringkasanHari, sinyal } = {}) {
-  const tanggal = Array.from({ length: 7 }, (_, i) => geser(akhir, i - 6))
+  const tanggal = jendela7(akhir)
   const jawaban = await Promise.all(tanggal.map((t) => ambil(t, sinyal)))
   return jawaban.map((r, i) => ({
     tanggal: tanggal[i],

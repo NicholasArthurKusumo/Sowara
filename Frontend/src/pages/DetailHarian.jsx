@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
+import Ekspor from '../components/laporan/Ekspor.jsx'
 import Kalender from '../components/laporan/Kalender.jsx'
-import { Ekspor, Galat, Kerangka } from '../components/laporan/Keadaan.jsx'
 import Pai from '../components/laporan/Pai.jsx'
 import Riwayat from '../components/laporan/Riwayat.jsx'
-import Total from '../components/laporan/Total.jsx'
+import { Jumlah } from '../components/laporan/Total.jsx'
 import BackButton from '../components/ui/BackButton.jsx'
-import { uangHari } from '../lib/analisa7.js'
+import { uangLaporan } from '../lib/laporan.js'
 import { daftarBarang, ringkasanHari, transaksiHarian } from '../lib/apiSowara.js'
 import { pindah, useKueri } from '../lib/router.jsx'
 import { hariIni, tanggalHariBulan, tanggalHarian } from '../lib/tanggal.js'
@@ -26,7 +26,8 @@ export default function DetailHarian() {
     const r = await ringkasanHari(tanggal, sinyal)
     return { masuk: r.pembelian.terkonfirmasi, terjual: r.penjualan.terkonfirmasi }
   }, tanggal)
-  const uang = hari.data ? uangHari(hari.data.baris) : null
+  const hariIniSaja = hari.data ? [{ tanggal, baris: hari.data.baris }] : null
+  const ekspor = hari.data && hitungan.data ? { ...hitungan.data, hari: hariIniSaja, barang: hari.data.barang, jumlahBaris: hari.data.baris.length } : undefined
   const judul = tanggal === hariIni() ? 'Penjualan barang hari ini' : `Penjualan barang ${tanggalHariBulan(tanggal)}`
 
   return (
@@ -40,26 +41,12 @@ export default function DetailHarian() {
 
       <div className="lp-pai-bungkus">
         <Pai tanggal={tanggal} data={hitungan.data} galat={hitungan.galat} onUlang={hitungan.ulang} />
-        <Ekspor />
+        <Ekspor key={tanggal} jenis="harian" judul="Detail Harian" periode={tanggalHariBulan(tanggal)} data={ekspor} galat={hari.galat ?? hitungan.galat} />
       </div>
 
       <Riwayat data={hari.data} galat={hari.galat} onUlang={hari.ulang} />
 
-      <section className="lp-kartu lp-jumlah" aria-labelledby="lp-jumlah-judul">
-        <h2 id="lp-jumlah-judul">{judul}</h2>
-        {uang ? (
-          <>
-            <Total jenis="pembelian" uang={uang} tanggal={tanggal} />
-            <Total jenis="penjualan" uang={uang} tanggal={tanggal} />
-            <Total jenis="keuntungan" uang={uang} tanggal={tanggal} judul="Keuntungan Bersih" />
-            {uang.tanpaHargaBeli ? <small>Harga beli belum diisi untuk sebagian barang</small> : null}
-          </>
-        ) : hari.galat ? (
-          <Galat pesan={hari.galat} onUlang={hari.ulang} />
-        ) : (
-          <Kerangka label="Memuat total" />
-        )}
-      </section>
+      <Jumlah judul={judul} uang={hariIniSaja ? uangLaporan(hariIniSaja) : null} kunci={tanggal} galat={hari.galat} onUlang={hari.ulang} />
     </div>
   )
 }

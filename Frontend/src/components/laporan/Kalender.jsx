@@ -4,7 +4,7 @@ import { pindah } from '../../lib/router.jsx'
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 
-export default function Kalender({ tanggal }) {
+export default function Kalender({ tanggal, terpilih = [tanggal] }) {
   const sekarang = hariIni()
   const [lihat, setLihat] = useState({ dari: tanggal, bulan: tanggal.slice(0, 7), fokus: tanggal })
   const akar = useRef(null)
@@ -79,7 +79,8 @@ export default function Kalender({ tanggal }) {
                       type="button"
                       data-tanggal={s.tanggal}
                       tabIndex={s.tanggal === fokus ? 0 : -1}
-                      aria-label={tanggalHariBulan(s.tanggal)}
+                      aria-label={`${tanggalHariBulan(s.tanggal)}${terpilih.includes(s.tanggal) ? ', terpilih' : ''}`}
+                      data-terpilih={terpilih.includes(s.tanggal) || undefined}
                       aria-current={s.tanggal === tanggal ? 'date' : undefined}
                       aria-disabled={s.mati || undefined}
                       onClick={() => {

@@ -2,6 +2,7 @@ import { tanggalWib } from './transaksiAturan.js'
 
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 const BULAN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const GESER_PANAH = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
 export const hariIni = (kini) => tanggalWib(kini)
@@ -25,12 +26,23 @@ export function tanggalSah(teks) {
   return !Number.isNaN(d.getTime()) && keTeks(d) === teks
 }
 
-export function tanggalHarian(kueri, kini) {
-  const diminta = new URLSearchParams(kueri).get('tanggal')
+function dariKueri(kueri, nama, kini) {
+  const diminta = new URLSearchParams(kueri).get(nama)
   const sekarang = hariIni(kini)
   if (diminta === null) return { tanggal: sekarang, alihkan: false }
   if (!tanggalSah(diminta) || diminta > sekarang) return { tanggal: sekarang, alihkan: true }
   return { tanggal: diminta, alihkan: false }
+}
+
+export const tanggalHarian = (kueri, kini) => dariKueri(kueri, 'tanggal', kini)
+export const akhirMinggu = (kueri, kini) => dariKueri(kueri, 'akhir', kini)
+
+export const jendela7 = (akhir) => Array.from({ length: 7 }, (_, i) => geser(akhir, i - 6))
+export const namaHari = (tanggal) => `${HARI[keUtc(tanggal).getUTCDay()]}, ${tanggalHariBulan(tanggal)}`
+
+export function rentang(awal, akhir) {
+  if (awal.slice(0, 7) === akhir.slice(0, 7)) return `${Number(awal.slice(8))}-${tanggalHariBulan(akhir)}`
+  return `${tanggalPendek(awal)} - ${tanggalPendek(akhir)}`
 }
 
 export function geserBulan(bulan, n) {

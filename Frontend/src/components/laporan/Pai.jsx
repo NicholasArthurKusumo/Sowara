@@ -3,16 +3,16 @@ import { tanggalHariBulan } from '../../lib/tanggal.js'
 import { Tautan } from '../../lib/router.jsx'
 import { Galat, Kerangka, Petunjuk } from './Keadaan.jsx'
 
-function Isi({ tanggal, masuk, terjual }) {
+function Isi({ judul, konteks, masuk, terjual }) {
   const irisan = irisanPai(masuk, terjual)
-  if (irisan.kosong) return <p className="lp-kosong">Belum ada transaksi terkonfirmasi pada tanggal ini.</p>
+  if (irisan.kosong) return <p className="lp-kosong">Belum ada transaksi terkonfirmasi pada {konteks} ini.</p>
   return (
     <div className="lp-pai-isi">
       <p className="lp-pai-masuk">
         <i aria-hidden="true" />
         {masuk} Barang Masuk
       </p>
-      <svg viewBox="0 0 200 200" role="img" aria-label={`${tanggalHariBulan(tanggal)}: ${masuk} masuk, ${terjual} keluar`}>
+      <svg viewBox="0 0 200 200" role="img" aria-label={`${judul}: ${masuk} masuk, ${terjual} keluar`}>
         <circle cx="100" cy="100" r="100" className={irisan.penuh === 'masuk' ? 'lp-isi-masuk' : 'lp-isi-keluar'} />
         {irisan.penuh ? null : <path d={jalurIrisan(irisan.masuk)} className="lp-isi-masuk" />}
       </svg>
@@ -24,15 +24,15 @@ function Isi({ tanggal, masuk, terjual }) {
   )
 }
 
-export default function Pai({ tanggal, data, galat, onUlang, ke }) {
+export default function Pai({ tanggal, judul = tanggalHariBulan(tanggal), konteks = 'tanggal', data, galat, onUlang, ke }) {
   const isi = (
     <>
       <h2>
         Transaksi
         <br />
-        {tanggalHariBulan(tanggal)}
+        {judul}
       </h2>
-      {data ? <Isi tanggal={tanggal} masuk={data.masuk} terjual={data.terjual} /> : null}
+      {data ? <Isi judul={judul} konteks={konteks} masuk={data.masuk} terjual={data.terjual} /> : null}
     </>
   )
   if (!data) {

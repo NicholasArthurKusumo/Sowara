@@ -9,6 +9,7 @@ import { useHead } from './lib/head.js'
 import { langkahOnboarding } from './services/auth.js'
 import { sesiStore, warungStore } from './store/index.js'
 import { useStore } from './store/buatStore.js'
+import PagarHalaman from './lib/PagarHalaman.js'
 
 const Coba = lazy(() => import('./pages/Coba.jsx'))
 const Masuk = lazy(() => import('./pages/Masuk.jsx'))
@@ -19,6 +20,7 @@ const Beranda = lazy(() => import('./pages/Beranda.jsx'))
 const Barang = lazy(() => import('./pages/Barang.jsx'))
 const Analisa = lazy(() => import('./pages/Analisa.jsx'))
 const DetailHarian = lazy(() => import('./pages/DetailHarian.jsx'))
+const DetailMingguan = lazy(() => import('./pages/DetailMingguan.jsx'))
 const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 const DataWarung = lazy(() => import('./pages/DataWarung.jsx'))
 const Sementara = lazy(() => import('./pages/Sementara.jsx'))
@@ -36,7 +38,7 @@ const RUTE = {
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tanpaLatar: true, tampil: () => <Analisa /> },
   '/analisa/harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi pada satu tanggal.', tanpaLatar: true, tampil: () => <DetailHarian /> },
-  '/analisa/minggu': { akses: 'app', judul: 'Detail mingguan | Sowara', deskripsi: 'Transaksi dalam satu minggu.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Mingguan" pesan="Segera hadir" kembali="/analisa" /> },
+  '/analisa/minggu': { akses: 'app', judul: 'Detail mingguan | Sowara', deskripsi: 'Transaksi dalam satu minggu.', tanpaLatar: true, tampil: () => <DetailMingguan /> },
   '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tanpaLatar: true, tampil: () => <Pengaturan /> },
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
@@ -78,14 +80,16 @@ export default function App() {
   const isi =
     halaman.akses === 'app' ? (
       <AppShell>
-        <Suspense fallback={null}>
-          <div className="halaman-transisi" key={rute}>
-            {halaman.tampil(rute)}
-          </div>
-        </Suspense>
+        <PagarHalaman key={rute}>
+          <Suspense fallback={null}>
+            <div className="halaman-transisi">{halaman.tampil(rute)}</div>
+          </Suspense>
+        </PagarHalaman>
       </AppShell>
     ) : (
-      <Suspense fallback={null}>{halaman.tampil()}</Suspense>
+      <PagarHalaman key={rute}>
+        <Suspense fallback={null}>{halaman.tampil()}</Suspense>
+      </PagarHalaman>
     )
 
   return (

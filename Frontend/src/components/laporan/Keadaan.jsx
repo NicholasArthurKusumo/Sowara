@@ -27,20 +27,3 @@ export function Petunjuk({ teks = 'Ketuk untuk melihat detail' }) {
     </span>
   )
 }
-
-export function Ekspor() {
-  return (
-    <div className="lp-ekspor">
-      {[
-        ['excel', 'Ekspor ke Excel'],
-        ['pdf', 'Ekspor ke PDF'],
-      ].map(([ikon, teks]) => (
-        <button key={ikon} type="button" aria-disabled="true" aria-describedby="lp-ekspor-alasan">
-          <img src={`/assets/analisa/${ikon}.svg`} alt="" width="24" height="24" />
-          {teks}
-        </button>
-      ))}
-      <p id="lp-ekspor-alasan">Segera hadir</p>
-    </div>
-  )
-}
