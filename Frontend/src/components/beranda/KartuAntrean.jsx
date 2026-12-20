@@ -1,3 +1,4 @@
+import { pindah, Tautan } from '../../lib/router.jsx'
 import { jamPendek, labelJenis, tanggalPanjang, teksUang } from '../../lib/transaksiAturan.js'
 import IkonKotak from './IkonKotak.jsx'
 
@@ -5,9 +6,18 @@ function Baris({ grup, sibuk, onKonfirmasi }) {
   const id = `br-alasan-${grup.kunci}`
   const arah = grup.jenis.length === 1 && grup.jenis[0] === 'masuk' ? 'masuk' : 'keluar'
 
+  const tujuan = `/transaksi/${encodeURIComponent(grup.kunci)}`
+
   return (
-    <li className="br-baris">
-      <h3>{grup.nomor ? `Transaksi Ke - ${grup.nomor}` : 'Transaksi belum terkirim'}</h3>
+    <li
+      className="br-baris"
+      onClick={(event) => {
+        if (!event.target.closest('button, a')) pindah(tujuan)
+      }}
+    >
+      <h3>
+        <Tautan ke={tujuan}>{grup.nomor ? `Transaksi Ke - ${grup.nomor}` : 'Transaksi Baru'}</Tautan>
+      </h3>
       <p className="br-baris-tanggal">
         <img src="/assets/beranda/kalender.svg" alt="Tanggal" />
         {tanggalPanjang(grup.waktu)}

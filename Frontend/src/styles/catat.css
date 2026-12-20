@@ -102,6 +102,8 @@
 .br-antrean ul { display: grid; gap: 1.5rem; margin-top: 1rem; }
 .br-baris { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.25rem 1rem; padding: 0.625rem 0.9375rem; border-radius: 0.9375rem; background: #fffff0; color: #07352f; font-weight: 500; }
 .br-baris h3, .br-baris-aksi { grid-column: 1 / -1; }
+.br-baris { cursor: pointer; }
+.br-baris h3 a { color: inherit; text-decoration: underline; }
 .br-baris > p { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .br-baris > p > img { width: 1.25rem; height: 1.5rem; object-fit: contain; }
 .br-baris-jenis { display: grid; gap: 0.25rem; }

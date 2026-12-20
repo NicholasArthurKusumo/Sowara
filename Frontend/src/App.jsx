@@ -21,6 +21,7 @@ const Analisa = lazy(() => import('./pages/Analisa.jsx'))
 const Pengaturan = lazy(() => import('./pages/Pengaturan.jsx'))
 const DataWarung = lazy(() => import('./pages/DataWarung.jsx'))
 const Sementara = lazy(() => import('./pages/Sementara.jsx'))
+const DetailTransaksi = lazy(() => import('./pages/DetailTransaksi.jsx'))
 
 const RUTE = {
   '/': { akses: 'publik', hero: true, landing: true, judul: 'Sowara, catat stok warung dengan suara', deskripsi: 'Sebut barang yang terjual atau masuk, Sowara yang menuliskannya.', tampil: () => <Landing /> },
@@ -37,7 +38,7 @@ const RUTE = {
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
 
-const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Transaksi" /> }
+const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: (rute) => <DetailTransaksi kunci={decodeURIComponent(rute.slice('/transaksi/'.length))} /> }
 
 const TAK_ADA = { akses: 'publik', hero: true, judul: 'Halaman tidak ditemukan | Sowara', deskripsi: 'Halaman yang kamu cari tidak ada.', tampil: () => <Kosong judul="Halaman tidak ditemukan" /> }
 
@@ -76,7 +77,7 @@ export default function App() {
       <AppShell>
         <Suspense fallback={null}>
           <div className="halaman-transisi" key={rute}>
-            {halaman.tampil()}
+            {halaman.tampil(rute)}
           </div>
         </Suspense>
       </AppShell>

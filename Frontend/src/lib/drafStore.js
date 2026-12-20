@@ -69,4 +69,31 @@ export function buatDrafStore(ambilSimpanan = () => window.sessionStorage) {
   return { ambil, simpan, buang, buangItem, ubahItem, langganan }
 }
 
+export const KUNCI_TEKS = 'sowara.v1.teks'
+
+export function buatTeksStore(ambilSimpanan = () => window.sessionStorage) {
+  const cadangan = new Map()
+
+  function semua() {
+    try {
+      return JSON.parse(ambilSimpanan().getItem(KUNCI_TEKS)) ?? {}
+    } catch {
+      return {}
+    }
+  }
+
+  return {
+    ambil: (kelompokId) => semua()[kelompokId] ?? cadangan.get(kelompokId) ?? null,
+    simpan(kelompokId, teks) {
+      cadangan.set(kelompokId, teks)
+      try {
+        ambilSimpanan().setItem(KUNCI_TEKS, JSON.stringify({ ...semua(), [kelompokId]: teks }))
+      } catch {
+        return
+      }
+    },
+  }
+}
+
 export const drafStore = buatDrafStore()
+export const teksStore = buatTeksStore()

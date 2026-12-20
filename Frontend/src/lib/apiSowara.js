@@ -1,11 +1,12 @@
 const BATAS_MS = 20000
 const BATAS_EKSTRAKSI_MS = 35000
 
-async function minta(jalur, { method = 'GET', badan, batas = BATAS_MS } = {}) {
+async function minta(jalur, { method = 'GET', badan, batas = BATAS_MS, tetapKirim = false } = {}) {
   let respons
   try {
     respons = await fetch(`/api${jalur}`, {
       method,
+      keepalive: tetapKirim,
       headers: badan === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: badan === undefined ? undefined : JSON.stringify(badan),
       signal: AbortSignal.timeout(batas),
@@ -36,6 +37,9 @@ export const konfirmasiAntrean = async (badan) =>
 
 export const hapusKelompok = (kelompokId) =>
   minta(`/antrean/kelompok/${encodeURIComponent(kelompokId)}`, { method: 'DELETE' })
+
+export const ubahBaris = async (id, badan) =>
+  (await minta(`/antrean/${id}`, { method: 'PATCH', badan, tetapKirim: true })).data
 
 export const hapusBaris = (id) => minta(`/antrean/${id}`, { method: 'DELETE' })
 

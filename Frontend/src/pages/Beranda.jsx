@@ -6,10 +6,10 @@ import { KartuMengolah, KartuRingkasan } from '../components/beranda/KartuHariIn
 import KartuMikrofon from '../components/beranda/KartuMikrofon.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
 import * as api from '../lib/apiSowara.js'
-import { drafStore } from '../lib/drafStore.js'
+import { drafStore, teksStore } from '../lib/drafStore.js'
 import { buatId } from '../lib/format.js'
 import { AWAL, BATAS_DIAM_MS, kartuMesin, tampilanKartu } from '../lib/kartuMesin.js'
-import { buatPengirim } from '../lib/kirimDraf.js'
+import { kirim } from '../lib/pengirim.js'
 import { gerakDikurangi } from '../lib/ringan.js'
 import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
 import { umumkan, useOnline } from '../lib/useStatus.js'
@@ -17,8 +17,6 @@ import { useStore } from '../store/buatStore.js'
 import { warungStore } from '../store/index.js'
 import { transcribe } from '../transcribe.js'
 import { useRecorder } from '../useRecorder.js'
-
-const kirim = buatPengirim(drafStore, api.tambahAntrean)
 
 const DATA_AWAL = { barang: [], antrean: [], kelompok: [], ringkasan: null, siap: false, galat: '' }
 
@@ -113,6 +111,7 @@ export default function Beranda() {
       }
       const kelompokId = globalThis.crypto?.randomUUID?.() ?? buatId('k')
       drafStore.simpan({ kelompokId, teks, waktu: waktuWib(), items })
+      teksStore.simpan(kelompokId, teks)
       kerjakan({ tipe: 'hasil', hasil: { kelompokId, teks, items, terkonfirmasi: false, mengirim: false, pesan: '' } })
       await kirimKelompok(kelompokId)
       await muat()

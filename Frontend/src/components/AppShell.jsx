@@ -43,7 +43,10 @@ export default function AppShell({ children }) {
         </Tautan>
         <ul className="bilah-menu">
           {MENU.map((item) => {
-            const aktif = rute === item.ke || rute.startsWith(`${item.ke}/`)
+            const aktif =
+              rute === item.ke ||
+              rute.startsWith(`${item.ke}/`) ||
+              (item.ke === '/beranda' && rute.startsWith('/transaksi/'))
             return (
               <li key={item.ke}>
                 <Tautan

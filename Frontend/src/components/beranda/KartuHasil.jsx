@@ -1,6 +1,6 @@
 import { pindah, Tautan } from '../../lib/router.jsx'
 import { formatAngka, formatRupiah } from '../../lib/format.js'
-import { alasanKonfirmasi, labelJenis, nilaiItem, ringkasUang, teksUang, yakinItem } from '../../lib/transaksiAturan.js'
+import { alasanItem, alasanKonfirmasi, labelJenis, nilaiItem, ringkasUang, satuanBeda, teksUang, yakinItem } from '../../lib/transaksiAturan.js'
 import IkonKotak from './IkonKotak.jsx'
 
 const TANDA_STOK = { masuk: '+', terjual: '−' }
@@ -21,6 +21,8 @@ function uangItem(item, barang) {
 function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
   const nama = item.barangNama ?? item.barangMentah ?? 'Barang belum disebut'
   const uang = uangItem(item, barang)
+  const beda = satuanBeda(item, barang)
+  const alasan = alasanItem(item, barang).join('; ')
 
   return (
     <li className="br-item">
@@ -28,10 +30,8 @@ function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
         <strong>{nama}</strong> {jumlahTeks(item)}
         {uang ? <span className="br-uang"> · {uang}</span> : null}
       </p>
-      {item.barangId ? null : (
-        <p className="br-item-alasan">{item.alasan ?? item.alasanServer ?? 'barang belum dikenali'}</p>
-      )}
-      {item.barangId && item.perluKonfirmasi && item.alasan ? <p className="br-item-alasan">{item.alasan}</p> : null}
+      {beda ? <p className="br-item-alasan">Satuan beda: ubah ke {beda}</p> : null}
+      {alasan || !item.barangId ? <p className="br-item-alasan">{alasan || 'barang belum dikenali'}</p> : null}
       <div className="br-item-aksi">
         {!item.id && !terkunci ? (
           <select
@@ -59,8 +59,8 @@ function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
 export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHapus, onJenis, onPilihBarang }) {
   const { items, terkonfirmasi, mengirim, pesan, teks, kelompokId } = hasil
   const tujuan = `/transaksi/${encodeURIComponent(kelompokId)}`
-  const yakin = items.every(yakinItem)
-  const alasan = terkonfirmasi ? 'Transaksi ini sudah dikonfirmasi.' : alasanKonfirmasi(items)
+  const yakin = items.every((i) => yakinItem(i, barang))
+  const alasan = terkonfirmasi ? 'Transaksi ini sudah dikonfirmasi.' : alasanKonfirmasi(items, barang)
   const uang = ringkasUang(items, barang)
   const masuk = items.filter((i) => i.jenis === 'masuk').length
   const keluar = items.filter((i) => i.jenis === 'terjual').length
