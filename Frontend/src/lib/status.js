@@ -37,7 +37,7 @@ export async function jalankanAmanAsync(fn) {
   try {
     const nilai = await fn()
     return adaGagalTulis() ? { galat: PESAN_GALAT, nilai } : { nilai }
-  } catch {
-    return { galat: PESAN_GALAT }
+  } catch (sebab) {
+    return { galat: PESAN_GALAT, sebab }
   }
 }

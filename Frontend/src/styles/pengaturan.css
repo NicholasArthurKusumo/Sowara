@@ -63,6 +63,11 @@
   color: var(--pg-krem);
 }
 
+.pengaturan-blok p.pengaturan-catatan {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
 .pil {
   display: inline-flex;
   align-items: center;

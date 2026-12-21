@@ -64,7 +64,7 @@ function BarisItem({ item, barang, terkunci, onJenis, onPilihBarang }) {
 }
 
 export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHapus, onJenis, onPilihBarang }) {
-  const { items, terkonfirmasi, mengirim, pesan, teks, kelompokId } = hasil
+  const { items, terkonfirmasi, mengirim, pesan, info, teks, kelompokId } = hasil
   const tujuan = `/transaksi/${encodeURIComponent(kelompokId)}`
   const yakin = items.every((i) => yakinItem(i, barang))
   const alasan = terkonfirmasi ? 'Transaksi ini sudah dikonfirmasi.' : alasanKonfirmasi(items, barang)
@@ -146,6 +146,11 @@ export default function KartuHasil({ hasil, barang, onKonfirmasi, onTutup, onHap
         <button type="button" className="br-tombol br-tombol-pink" disabled={mengirim || terkonfirmasi} onClick={onHapus}>
           Hapus Transaksi
         </button>
+        {info ? (
+          <p className="br-info" role="status">
+            {info}
+          </p>
+        ) : null}
         {pesan ? (
           <p className="br-galat" role="alert">
             {pesan}

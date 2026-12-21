@@ -29,14 +29,12 @@ import { terapkanRingan } from './lib/ringan.js'
 import { terapkanGerak } from './lib/gerak.js'
 import { migrasiData } from './store/migrasi.js'
 import { keluar } from './services/auth.js'
-import { bersihkanBilaAktif } from './services/pengaturan.js'
 import { pengaturanStore } from './store/index.js'
 
 terapkanRingan()
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', terapkanGerak)
 pengaturanStore.langganan(terapkanRingan)
 migrasiData()
-bersihkanBilaAktif()
 
 async function mulai() {
   const params = new URLSearchParams(window.location.search)

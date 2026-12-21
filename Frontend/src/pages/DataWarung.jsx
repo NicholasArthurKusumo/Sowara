@@ -165,7 +165,8 @@ function RuasEdit({
             <button
               type="button"
               className="dw-mata"
-              aria-label={lihat ? 'Sembunyikan password' : 'Tampilkan password'}
+              aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+              aria-pressed={lihat}
               onClick={() => setLihat(!lihat)}
             >
               <Ikon nama={lihat ? 'mata-mati' : 'mata'} ukuran={28} />
@@ -192,7 +193,8 @@ function RuasEdit({
             <button
               type="button"
               className="dw-mata"
-              aria-label={terlihat ? 'Sembunyikan password' : 'Tampilkan password'}
+              aria-label={terlihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+              aria-pressed={terlihat}
               onClick={ubahLihat}
             >
               <Ikon nama={terlihat ? 'mata-mati' : 'mata'} ukuran={28} />

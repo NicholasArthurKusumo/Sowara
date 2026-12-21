@@ -7,12 +7,14 @@ import { Jumlah } from '../components/laporan/Total.jsx'
 import BackButton from '../components/ui/BackButton.jsx'
 import { uangLaporan } from '../lib/laporan.js'
 import { daftarBarang, ringkasanHari, transaksiHarian } from '../lib/apiSowara.js'
+import { useTerawal } from '../lib/jendelaData.js'
 import { pindah, useKueri } from '../lib/router.jsx'
 import { hariIni, tanggalHariBulan, tanggalHarian } from '../lib/tanggal.js'
 import { useMuat } from '../lib/useMuat.js'
 
 export default function DetailHarian() {
-  const { tanggal, alihkan } = tanggalHarian(useKueri())
+  const terawal = useTerawal()
+  const { tanggal, alihkan } = tanggalHarian(useKueri(), undefined, terawal)
 
   useEffect(() => {
     if (alihkan) pindah(`/analisa/harian?tanggal=${tanggal}`, { ganti: true })

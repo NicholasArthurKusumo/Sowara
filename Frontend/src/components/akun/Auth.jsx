@@ -88,6 +88,7 @@ export function RuasAuth({ label, galat, matamata = false, type = 'text', ...sis
             type="button"
             className="au-mata"
             aria-label={lihat ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+            aria-pressed={lihat}
             onClick={() => setLihat((x) => !x)}
           >
             <Ikon nama={lihat ? 'mata-mati' : 'mata'} ukuran={28} />

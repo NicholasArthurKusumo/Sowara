@@ -7,12 +7,14 @@ import { Jumlah } from '../components/laporan/Total.jsx'
 import BackButton from '../components/ui/BackButton.jsx'
 import { uangLaporan } from '../lib/laporan.js'
 import { getMinggu } from '../lib/minggu.js'
+import { useTerawal } from '../lib/jendelaData.js'
 import { pindah, useKueri } from '../lib/router.jsx'
 import { akhirMinggu, jendela7, rentang } from '../lib/tanggal.js'
 import { useMuat } from '../lib/useMuat.js'
 
 export default function DetailMingguan() {
-  const { tanggal: akhir, alihkan } = akhirMinggu(useKueri())
+  const terawal = useTerawal()
+  const { tanggal: akhir, alihkan } = akhirMinggu(useKueri(), undefined, terawal)
 
   useEffect(() => {
     if (alihkan) pindah(`/analisa/minggu?akhir=${akhir}`, { ganti: true })

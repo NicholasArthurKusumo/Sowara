@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import DialogAksi from './DialogAksi.jsx'
 import { pindah } from '../../lib/router.jsx'
 import { umumkan } from '../../lib/useStatus.js'
-import { akunAktif, akunButuhSandi, hapusDataTransaksi, keluar } from '../../services/auth.js'
-import { nyalakanSimpanSebulan } from '../../services/pengaturan.js'
+import { akunAktif, akunButuhSandi, keluar } from '../../services/auth.js'
+import { hapusSemuaTransaksi } from '../../services/dataWarung.js'
 
 const AKSI = {
   ubah: {
@@ -11,11 +11,12 @@ const AKSI = {
     jalankan: () => pindah('/pengaturan/warung'),
   },
   hapus: {
-    isi: 'Semua transaksi warungmu akan dihapus. Barang, stok, dan akunmu tetap ada.',
+    isi: 'Semua transaksi warungmu akan dihapus selamanya: antrean, transaksi yang sudah dikonfirmasi, dan riwayat penjualan. Barang, akun, dan jumlah stok tidak berubah. Stok tidak dikembalikan ke nol.',
     bahaya: true,
+    pesanServer: true,
     sandi: () => akunButuhSandi(akunAktif()),
-    jalankan: () => {
-      hapusDataTransaksi()
+    jalankan: async () => {
+      await hapusSemuaTransaksi()
       umumkan('Semua transaksi warungmu sudah dihapus.')
     },
   },
@@ -25,10 +26,6 @@ const AKSI = {
       keluar()
       pindah('/')
     },
-  },
-  simpan: {
-    isi: 'Catatan penjualan, barang masuk, dan penyesuaian yang lebih dari 30 hari akan dihapus. Stok barang tidak berubah.',
-    jalankan: () => nyalakanSimpanSebulan(),
   },
 }
 
@@ -58,6 +55,7 @@ export function useAksi() {
       key={aktif}
       isi={config.isi}
       bahaya={config.bahaya}
+      pesanServer={config.pesanServer}
       butuhSandi={config.sandi ? config.sandi() : false}
       onKonfirmasi={config.jalankan}
       onSelesai={tutup}

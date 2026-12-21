@@ -10,11 +10,12 @@ import { verifikasiSandi } from '../../services/auth.js'
 
 const TANYA = 'Apakah Kamu Yakin Melakukan Ini'
 
-export default function DialogAksi({ isi, butuhSandi = false, bahaya = false, keteranganSandi, onKonfirmasi, onSelesai, onBatal }) {
+export default function DialogAksi({ isi, butuhSandi = false, bahaya = false, pesanServer = false, keteranganSandi, onKonfirmasi, onSelesai, onBatal }) {
   const formId = useId()
   const [sandi, setSandi] = useState('')
   const [galatSandi, setGalatSandi] = useState('')
   const [galatUmum, setGalatUmum] = useState(false)
+  const [pesanGalat, setPesanGalat] = useState('')
   const [proses, setProses] = useState(false)
 
   async function kirim(event) {
@@ -23,6 +24,7 @@ export default function DialogAksi({ isi, butuhSandi = false, bahaya = false, ke
     if (proses) return
     setGalatSandi('')
     setGalatUmum(false)
+    setPesanGalat('')
     if (butuhSandi && !sandi) {
       setGalatSandi('Isi password dulu.')
       return
@@ -35,6 +37,7 @@ export default function DialogAksi({ isi, butuhSandi = false, bahaya = false, ke
     }
     const hasil = await jalankanAmanAsync(() => onKonfirmasi(sandi))
     if (hasil.galat) {
+      setPesanGalat(pesanServer ? (hasil.sebab?.message ?? '') : '')
       setGalatUmum(true)
       setProses(false)
       return
@@ -89,12 +92,12 @@ export default function DialogAksi({ isi, butuhSandi = false, bahaya = false, ke
             }}
             galat={galatSandi}
             autoComplete="off"
-            data-fokus=""
+            data-fokus={bahaya ? undefined : ''}
           />
         ) : null}
         {butuhSandi ? <p className="aksi-tanya">{TANYA}</p> : null}
         <p className="aksi-isi">{isi}</p>
-        {galatUmum ? <GalatForm onUlang={() => document.getElementById(formId)?.requestSubmit()} /> : null}
+        {galatUmum ? <GalatForm pesan={pesanGalat || undefined} onUlang={() => document.getElementById(formId)?.requestSubmit()} /> : null}
       </form>
     </Dialog>
   )
