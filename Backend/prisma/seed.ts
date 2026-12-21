@@ -134,7 +134,7 @@ async function seedRiwayat(id: Map<string, number>) {
             create: { barangId, merekId: s.merek, stok: s.stok },
          });
       }
-   });
+   }, { maxWait: 10_000, timeout: 120_000 });
 
    return { transaksi: riwayat.baris.length, dilewati: false };
 }
