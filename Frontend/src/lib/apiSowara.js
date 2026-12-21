@@ -53,4 +53,6 @@ export const ringkasanHari = async (tanggal, sinyal) => (await minta(`/penjualan
 
 export const transaksiHarian = (tanggal, sinyal) => minta(`/transaksi-harian?tanggal=${tanggal}`, { sinyal })
 
+export const hapusDataTransaksi = async () => (await minta('/data-transaksi', { method: 'DELETE' })).data
+
 export const prediksi = (sinyal) => minta('/prediksi', { sinyal })

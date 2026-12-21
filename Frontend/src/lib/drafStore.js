@@ -66,7 +66,19 @@ export function buatDrafStore(ambilSimpanan = () => window.sessionStorage) {
     return () => pendengar.delete(fn)
   }
 
-  return { ambil, simpan, buang, buangItem, ubahItem, langganan }
+  function kosongkan() {
+    try {
+      ambilSimpanan().removeItem(KUNCI_DRAF)
+    } catch {
+      cadangan = null
+    }
+    cadangan = null
+    mentah = undefined
+    cache = {}
+    pendengar.forEach((fn) => fn())
+  }
+
+  return { ambil, simpan, buang, buangItem, ubahItem, kosongkan, langganan }
 }
 
 export const KUNCI_TEKS = 'sowara.v1.teks'
@@ -88,6 +100,14 @@ export function buatTeksStore(ambilSimpanan = () => window.sessionStorage) {
       cadangan.set(kelompokId, teks)
       try {
         ambilSimpanan().setItem(KUNCI_TEKS, JSON.stringify({ ...semua(), [kelompokId]: teks }))
+      } catch {
+        return
+      }
+    },
+    kosongkan() {
+      cadangan.clear()
+      try {
+        ambilSimpanan().removeItem(KUNCI_TEKS)
       } catch {
         return
       }

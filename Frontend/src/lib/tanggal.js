@@ -26,16 +26,16 @@ export function tanggalSah(teks) {
   return !Number.isNaN(d.getTime()) && keTeks(d) === teks
 }
 
-function dariKueri(kueri, nama, kini) {
+function dariKueri(kueri, nama, kini, terawal) {
   const diminta = new URLSearchParams(kueri).get(nama)
   const sekarang = hariIni(kini)
   if (diminta === null) return { tanggal: sekarang, alihkan: false }
-  if (!tanggalSah(diminta) || diminta > sekarang) return { tanggal: sekarang, alihkan: true }
+  if (!tanggalSah(diminta) || diminta > sekarang || (terawal && diminta < terawal)) return { tanggal: sekarang, alihkan: true }
   return { tanggal: diminta, alihkan: false }
 }
 
-export const tanggalHarian = (kueri, kini) => dariKueri(kueri, 'tanggal', kini)
-export const akhirMinggu = (kueri, kini) => dariKueri(kueri, 'akhir', kini)
+export const tanggalHarian = (kueri, kini, terawal) => dariKueri(kueri, 'tanggal', kini, terawal)
+export const akhirMinggu = (kueri, kini, terawal) => dariKueri(kueri, 'akhir', kini, terawal && geser(terawal, 6))
 
 export const jendela7 = (akhir) => Array.from({ length: 7 }, (_, i) => geser(akhir, i - 6))
 export const namaHari = (tanggal) => `${HARI[keUtc(tanggal).getUTCDay()]}, ${tanggalHariBulan(tanggal)}`
@@ -51,7 +51,7 @@ export function geserBulan(bulan, n) {
   return keTeks(d).slice(0, 7)
 }
 
-export function kalender(bulan, kini) {
+export function kalender(bulan, kini, terawal) {
   const sekarang = hariIni(kini)
   const awal = keUtc(`${bulan}-01`)
   const kosong = (awal.getUTCDay() + 6) % 7
@@ -60,12 +60,12 @@ export function kalender(bulan, kini) {
     ...Array(kosong).fill(null),
     ...Array.from({ length: jumlah }, (_, i) => {
       const tanggal = `${bulan}-${String(i + 1).padStart(2, '0')}`
-      return { tanggal, hari: i + 1, mati: tanggal > sekarang }
+      return { tanggal, hari: i + 1, mati: tanggal > sekarang || Boolean(terawal && tanggal < terawal) }
     }),
   ]
 }
 
-export function gerakFokus(tanggal, tombol, kini) {
+export function gerakFokus(tanggal, tombol, kini, terawal) {
   const tujuan = geser(tanggal, GESER_PANAH[tombol] ?? 0)
-  return tujuan > hariIni(kini) ? tanggal : tujuan
+  return tujuan > hariIni(kini) || (terawal && tujuan < terawal) ? tanggal : tujuan
 }

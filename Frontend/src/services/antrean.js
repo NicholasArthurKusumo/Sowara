@@ -10,7 +10,6 @@ import { awalHari, bulat3, buatId, formatAngka } from '../lib/format.js'
 import { cocokkan, cocokkanTeks, namaMerek } from './pencocokan.js'
 import { infoBarang, selaraskanTotal } from './barang.js'
 import { hargaUntuk } from './daftarBarang.js'
-import { bersihkanBilaAktif } from './pengaturan.js'
 
 function barangDari(id) {
   const barang = barangStore.ambil().find((b) => b.id === id)
@@ -242,7 +241,6 @@ export function konfirmasi(id, sekarang = Date.now()) {
   const pesan = terapkanKonfirmasi(catatan, sekarang)
   if (pesan === null) return null
   antreanStore.ubah((daftar) => daftar.filter((c) => c.id !== id))
-  bersihkanBilaAktif(sekarang)
   return pesan
 }
 

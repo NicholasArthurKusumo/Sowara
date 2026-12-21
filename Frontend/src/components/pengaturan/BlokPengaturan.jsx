@@ -10,12 +10,13 @@ export function TombolPil({ ikon, pink = false, className = '', children, ...sis
   )
 }
 
-export function Blok({ judul, keterangan, children }) {
+export function Blok({ judul, keterangan, catatan, children }) {
   const id = useId()
   return (
     <section className="pengaturan-blok" aria-labelledby={id}>
       <h2 id={id}>{judul}</h2>
       <p>{keterangan}</p>
+      {catatan ? <p className="pengaturan-catatan">{catatan}</p> : null}
       {children}
     </section>
   )

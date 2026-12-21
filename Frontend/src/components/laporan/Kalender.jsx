@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { gerakFokus, geserBulan, hariIni, kalender, namaBulan, tanggalHariBulan } from '../../lib/tanggal.js'
+import { useTerawal } from '../../lib/jendelaData.js'
 import { pindah } from '../../lib/router.jsx'
 
 const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 
 export default function Kalender({ tanggal, terpilih = [tanggal] }) {
   const sekarang = hariIni()
+  const terawal = useTerawal()
   const [lihat, setLihat] = useState({ dari: tanggal, bulan: tanggal.slice(0, 7), fokus: tanggal })
   const akar = useRef(null)
   const perluFokus = useRef(false)
@@ -18,19 +20,21 @@ export default function Kalender({ tanggal, terpilih = [tanggal] }) {
     akar.current.querySelector(`[data-tanggal="${lihat.fokus}"]`)?.focus()
   }, [lihat])
 
-  const sel = kalender(lihat.bulan)
+  const sel = kalender(lihat.bulan, undefined, terawal)
   const terbaru = lihat.bulan >= sekarang.slice(0, 7)
+  const awalBulan = Boolean(terawal) && lihat.bulan <= terawal.slice(0, 7)
   const fokus = lihat.fokus.startsWith(lihat.bulan) ? lihat.fokus : `${lihat.bulan}-01`
 
   function ganti(n) {
     if (n > 0 && terbaru) return
+    if (n < 0 && awalBulan) return
     setLihat({ ...lihat, bulan: geserBulan(lihat.bulan, n) })
   }
 
   function tekan(event) {
     if (!event.key.startsWith('Arrow') || !event.target.dataset.tanggal) return
     event.preventDefault()
-    const tujuan = gerakFokus(event.target.dataset.tanggal, event.key)
+    const tujuan = gerakFokus(event.target.dataset.tanggal, event.key, undefined, terawal)
     perluFokus.current = true
     setLihat({ ...lihat, bulan: tujuan.slice(0, 7), fokus: tujuan })
   }
@@ -45,7 +49,13 @@ export default function Kalender({ tanggal, terpilih = [tanggal] }) {
         <p>Hari ini: {tanggalHariBulan(sekarang)}</p>
       </div>
       <div className="lp-bulan">
-        <button type="button" aria-label="Bulan sebelumnya" onClick={() => ganti(-1)}>
+        <button
+          type="button"
+          aria-label="Bulan sebelumnya"
+          aria-disabled={awalBulan || undefined}
+          aria-describedby={awalBulan ? 'lp-kalender-batas' : undefined}
+          onClick={() => ganti(-1)}
+        >
           ‹
         </button>
         <p aria-live="polite">{namaBulan(lihat.bulan)}</p>
@@ -102,6 +112,7 @@ export default function Kalender({ tanggal, terpilih = [tanggal] }) {
           Tanggal terpilih
         </span>
         <span id="lp-kalender-alasan">Tanggal setelah hari ini belum bisa dipilih.</span>
+        {terawal ? <span id="lp-kalender-batas">Data lebih dari 30 hari disembunyikan (pengaturan Simpan untuk 1 bulan).</span> : null}
       </p>
     </section>
   )

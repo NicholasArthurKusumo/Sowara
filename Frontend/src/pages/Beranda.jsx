@@ -11,12 +11,13 @@ import { drafStore, teksStore } from '../lib/drafStore.js'
 import { buatId } from '../lib/format.js'
 import { AWAL, BATAS_DIAM_MS, kartuMesin, tampilanKartu } from '../lib/kartuMesin.js'
 import { kirim } from '../lib/pengirim.js'
+import { keputusanOtomatis } from '../lib/konfirmasiOtomatis.js'
 import { bacaTanda, simpanPilihan } from '../lib/pilihBarang.js'
 import { bolehGerak } from '../lib/gerak.js'
 import { bisaDikirim, siapkanItem, susunAntrean, tanggalPanjang, terapkanBarang, tanggalWib, waktuWib } from '../lib/transaksiAturan.js'
 import { umumkan, useOnline } from '../lib/useStatus.js'
 import { useStore } from '../store/buatStore.js'
-import { warungStore } from '../store/index.js'
+import { pengaturanStore, warungStore } from '../store/index.js'
 import { transcribe } from '../transcribe.js'
 import { useRecorder } from '../useRecorder.js'
 
@@ -75,7 +76,7 @@ export default function Beranda() {
             return cocok ? { ...item, id: cocok.baris.id, alasanServer: cocok.baris.alasan } : item
           }),
         }))
-        return true
+        return terkirim
       } catch (galat) {
         ubahHasil(kelompokId, (h) => ({ ...h, mengirim: false, pesan: `Belum masuk antrean. ${galat.message}` }))
         return false
@@ -97,6 +98,26 @@ export default function Beranda() {
     return () => clearTimeout(jeda)
   }, [tampilan, hapus, ganti, sentuhan, kartu.hasil?.kelompokId])
 
+  async function konfirmasiOtomatis(kelompokId, items, terkirim) {
+    if (!data.barang.length) return
+    const gabung = items.map((item) => {
+      const cocok = terkirim.find((t) => t.uid === item.uid)
+      return cocok ? { ...item, id: cocok.baris.id, alasanServer: cocok.baris.alasan } : item
+    })
+    const keputusan = keputusanOtomatis({ aktif: pengaturanStore.ambil().konfirmasiOtomatis, kelompokId, items: gabung, barang: data.barang })
+    if (!keputusan) return
+    try {
+      const jawaban = await api.konfirmasiAntrean(keputusan)
+      if (!jawaban.tersimpan) return
+      const semua = Boolean(keputusan.kelompokId) && !jawaban.dilewati.length
+      const info = semua ? 'Dikonfirmasi otomatis.' : `${jawaban.tersimpan} baris dikonfirmasi otomatis. Sisanya menunggu konfirmasimu.`
+      umumkan(info)
+      ubahHasil(kelompokId, (h) => ({ ...h, terkonfirmasi: semua, info, pesan: '' }))
+    } catch (galat) {
+      ubahHasil(kelompokId, (h) => ({ ...h, pesan: `Konfirmasi otomatis gagal, transaksi tetap di antrean. ${galat.message}` }))
+    }
+  }
+
   async function proses(teks) {
     setGalatMik('')
     kerjakan({ tipe: 'olah' })
@@ -116,7 +137,8 @@ export default function Beranda() {
       drafStore.simpan({ kelompokId, teks, waktu: waktuWib(), items })
       teksStore.simpan(kelompokId, teks)
       kerjakan({ tipe: 'hasil', hasil: { kelompokId, teks, items, terkonfirmasi: false, mengirim: false, pesan: '' } })
-      await kirimKelompok(kelompokId)
+      const terkirim = await kirimKelompok(kelompokId)
+      if (terkirim) await konfirmasiOtomatis(kelompokId, items, terkirim)
       await muat()
     } catch (galat) {
       setGalatMik(galat.message)
