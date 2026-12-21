@@ -6,4 +6,8 @@ export const ALIAS: Record<string, string> = {
    kopi: 'kapal api',
    'air mineral': 'aqua',
    'air putih': 'aqua',
+   'indomie goreng': 'indomie',
+   'indomie soto': 'indomie',
+   telur: 'telur ayam ras',
+   tulur: 'telur ayam ras',
 };

@@ -1,0 +1,753 @@
+[
+  {
+    "produkId": "P-beras",
+    "nama": "Beras",
+    "satuan": "kg",
+    "hargaJual": 15000,
+    "hargaBeli": 13000,
+    "merek": [
+      "Rojolele",
+      "Pandan Wangi",
+      "Topi Koki",
+      "Maknyuss",
+      "Setra Ramos",
+      "Fortune",
+      "Sania",
+      "Ayam Jago",
+      "Cap Bunga"
+    ]
+  },
+  {
+    "produkId": "P-minyak-goreng",
+    "nama": "Minyak goreng",
+    "satuan": "liter",
+    "hargaJual": 18000,
+    "hargaBeli": 16500,
+    "merek": [
+      "Bimoli",
+      "Filma",
+      "Fortune",
+      "Sania",
+      "Tropical",
+      "Sunco",
+      "Camar",
+      "Rose Brand",
+      "Kunci Mas",
+      "Minyakita"
+    ]
+  },
+  {
+    "produkId": "P-gula-pasir",
+    "nama": "Gula pasir",
+    "satuan": "kg",
+    "hargaJual": 17000,
+    "hargaBeli": 15500,
+    "merek": [
+      "Gulaku",
+      "Rose Brand",
+      "Cap Tebu",
+      "Sania",
+      "Gula Kita"
+    ]
+  },
+  {
+    "produkId": "P-tepung-terigu",
+    "nama": "Tepung terigu",
+    "satuan": "kg",
+    "hargaJual": 12000,
+    "hargaBeli": 10500,
+    "merek": [
+      "Segitiga Biru",
+      "Cakra Kembar",
+      "Kunci Biru",
+      "Lencana Merah",
+      "Bogasari",
+      "Kereta Kencana"
+    ]
+  },
+  {
+    "produkId": "P-telur-ayam-ras",
+    "nama": "Telur ayam ras",
+    "satuan": "butir",
+    "hargaJual": 2500,
+    "hargaBeli": 2100,
+    "merek": [
+      "Tanpa Merek"
+    ]
+  },
+  {
+    "produkId": "P-telur-ayam-kampung",
+    "nama": "Telur ayam kampung",
+    "satuan": "butir",
+    "hargaJual": 3500,
+    "hargaBeli": 3000,
+    "merek": [
+      "Tanpa Merek"
+    ]
+  },
+  {
+    "produkId": "P-telur-bebek",
+    "nama": "Telur bebek",
+    "satuan": "butir",
+    "hargaJual": 3500,
+    "hargaBeli": 3000,
+    "merek": [
+      "Tanpa Merek"
+    ]
+  },
+  {
+    "produkId": "P-mie-instan",
+    "nama": "Mie instan",
+    "satuan": "bungkus",
+    "hargaJual": 3500,
+    "hargaBeli": 3000,
+    "merek": [
+      "Indomie",
+      "Mie Sedaap",
+      "Supermi",
+      "Sarimi",
+      "Pop Mie",
+      "Gaga",
+      "Lemonilo"
+    ]
+  },
+  {
+    "produkId": "P-bubur-bayi",
+    "nama": "Bubur bayi",
+    "satuan": "sachet",
+    "hargaJual": 3000,
+    "hargaBeli": 2600,
+    "merek": [
+      "SUN",
+      "Milna",
+      "Cerelac",
+      "Promina",
+      "Mamamia"
+    ]
+  },
+  {
+    "produkId": "P-sarden-kaleng",
+    "nama": "Sarden kaleng",
+    "satuan": "kaleng",
+    "hargaJual": 11000,
+    "hargaBeli": 9500,
+    "merek": [
+      "ABC",
+      "Botan",
+      "Maya",
+      "Gaga"
+    ]
+  },
+  {
+    "produkId": "P-kornet",
+    "nama": "Kornet",
+    "satuan": "kaleng",
+    "hargaJual": 22000,
+    "hargaBeli": 19500,
+    "merek": [
+      "Pronas"
+    ]
+  },
+  {
+    "produkId": "P-penyedap-rasa",
+    "nama": "Penyedap rasa",
+    "satuan": "sachet",
+    "hargaJual": 1000,
+    "hargaBeli": 800,
+    "merek": [
+      "Royco",
+      "Masako",
+      "Sasa",
+      "Ajinomoto",
+      "Miwon",
+      "Totole",
+      "Sajiku"
+    ]
+  },
+  {
+    "produkId": "P-kecap",
+    "nama": "Kecap",
+    "satuan": "botol",
+    "hargaJual": 12000,
+    "hargaBeli": 10000,
+    "merek": [
+      "ABC",
+      "Bango",
+      "Sedaap",
+      "Indofood",
+      "Cap Tuna"
+    ]
+  },
+  {
+    "produkId": "P-saus-sambal",
+    "nama": "Saus sambal",
+    "satuan": "botol",
+    "hargaJual": 9000,
+    "hargaBeli": 7500,
+    "merek": [
+      "ABC",
+      "Indofood",
+      "Sedaap"
+    ]
+  },
+  {
+    "produkId": "P-saus-tomat",
+    "nama": "Saus tomat",
+    "satuan": "botol",
+    "hargaJual": 9000,
+    "hargaBeli": 7500,
+    "merek": [
+      "ABC",
+      "Del Monte",
+      "Heinz"
+    ]
+  },
+  {
+    "produkId": "P-garam",
+    "nama": "Garam",
+    "satuan": "bungkus",
+    "hargaJual": 3500,
+    "hargaBeli": 2800,
+    "merek": [
+      "Refina",
+      "Cap Kapal",
+      "Dolpin",
+      "Daun",
+      "Dua Kelinci"
+    ]
+  },
+  {
+    "produkId": "P-bumbu-instan",
+    "nama": "Bumbu instan",
+    "satuan": "sachet",
+    "hargaJual": 2500,
+    "hargaBeli": 2000,
+    "merek": [
+      "Indofood",
+      "Sajiku",
+      "Racik",
+      "Ladaku",
+      "Desaku",
+      "Koepoe-Koepoe"
+    ]
+  },
+  {
+    "produkId": "P-air-mineral",
+    "nama": "Air mineral",
+    "satuan": "botol",
+    "hargaJual": 3000,
+    "hargaBeli": 2300,
+    "merek": [
+      "Aqua",
+      "Le Minerale",
+      "Club",
+      "Cleo",
+      "Ades",
+      "Vit",
+      "Nestle Pure Life"
+    ]
+  },
+  {
+    "produkId": "P-air-galon",
+    "nama": "Air galon",
+    "satuan": "galon",
+    "hargaJual": 20000,
+    "hargaBeli": 17000,
+    "merek": [
+      "Aqua",
+      "Le Minerale"
+    ]
+  },
+  {
+    "produkId": "P-teh",
+    "nama": "Teh",
+    "satuan": "kotak",
+    "hargaJual": 12000,
+    "hargaBeli": 10000,
+    "merek": [
+      "Tong Tji",
+      "2 Tang",
+      "Gopek",
+      "Sariwangi",
+      "Sosro"
+    ]
+  },
+  {
+    "produkId": "P-teh-botol",
+    "nama": "Teh botol",
+    "satuan": "botol",
+    "hargaJual": 5000,
+    "hargaBeli": 4000,
+    "merek": [
+      "Sosro",
+      "Teh Pucuk"
+    ]
+  },
+  {
+    "produkId": "P-kopi-sachet",
+    "nama": "Kopi sachet",
+    "satuan": "sachet",
+    "hargaJual": 1500,
+    "hargaBeli": 1200,
+    "merek": [
+      "Kapal Api",
+      "Nescafe",
+      "Good Day",
+      "ABC",
+      "Torabika",
+      "Luwak",
+      "Indocafe"
+    ]
+  },
+  {
+    "produkId": "P-susu",
+    "nama": "Susu",
+    "satuan": "kaleng",
+    "hargaJual": 13000,
+    "hargaBeli": 11000,
+    "merek": [
+      "Dancow",
+      "Indomilk",
+      "Frisian Flag",
+      "Bendera",
+      "Ultra Milk",
+      "Cap Nona"
+    ]
+  },
+  {
+    "produkId": "P-minuman-sachet",
+    "nama": "Minuman sachet",
+    "satuan": "sachet",
+    "hargaJual": 1500,
+    "hargaBeli": 1200,
+    "merek": [
+      "Marimas",
+      "Nutrisari",
+      "Pop Ice",
+      "Jasjus",
+      "Tang",
+      "Milo"
+    ]
+  },
+  {
+    "produkId": "P-minuman-ringan",
+    "nama": "Minuman ringan",
+    "satuan": "botol",
+    "hargaJual": 6000,
+    "hargaBeli": 5000,
+    "merek": [
+      "Coca-Cola",
+      "Pepsi",
+      "Sprite",
+      "Fanta",
+      "Pocari Sweat",
+      "Mizone"
+    ]
+  },
+  {
+    "produkId": "P-keripik",
+    "nama": "Keripik",
+    "satuan": "bungkus",
+    "hargaJual": 8000,
+    "hargaBeli": 6500,
+    "merek": [
+      "Chitato",
+      "Lays",
+      "Qtela",
+      "Taro",
+      "Pilus",
+      "Kusuka",
+      "Piattos"
+    ]
+  },
+  {
+    "produkId": "P-kerupuk",
+    "nama": "Kerupuk",
+    "satuan": "bungkus",
+    "hargaJual": 6000,
+    "hargaBeli": 4800,
+    "merek": [
+      "Tanpa Merek"
+    ]
+  },
+  {
+    "produkId": "P-biskuit",
+    "nama": "Biskuit",
+    "satuan": "bungkus",
+    "hargaJual": 9000,
+    "hargaBeli": 7500,
+    "merek": [
+      "Roma",
+      "Biskuat",
+      "Marie Regal",
+      "Monde",
+      "Oreo",
+      "Khong Guan",
+      "Good Time"
+    ]
+  },
+  {
+    "produkId": "P-wafer",
+    "nama": "Wafer",
+    "satuan": "bungkus",
+    "hargaJual": 2500,
+    "hargaBeli": 2000,
+    "merek": [
+      "Tango",
+      "Superstar",
+      "Nabati",
+      "Beng-Beng",
+      "Astor"
+    ]
+  },
+  {
+    "produkId": "P-permen",
+    "nama": "Permen",
+    "satuan": "bungkus",
+    "hargaJual": 5000,
+    "hargaBeli": 4000,
+    "merek": [
+      "Kopiko",
+      "Relaxa",
+      "Hexos",
+      "Davos",
+      "Mentos",
+      "Fisherman's Friend"
+    ]
+  },
+  {
+    "produkId": "P-cokelat",
+    "nama": "Cokelat",
+    "satuan": "batang",
+    "hargaJual": 7000,
+    "hargaBeli": 5800,
+    "merek": [
+      "Silverqueen",
+      "Delfi",
+      "Cadbury",
+      "Chocolatos"
+    ]
+  },
+  {
+    "produkId": "P-rokok",
+    "nama": "Rokok",
+    "satuan": "bungkus",
+    "hargaJual": 28000,
+    "hargaBeli": 26500,
+    "merek": [
+      "Gudang Garam",
+      "Djarum Super",
+      "Sampoerna Mild",
+      "Marlboro",
+      "Dji Sam Soe",
+      "LA Lights",
+      "Surya 12",
+      "Esse"
+    ]
+  },
+  {
+    "produkId": "P-sabun-mandi",
+    "nama": "Sabun mandi",
+    "satuan": "batang",
+    "hargaJual": 4000,
+    "hargaBeli": 3200,
+    "merek": [
+      "Lifebuoy",
+      "Lux",
+      "Dettol",
+      "Nuvo",
+      "Giv",
+      "Shinzui",
+      "Dove"
+    ]
+  },
+  {
+    "produkId": "P-sampo",
+    "nama": "Sampo",
+    "satuan": "sachet",
+    "hargaJual": 1500,
+    "hargaBeli": 1200,
+    "merek": [
+      "Pantene",
+      "Clear",
+      "Sunsilk",
+      "Lifebuoy",
+      "Rejoice",
+      "Dove",
+      "Head & Shoulders"
+    ]
+  },
+  {
+    "produkId": "P-pasta-gigi",
+    "nama": "Pasta gigi",
+    "satuan": "tube",
+    "hargaJual": 12000,
+    "hargaBeli": 10000,
+    "merek": [
+      "Pepsodent",
+      "Ciptadent",
+      "Close Up",
+      "Formula",
+      "Sensodyne",
+      "Ratz"
+    ]
+  },
+  {
+    "produkId": "P-sikat-gigi",
+    "nama": "Sikat gigi",
+    "satuan": "buah",
+    "hargaJual": 8000,
+    "hargaBeli": 6200,
+    "merek": [
+      "Formula",
+      "Pepsodent",
+      "Oral-B",
+      "Ciptadent",
+      "Kodomo"
+    ]
+  },
+  {
+    "produkId": "P-pembalut",
+    "nama": "Pembalut",
+    "satuan": "bungkus",
+    "hargaJual": 12000,
+    "hargaBeli": 10000,
+    "merek": [
+      "Laurier",
+      "Softex",
+      "Charm",
+      "Kotex",
+      "Sofy"
+    ]
+  },
+  {
+    "produkId": "P-popok-bayi",
+    "nama": "Popok bayi",
+    "satuan": "bungkus",
+    "hargaJual": 45000,
+    "hargaBeli": 40000,
+    "merek": [
+      "MamyPoko",
+      "Sweety",
+      "Pampers",
+      "Merries",
+      "Huggies"
+    ]
+  },
+  {
+    "produkId": "P-deterjen-bubuk",
+    "nama": "Deterjen bubuk",
+    "satuan": "sachet",
+    "hargaJual": 2000,
+    "hargaBeli": 1600,
+    "merek": [
+      "Rinso",
+      "Daia",
+      "Attack",
+      "So Klin",
+      "Surf",
+      "Boom"
+    ]
+  },
+  {
+    "produkId": "P-pelembut-pakaian",
+    "nama": "Pelembut pakaian",
+    "satuan": "sachet",
+    "hargaJual": 2000,
+    "hargaBeli": 1600,
+    "merek": [
+      "Molto",
+      "So Klin",
+      "Downy",
+      "Kispray"
+    ]
+  },
+  {
+    "produkId": "P-sabun-cuci-piring",
+    "nama": "Sabun cuci piring",
+    "satuan": "sachet",
+    "hargaJual": 2000,
+    "hargaBeli": 1600,
+    "merek": [
+      "Sunlight",
+      "Mama Lemon",
+      "Mama Lime",
+      "Vixal",
+      "Cussons"
+    ]
+  },
+  {
+    "produkId": "P-pembersih-lantai",
+    "nama": "Pembersih lantai",
+    "satuan": "sachet",
+    "hargaJual": 2500,
+    "hargaBeli": 2000,
+    "merek": [
+      "Wipol",
+      "Super Pell",
+      "Stella",
+      "Vixal",
+      "Porstex"
+    ]
+  },
+  {
+    "produkId": "P-pewangi-ruangan",
+    "nama": "Pewangi ruangan",
+    "satuan": "botol",
+    "hargaJual": 15000,
+    "hargaBeli": 12500,
+    "merek": [
+      "Stella",
+      "Glade",
+      "Bayfresh"
+    ]
+  },
+  {
+    "produkId": "P-obat-sakit-kepala",
+    "nama": "Obat sakit kepala",
+    "satuan": "strip",
+    "hargaJual": 3500,
+    "hargaBeli": 2800,
+    "merek": [
+      "Panadol",
+      "Bodrex",
+      "Paramex",
+      "Oskadon"
+    ]
+  },
+  {
+    "produkId": "P-obat-maag",
+    "nama": "Obat maag",
+    "satuan": "strip",
+    "hargaJual": 5000,
+    "hargaBeli": 4000,
+    "merek": [
+      "Promag"
+    ]
+  },
+  {
+    "produkId": "P-obat-masuk-angin",
+    "nama": "Obat masuk angin",
+    "satuan": "sachet",
+    "hargaJual": 3500,
+    "hargaBeli": 2800,
+    "merek": [
+      "Antangin",
+      "Tolak Angin"
+    ]
+  },
+  {
+    "produkId": "P-obat-batuk",
+    "nama": "Obat batuk",
+    "satuan": "sachet",
+    "hargaJual": 3000,
+    "hargaBeli": 2400,
+    "merek": [
+      "Komix",
+      "OBH Combi"
+    ]
+  },
+  {
+    "produkId": "P-balsem-pegal",
+    "nama": "Balsem pegal",
+    "satuan": "tube",
+    "hargaJual": 10000,
+    "hargaBeli": 8000,
+    "merek": [
+      "Counterpain"
+    ]
+  },
+  {
+    "produkId": "P-plester",
+    "nama": "Plester",
+    "satuan": "bungkus",
+    "hargaJual": 6000,
+    "hargaBeli": 4800,
+    "merek": [
+      "Hansaplast"
+    ]
+  },
+  {
+    "produkId": "P-antiseptik",
+    "nama": "Antiseptik",
+    "satuan": "botol",
+    "hargaJual": 14000,
+    "hargaBeli": 11500,
+    "merek": [
+      "Betadine"
+    ]
+  },
+  {
+    "produkId": "P-minyak-kayu-putih",
+    "nama": "Minyak kayu putih",
+    "satuan": "botol",
+    "hargaJual": 15000,
+    "hargaBeli": 12500,
+    "merek": [
+      "Caplang"
+    ]
+  },
+  {
+    "produkId": "P-gas-lpg",
+    "nama": "Gas LPG",
+    "satuan": "tabung",
+    "hargaJual": 22000,
+    "hargaBeli": 19500,
+    "merek": [
+      "Pertamina",
+      "Bright Gas"
+    ]
+  },
+  {
+    "produkId": "P-obat-nyamuk",
+    "nama": "Obat nyamuk",
+    "satuan": "buah",
+    "hargaJual": 5000,
+    "hargaBeli": 4000,
+    "merek": [
+      "Baygon",
+      "Hit",
+      "Vape",
+      "Fumakilla",
+      "Mortein"
+    ]
+  },
+  {
+    "produkId": "P-baterai",
+    "nama": "Baterai",
+    "satuan": "buah",
+    "hargaJual": 5000,
+    "hargaBeli": 4000,
+    "merek": [
+      "ABC",
+      "Panasonic",
+      "Eveready",
+      "Energizer"
+    ]
+  },
+  {
+    "produkId": "P-lampu",
+    "nama": "Lampu",
+    "satuan": "buah",
+    "hargaJual": 18000,
+    "hargaBeli": 15000,
+    "merek": [
+      "Philips",
+      "Hannochs",
+      "Osram",
+      "Panasonic"
+    ]
+  },
+  {
+    "produkId": "P-korek-api",
+    "nama": "Korek api",
+    "satuan": "buah",
+    "hargaJual": 2500,
+    "hargaBeli": 2000,
+    "merek": [
+      "Tokai",
+      "Zippo",
+      "Cricket"
+    ]
+  }
+]

@@ -12,6 +12,8 @@
       "prisma:generate": "prisma generate",
       "prisma:studio": "prisma studio",
       "db:seed": "tsx prisma/seed.ts",
+      "db:seed:katalog": "node prisma/seed/buatKatalog.mjs",
+      "db:seed:verifikasi": "tsx prisma/seed/verifikasi.ts",
       "lint": "eslint src --ext .ts",
       "format": "prettier --write ."
    },
