@@ -91,11 +91,16 @@ const lengkapi = (
 
    if (item.barang) {
       const alias = ALIAS[item.barang.toLowerCase().replace(/\s+/g, ' ')];
-      const dicari = alias ?? item.barang;
-      const hasil = cocokkanNama(dicari, kandidat);
+      const langsung = alias ? cocokkanNama(item.barang, kandidat) : null;
+      const pakaiAlias = alias !== undefined && langsung?.status !== 'cocok';
+      const dicari = pakaiAlias ? alias : item.barang;
+      const hasil =
+         langsung?.status === 'cocok' ? langsung : cocokkanNama(dicari, kandidat);
       if (hasil.status === 'cocok') {
          barang = hasil.barang;
-         if (alias) alasan.push(`dicocokkan sebagian dengan '${barang.nama}'`);
+         if (pakaiAlias) {
+            alasan.push(`dicocokkan sebagian dengan '${barang.nama}'`);
+         }
       } else if (hasil.status === 'ambigu') {
          const [a, b] = hasil.barang;
          alasan.push(`nama barang ambigu: "${a.nama}" atau "${b.nama}"`);
