@@ -2,19 +2,19 @@ import { useMemo, useRef, useState } from 'react'
 import BackButton from '../components/ui/BackButton.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
 import Tombol from '../components/ui/Tombol.jsx'
-import { GalatForm, PesanKosong } from '../components/ui/Status.jsx'
+import { AlasanKunci } from '../components/akun/Auth.jsx'
 import KartuBarang from '../components/KartuBarang.jsx'
+import KeadaanGrid from '../components/barang/KeadaanGrid.jsx'
 import PencarianBarang from '../components/barang/PencarianBarang.jsx'
 import { sembunyikan } from '../lib/barangSembunyi.js'
 import { alihPilihan, pilihSemua } from '../lib/pilihSemua.js'
 import { pindah } from '../lib/router.jsx'
 import { saringBarang } from '../lib/saringBarang.js'
-import { PESAN_KOSONG_DAFTAR, PESAN_TAK_DITEMUKAN } from '../lib/status.js'
+import { alasanHapusBarang, alasanPilihSemua, keadaanGrid, pesanDihapus } from '../lib/keadaanBarang.js'
 import { useDaftarBarang } from '../lib/useDaftarBarang.js'
 import { umumkan, useStagger } from '../lib/useStatus.js'
 
-const URUTAN = ':scope > :not(dialog):not([aria-hidden])'
-const PESAN_KATEGORI_KOSONG = 'Belum ada barang di kategori ini. Pilih kategori lain atau tambah barang.'
+const URUTAN = '.bf-judul, .bf-cari, .bf-grid > li:nth-child(-n+8), .kosong-keadaan'
 
 function awalPilihan() {
   const id = Number(new URLSearchParams(window.location.search).get('dipilih'))
@@ -28,17 +28,19 @@ export default function PilihBarang() {
   const [terpilih, setTerpilih] = useState(awalPilihan)
   const [konfirmasi, setKonfirmasi] = useState(false)
   const akar = useRef(null)
-  const memuat = !muat.siap
-  useStagger(akar, URUTAN, 'layar', memuat)
 
   const tampil = useMemo(() => saringBarang(daftar, { kueri, kategori }), [daftar, kueri, kategori])
   const ada = useMemo(() => new Set(daftar.map((b) => b.id)), [daftar])
   const aktif = terpilih.filter((id) => ada.has(id))
   const batal = () => pindah('/barang')
+  const keadaan = keadaanGrid({ siap: muat.siap, galat: muat.galat, jumlahDaftar: daftar.length, jumlahTampil: tampil.length, kueri, kategori })
+  useStagger(akar, URUTAN, 'layar', `${muat.siap}-${keadaan}`)
+  const alasanHapus = alasanHapusBarang(aktif.length)
+  const alasanSemua = alasanPilihSemua(tampil.length)
 
   function hapus() {
     sembunyikan(warung, aktif)
-    umumkan(`${aktif.length} barang dihapus dari daftar`)
+    umumkan(pesanDihapus(daftar.filter((b) => aktif.includes(b.id)).map((b) => b.nama)))
     setKonfirmasi(false)
     setTerpilih([])
     pindah('/barang')
@@ -53,19 +55,14 @@ export default function PilihBarang() {
       <div className="bf-badan">
         <section className="bf-panel" aria-label="Pilih barang">
           <PencarianBarang kueri={kueri} onKueri={setKueri} kategori={kategori} onKategori={setKategori} />
-          {memuat ? (
-            <ul className="bf-grid" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, i) => (
-                <li key={i} className="kb-kerangka" />
-              ))}
-            </ul>
-          ) : muat.galat ? (
-            <GalatForm pesan={`${muat.galat} Tekan Coba lagi untuk memuat daftar barang.`} onUlang={() => muat.ulang()} />
-          ) : daftar.length === 0 ? (
-            <PesanKosong kelas="bf-kosong" pesan={PESAN_KOSONG_DAFTAR} label="Tambah barang" onKlik={() => pindah('/barang/tambah')} />
-          ) : tampil.length === 0 ? (
-            <PesanKosong kelas="bf-kosong" pesan={kueri.trim() ? PESAN_TAK_DITEMUKAN : PESAN_KATEGORI_KOSONG} />
-          ) : (
+          <KeadaanGrid
+            keadaan={keadaan}
+            galat={muat.galat}
+            onUlang={() => muat.ulang()}
+            onTambah={() => pindah('/barang/tambah')}
+            onBersih={() => setKueri('')}
+            onSemuaKategori={() => setKategori(null)}
+          >
             <ul className="bf-grid" aria-label="Pilih barang">
               {tampil.map((b) => (
                 <li key={b.id}>
@@ -78,16 +75,32 @@ export default function PilihBarang() {
                 </li>
               ))}
             </ul>
-          )}
+          </KeadaanGrid>
         </section>
-        <aside className="bf-samping">
-          <button type="button" className="bf-pil" onClick={() => setKonfirmasi(true)} disabled={aktif.length === 0}>
+        <aside className="bf-samping bf-geser">
+          <AlasanKunci id="alasan-hapus" teks={alasanHapus} />
+          <button
+            type="button"
+            className="bf-pil"
+            style={{ '--i': 0 }}
+            aria-disabled={alasanHapus ? 'true' : undefined}
+            aria-describedby={alasanHapus ? 'alasan-hapus' : undefined}
+            onClick={() => (alasanHapus ? null : setKonfirmasi(true))}
+          >
             Hapus Barang{aktif.length ? ` (${aktif.length})` : ''}
           </button>
-          <button type="button" className="bf-pil" onClick={() => setTerpilih(pilihSemua(daftar, { kueri, kategori }))} disabled={tampil.length === 0}>
+          <AlasanKunci id="alasan-semua" teks={alasanSemua} />
+          <button
+            type="button"
+            className="bf-pil"
+            style={{ '--i': 1 }}
+            aria-disabled={alasanSemua ? 'true' : undefined}
+            aria-describedby={alasanSemua ? 'alasan-semua' : undefined}
+            onClick={() => (alasanSemua ? null : setTerpilih(pilihSemua(daftar, { kueri, kategori })))}
+          >
             Pilih Semua Barang
           </button>
-          <button type="button" className="bf-pil" onClick={batal}>
+          <button type="button" className="bf-pil" style={{ '--i': 2 }} onClick={batal}>
             Batal
           </button>
         </aside>

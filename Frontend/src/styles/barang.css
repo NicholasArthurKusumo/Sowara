@@ -541,13 +541,19 @@ html[data-ringan] .kartu-lepas .kartu-foto img {
   cursor: pointer;
 }
 
-.bf-pil:hover:not(:disabled) {
+.bf-pil:hover:not([aria-disabled='true']) {
   background: var(--hijau2);
 }
 
-.bf-pil:disabled {
+.bf-pil[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.bf .alasan-kunci {
+  margin-bottom: -0.25rem;
+  color: var(--hijau);
+  font-size: 0.875rem;
 }
 
 .bf-pil:focus-visible,
@@ -1165,4 +1171,219 @@ rect.rw-terjual {
   .dt-lihat .dt-tombol {
     min-height: calc(var(--u) * 75);
   }
+}
+
+.kerangka {
+  display: block;
+  border-radius: 0.625rem;
+  background: rgb(212 221 216 / 0.55);
+}
+
+.dt .kerangka,
+.bf-panel .kerangka {
+  background: rgb(255 255 240 / 0.22);
+}
+
+.dt-panel .kerangka {
+  background: rgb(7 53 47 / 0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-ringan]) .kerangka {
+    background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.35) 50%, transparent 100%);
+    background-repeat: no-repeat;
+    background-size: 200% 100%;
+    animation: kerangka-kilau 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes kerangka-kilau {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.kb-kerangka {
+  animation: none;
+  opacity: 1;
+}
+
+.bn-kerangka-judul {
+  height: 3rem;
+}
+
+.bn-kerangka-kartu {
+  height: 7.5rem;
+  border-radius: 0.625rem;
+  background: rgb(255 255 240 / 0.6);
+}
+
+.bn-muat {
+  min-height: 0;
+}
+
+.rw-kerangka {
+  height: max(10rem, calc(var(--u, 1px) * 190));
+}
+
+.ob-kerangka-baris {
+  height: 8rem;
+  margin-bottom: 0.75rem;
+  background: rgb(7 53 47 / 0.12);
+}
+
+.dt-kerangka-foto {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.dt-kerangka-judul {
+  height: calc(var(--u) * 90);
+  width: 70%;
+}
+
+.dt-kerangka-baris {
+  height: 1.25rem;
+}
+
+.dt-kerangka-tag {
+  height: 2rem;
+  width: 40%;
+}
+
+.dt-kerangka-stat {
+  height: 3rem;
+  min-width: calc(var(--u) * 250);
+}
+
+.dt-kerangka-tombol {
+  height: calc(var(--u) * 75);
+  width: min(100%, calc(var(--u) * 479));
+}
+
+.dt-kerangka-merek {
+  height: calc(var(--u) * 168);
+  border-radius: 1.25rem;
+}
+
+.ob-tombol[aria-disabled='true']:not(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dt-tombol:disabled,
+.dt-tombol-kecil[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dt-panel .alasan-kunci {
+  color: #7a1f35;
+}
+
+.bn-galat .galat-form {
+  color: var(--hijau);
+}
+
+@keyframes kb-cincin {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes geser-kanan {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+  }
+}
+
+@keyframes gambar-garis {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.kb-cincin {
+  position: absolute;
+  z-index: 2;
+  top: 40%;
+  left: 50%;
+  width: 3rem;
+  height: 3rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kb-cincin-latar {
+  fill: rgb(7 53 47 / 0.55);
+}
+
+.kb-cincin-jalur,
+.kb-cincin-isi {
+  fill: none;
+  stroke-width: 4;
+}
+
+.kb-cincin-jalur {
+  stroke: rgb(255 255 240 / 0.35);
+}
+
+.kb-cincin-isi {
+  stroke: var(--pink);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  animation: kb-cincin var(--durasi) linear forwards;
+}
+
+.kb[data-tahan='statis'] {
+  outline: 3px solid var(--pink);
+  outline-offset: -3px;
+}
+
+.dh-total-item dd {
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-animasi] .bf-geser .bf-pil {
+  animation: geser-kanan var(--gerak-sedang) var(--gerak-halus) calc(var(--i, 0) * 70ms) backwards;
+}
+
+html[data-animasi] .bn,
+html[data-animasi] .rw-batang,
+html[data-animasi] .rw-pai,
+html[data-animasi] .ss,
+html[data-animasi] .dt-merek[data-aktif] .dt-merek-aksi,
+html[data-animasi] .dt-merek[data-aktif] .dt-isian-kisi > :nth-child(4),
+html[data-animasi] .dt-merek[data-aktif] .alasan-kunci,
+html[data-animasi] .dt-merek-catatan {
+  animation: stagger-masuk var(--gerak-sedang) var(--gerak-halus) backwards;
+}
+
+html[data-animasi] .ss[data-stagger] {
+  animation: stagger-masuk var(--gerak-cepat) var(--gerak-halus) calc(var(--i, 0) * var(--gerak-jeda)) backwards;
+}
+
+html[data-animasi] .rw-sumbu[data-gambar] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: gambar-garis 800ms var(--gerak-halus) backwards;
 }

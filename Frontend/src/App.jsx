@@ -40,7 +40,7 @@ const RUTE = {
   '/detail-harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi hari ini.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Harian" /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
   '/barang/pilih': { akses: 'app', judul: 'Pilih barang | Sowara', deskripsi: 'Pilih barang untuk dihapus dari daftar.', tampil: () => <PilihBarang /> },
-  '/barang/tambah': { akses: 'app', judul: 'Tambah barang | Sowara', deskripsi: 'Tambah barang baru ke daftar warungmu.', polos: true, tampil: () => <TambahBarang /> },
+  '/barang/tambah': { akses: 'app', judul: 'Tambah barang | Sowara', deskripsi: 'Tambah barang baru ke daftar warungmu.', polos: true, transisi: true, tampil: () => <TambahBarang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tanpaLatar: true, tampil: () => <Analisa /> },
   '/analisa/harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi pada satu tanggal.', tanpaLatar: true, tampil: () => <DetailHarian /> },
   '/analisa/minggu': { akses: 'app', judul: 'Detail mingguan | Sowara', deskripsi: 'Transaksi dalam satu minggu.', tanpaLatar: true, tampil: () => <DetailMingguan /> },
@@ -48,7 +48,7 @@ const RUTE = {
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
 
-const RUTE_BARANG = { akses: 'app', polos: true, judul: 'Detail barang | Sowara', deskripsi: 'Rincian stok, merek, dan riwayat satu barang.', tampil: (rute) => <DetailBarang id={Number(rute.slice('/barang/'.length))} /> }
+const RUTE_BARANG = { akses: 'app', polos: true, transisi: true, judul: 'Detail barang | Sowara', deskripsi: 'Rincian stok, merek, dan riwayat satu barang.', tampil: (rute) => <DetailBarang id={Number(rute.slice('/barang/'.length))} /> }
 
 const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: (rute) => <DetailTransaksi kunci={decodeURIComponent(rute.slice('/transaksi/'.length))} /> }
 
@@ -95,7 +95,7 @@ export default function App() {
       </AppShell>
     ) : (
       <PagarHalaman key={rute}>
-        <Suspense fallback={null}>{halaman.tampil(rute)}</Suspense>
+        <Suspense fallback={null}>{halaman.transisi ? <div className="halaman-transisi">{halaman.tampil(rute)}</div> : halaman.tampil(rute)}</Suspense>
       </PagarHalaman>
     )
 

@@ -17,6 +17,6 @@ export function useDaftarBarang() {
 }
 
 export function usePrediksi() {
-  const muat = useMuat((sinyal) => ambilPrediksi(api.prediksi, sinyal).catch(() => BELUM))
-  return { siap: muat.siap, prediksi: muat.data ?? BELUM, ulang: muat.ulang }
+  const muat = useMuat((sinyal) => ambilPrediksi(api.prediksi, sinyal))
+  return { siap: muat.siap, prediksi: muat.data ?? BELUM, galat: muat.galat, ulang: muat.ulang }
 }

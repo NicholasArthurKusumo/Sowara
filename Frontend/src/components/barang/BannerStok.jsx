@@ -1,14 +1,35 @@
 import { FotoBarang } from './Foto.jsx'
+import { GalatForm } from '../ui/Status.jsx'
 import { Tautan } from '../../lib/router.jsx'
 import { formatAngka } from '../../lib/format.js'
 
 const TAMPIL_MAKS = 4
 
-export default function BannerStok({ banner }) {
-  if (!banner) return <aside className="bn bn-muat" aria-hidden="true" />
+export default function BannerStok({ banner, galat, onUlang }) {
+  if (galat) {
+    return (
+      <aside key="galat" className="bn bn-galat" aria-label="Barang dengan stok sedikit">
+        <h2>
+          Barang dengan
+          <br />
+          stok sedikit
+        </h2>
+        <GalatForm pesan="Saran stok belum bisa dimuat. Cek koneksi internet, lalu tekan Coba lagi." onUlang={onUlang} />
+      </aside>
+    )
+  }
+  if (!banner) {
+    return (
+      <aside key="muat" className="bn bn-muat" aria-busy="true" aria-label="Memuat saran stok">
+        <span className="kerangka bn-kerangka-judul" aria-hidden="true" />
+        <span className="kerangka bn-kerangka-kartu" aria-hidden="true" />
+        <span className="kerangka bn-kerangka-kartu" aria-hidden="true" />
+      </aside>
+    )
+  }
   if (banner.varian === 'aman') {
     return (
-      <aside className="bn bn-aman" aria-label="Status stok">
+      <aside key="aman" className="bn bn-aman" aria-label="Status stok">
         <h2>
           Barang dengan
           <br />
@@ -20,7 +41,7 @@ export default function BannerStok({ banner }) {
   }
   const sisa = banner.barang.length - TAMPIL_MAKS
   return (
-    <aside className="bn bn-sedikit" aria-label="Barang dengan stok sedikit">
+    <aside key="sedikit" className="bn bn-sedikit" aria-label="Barang dengan stok sedikit">
       <h2>
         Barang dengan
         <br />
