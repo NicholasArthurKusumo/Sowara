@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GalatForm, IsiTombol } from '../ui/Status.jsx'
 import { AlasanKunci } from '../akun/Auth.jsx'
 import { PESAN_MEREK_KOSONG, alasanSimpanMerek, galatTindakan, pesanStokDisimpan } from '../../lib/keadaanBarang.js'
+import { DURASI_SOROT_MEREK, perluSorot } from '../../lib/animasiBarang.js'
 import { umumkan } from '../../lib/useStatus.js'
 import { Isian } from '../akun/DetailTambah.jsx'
 import { FotoMerek } from './Foto.jsx'
@@ -43,6 +44,10 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
   const [galat, setGalat] = useState(null)
   const [galatServer, setGalatServer] = useState('')
   const [sibuk, setSibuk] = useState(false)
+  const [sorot, setSorot] = useState(false)
+  const jedaSorot = useRef(null)
+
+  useEffect(() => () => clearTimeout(jedaSorot.current), [])
 
   function mulai() {
     setStok(teks(merek.stok))
@@ -69,7 +74,13 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
     setSibuk(true)
     setGalatServer('')
     try {
-      await onSimpan({ perubahan: susunPerubahan([merek], { [merek.merekId]: stok }), hapus: hapus ? [merek.merekId] : [] })
+      const perubahan = susunPerubahan([merek], { [merek.merekId]: stok })
+      await onSimpan({ perubahan, hapus: hapus ? [merek.merekId] : [] })
+      if (perluSorot({ perubahan, hapus })) {
+        setSorot(true)
+        clearTimeout(jedaSorot.current)
+        jedaSorot.current = setTimeout(() => setSorot(false), DURASI_SOROT_MEREK)
+      }
       umumkan(hapus ? `${merek.nama} dihapus dari daftar` : pesanStokDisimpan(merek.nama))
       tutup()
     } catch (e) {
@@ -87,7 +98,7 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
   const hargaBeli = barang.hargaBeli === null ? 'Belum diisi' : formatRupiah(barang.hargaBeli)
 
   return (
-    <li className="dt-merek" data-aktif={mengubah ? '' : undefined} data-hapus={hapus ? '' : undefined}>
+    <li className="dt-merek" data-aktif={mengubah ? '' : undefined} data-hapus={hapus ? '' : undefined} data-sorot={sorot ? '' : undefined}>
       <div className="dt-merek-dalam">
         <div className="dt-merek-gambar">
           <Gambar merek={merek} />

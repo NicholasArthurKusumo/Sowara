@@ -1,7 +1,7 @@
 import Ikon from './ui/Ikon.jsx'
 import Pita from './ui/Pita.jsx'
 import { Tautan, pindah, useRute } from '../lib/router.jsx'
-import { keluar } from '../services/auth.js'
+import { keluarKeLanding } from '../services/auth.js'
 import { useNotifikasi } from '../store/notifikasi.js'
 
 const MENU = [
@@ -70,10 +70,7 @@ export default function AppShell({ children }) {
         <button
           type="button"
           className="menu menu-keluar"
-          onClick={() => {
-            keluar()
-            pindah('/masuk')
-          }}
+          onClick={() => keluarKeLanding(pindah)}
         >
           <Ikon nama="pintu-keluar" />
           <span>Keluar dari akun</span>

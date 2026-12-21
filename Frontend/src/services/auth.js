@@ -105,6 +105,11 @@ export function keluar() {
   sesiStore.atur(null)
 }
 
+export function keluarKeLanding(pindah) {
+  pindah('/', { ganti: true })
+  keluar()
+}
+
 export function ubahNamaAkun(nama) {
   const sesi = sesiStore.ambil()
   const bersih = String(nama ?? '').trim()

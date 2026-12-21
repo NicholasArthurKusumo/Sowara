@@ -4,7 +4,6 @@ import Bergulir from '../components/ui/Bergulir.jsx'
 import Tombol from '../components/ui/Tombol.jsx'
 import Goresan from '../components/akun/Goresan.jsx'
 import { FotoKepala } from '../components/akun/DetailTambah.jsx'
-import IkonKotak from '../components/beranda/IkonKotak.jsx'
 import { GalatForm } from '../components/ui/Status.jsx'
 import DaftarMerek from '../components/barang/DaftarMerek.jsx'
 import DialogUbahHarga from '../components/barang/DialogUbahHarga.jsx'
@@ -155,10 +154,10 @@ export default function DetailBarang({ id }) {
           )}
         </div>
         <dl className="dh-total">
-          <Total ikon={<IkonKotak arah="keluar" krem />} judul="Jumlah Barang Keluar:" nilai={data ? <Bergulir nilai={data.jumlah.terjual} kunci={`dt-${barang.id}-keluar`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
-          <Total ikon={<IkonKotak arah="masuk" krem />} judul="Jumlah Barang Masuk:" nilai={data ? <Bergulir nilai={data.jumlah.masuk} kunci={`dt-${barang.id}-masuk`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
-          <Total ikon={<img src="/assets/detail/total-beli.svg" alt="" />} judul="Total Pembelian Barang" nilai={data ? formatRupiah(data.pembelian) : '-'} />
-          <Total ikon={<img src="/assets/detail/total-jual.svg" alt="" />} judul="Total Penjualan Barang" nilai={data ? <Bergulir nilai={data.penjualan} kunci={`dt-${barang.id}-jual`} diam={gulirSelesai} format={formatRupiah} /> : '-'} />
+          <Total ikon={<img className="dh-ikon dh-ikon-kotak" src="/assets/detail-barang/ikon-keluar.svg" alt="" />} judul="Jumlah Barang Keluar:" nilai={data ? <Bergulir nilai={data.jumlah.terjual} kunci={`dt-${barang.id}-keluar`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
+          <Total ikon={<img className="dh-ikon dh-ikon-kotak" src="/assets/detail-barang/ikon-masuk.svg" alt="" />} judul="Jumlah Barang Masuk:" nilai={data ? <Bergulir nilai={data.jumlah.masuk} kunci={`dt-${barang.id}-masuk`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
+          <Total ikon={<img className="dh-ikon dh-ikon-uang" src="/assets/detail-barang/ikon-pembelian.svg" alt="" />} judul="Total Pembelian Barang" nilai={data ? formatRupiah(data.pembelian) : '-'} />
+          <Total ikon={<img className="dh-ikon dh-ikon-uang" src="/assets/detail-barang/ikon-penjualan.svg" alt="" />} judul="Total Penjualan Barang" nilai={data ? <Bergulir nilai={data.penjualan} kunci={`dt-${barang.id}-jual`} diam={gulirSelesai} format={formatRupiah} /> : '-'} />
         </dl>
         <GrafikRiwayat rentang={rentang} onRentang={setRentang} muat={riwayat} />
         <div className="dt-aksi">

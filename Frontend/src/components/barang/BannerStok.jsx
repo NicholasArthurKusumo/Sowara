@@ -48,8 +48,8 @@ export default function BannerStok({ banner, galat, onUlang }) {
         stok sedikit
       </h2>
       <ul>
-        {banner.barang.slice(0, TAMPIL_MAKS).map((b) => (
-          <li key={b.id}>
+        {banner.barang.slice(0, TAMPIL_MAKS).map((b, i) => (
+          <li key={b.id} style={{ '--i': i }}>
             <Tautan ke={`/barang/${b.id}`} className="bn-kartu">
               <span className="bn-foto">
                 <FotoBarang item={b} />
