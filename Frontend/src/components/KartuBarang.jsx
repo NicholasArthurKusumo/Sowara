@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FotoBarang } from './barang/Foto.jsx'
+import { bolehGerak } from '../lib/gerak.js'
 import { buatTekanLama } from '../lib/tekanLama.js'
+import { gayaCincin, modeUmpanTekan } from '../lib/umpanTekan.js'
 import { KATEGORI } from '../services/katalog.js'
 
 export default function KartuBarang({ barang, varian = 'daftar', terpilih = false, onPilih, saatTahan }) {
+  const [menahan, setMenahan] = useState(null)
   const redam = useRef(false)
   const tekan = useRef(null)
   const pegangan = useRef(saatTahan)
@@ -12,6 +15,7 @@ export default function KartuBarang({ barang, varian = 'daftar', terpilih = fals
     tekan.current = buatTekanLama({
       saatTahan: () => {
         redam.current = true
+        setMenahan(null)
         pegangan.current?.(barang.id)
       },
     })
@@ -26,18 +30,25 @@ export default function KartuBarang({ barang, varian = 'daftar', terpilih = fals
           if (e.pointerType === 'mouse' && e.button !== 0) return
           redam.current = false
           tekan.current.turun(e.clientX, e.clientY)
+          setMenahan(modeUmpanTekan(bolehGerak()))
         },
-        onPointerMove: (e) => tekan.current.geser(e.clientX, e.clientY),
+        onPointerMove: (e) => {
+          tekan.current.geser(e.clientX, e.clientY)
+          if (!tekan.current.sedangTahan()) setMenahan(null)
+        },
         onPointerUp: () => {
           redam.current = tekan.current.naik() !== 'tekan'
+          setMenahan(null)
         },
         onPointerLeave: () => {
           tekan.current.batal()
           redam.current = false
+          setMenahan(null)
         },
         onPointerCancel: () => {
           tekan.current.batal()
           redam.current = false
+          setMenahan(null)
         },
         onKeyDown: () => {
           redam.current = false
@@ -52,6 +63,7 @@ export default function KartuBarang({ barang, varian = 'daftar', terpilih = fals
       className="kb"
       data-varian={varian}
       data-terpilih={terpilih ? '' : undefined}
+      data-tahan={menahan ?? undefined}
       {...(pilih ? { role: 'checkbox', 'aria-checked': Boolean(terpilih) } : {})}
       onClick={() => {
         if (redam.current) {
@@ -63,6 +75,13 @@ export default function KartuBarang({ barang, varian = 'daftar', terpilih = fals
       {...tahan}
     >
       <span className="kb-label">{label}</span>
+      {menahan === 'cincin' ? (
+        <svg className="kb-cincin" viewBox="0 0 36 36" style={gayaCincin()} aria-hidden="true" focusable="false">
+          <circle className="kb-cincin-latar" cx="18" cy="18" r="17" />
+          <circle className="kb-cincin-jalur" cx="18" cy="18" r="12" />
+          <circle className="kb-cincin-isi" cx="18" cy="18" r="12" pathLength="1" />
+        </svg>
+      ) : null}
       {pilih ? (
         <span className="kb-kotak" aria-hidden="true">
           <img className="kb-kotak-garis" src="/assets/barang/kotak-kosong.svg" alt="" />

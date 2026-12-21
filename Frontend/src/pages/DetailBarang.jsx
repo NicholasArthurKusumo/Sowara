@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BackButton from '../components/ui/BackButton.jsx'
+import Bergulir from '../components/ui/Bergulir.jsx'
 import Tombol from '../components/ui/Tombol.jsx'
 import Goresan from '../components/akun/Goresan.jsx'
 import { FotoKepala } from '../components/akun/DetailTambah.jsx'
 import IkonKotak from '../components/beranda/IkonKotak.jsx'
 import { GalatForm } from '../components/ui/Status.jsx'
-import { Kerangka } from '../components/laporan/Keadaan.jsx'
 import DaftarMerek from '../components/barang/DaftarMerek.jsx'
 import DialogUbahHarga from '../components/barang/DialogUbahHarga.jsx'
 import GrafikRiwayat from '../components/barang/GrafikRiwayat.jsx'
@@ -16,7 +16,8 @@ import { formatAngka, formatRupiah, namaKategori } from '../lib/format.js'
 import { pindah } from '../lib/router.jsx'
 import { useDaftarBarang, usePrediksi } from '../lib/useDaftarBarang.js'
 import { useMuat } from '../lib/useMuat.js'
-import { useOnline } from '../lib/useStatus.js'
+import { DURASI_GULIR } from '../lib/gerak.js'
+import { useOnline, useStagger } from '../lib/useStatus.js'
 import { DESKRIPSI } from '../services/deskripsi.js'
 import { tampilkan } from '../store/notifikasi.js'
 
@@ -30,6 +31,38 @@ function deskripsiBarang(barang) {
           merek.length ? ` Merek yang dikenali Sowara: ${merek.slice(0, 5).join(', ')}${merek.length > 5 ? ' dan lainnya' : ''}.` : ''
         }`
       : null)
+  )
+}
+
+const URUTAN = '.ss, .dt-judul, .dt-deskripsi, .dt-tag, .dh-total, .rw, .dt-aksi, .dt-panel, .dt-merek'
+
+function KerangkaDetail() {
+  return (
+    <div className="dt dt-lihat" aria-busy="true" aria-label="Memuat detail barang" role="status">
+      <header className="dt-kepala kerangka-kepala">
+        <span className="kerangka dt-kerangka-foto" aria-hidden="true" />
+      </header>
+      <div className="dt-kiri" aria-hidden="true">
+        <span className="kerangka dt-kerangka-judul" />
+        <span className="kerangka dt-kerangka-baris" />
+        <span className="kerangka dt-kerangka-baris" />
+        <span className="kerangka dt-kerangka-tag" />
+        <div className="dh-total">
+          {Array.from({ length: 4 }, (_, i) => (
+            <span key={i} className="kerangka dt-kerangka-stat" />
+          ))}
+        </div>
+        <span className="kerangka rw-kerangka" />
+        <span className="kerangka dt-kerangka-tombol" />
+      </div>
+      <section className="dt-panel" aria-hidden="true">
+        <span className="kerangka dt-kerangka-baris" />
+        <ul className="dt-daftar">
+          <li className="kerangka dt-kerangka-merek" />
+          <li className="kerangka dt-kerangka-merek" />
+        </ul>
+      </section>
+    </div>
   )
 }
 
@@ -51,22 +84,26 @@ export default function DetailBarang({ id }) {
   const online = useOnline()
   const [rentang, setRentang] = useState('minggu')
   const [ubah, setUbah] = useState(false)
+  const [gulirSelesai, setGulirSelesai] = useState(false)
+  const akar = useRef(null)
   const { sembunyi } = useMerekSembunyi(id)
   const riwayat = useMuat((sinyal) => api.riwayatBarang(id, rentang, sinyal), rentang)
   const barang = daftar.find((b) => b.id === id) ?? null
   const tutup = () => pindah('/barang')
+  const tampilSiap = muat.siap && !muat.galat && Boolean(barang)
+  const adaData = riwayat.siap && Boolean(riwayat.data)
+  useStagger(akar, URUTAN, 'layar', tampilSiap)
+  useEffect(() => {
+    if (!adaData) return undefined
+    const jeda = setTimeout(() => setGulirSelesai(true), DURASI_GULIR + 100)
+    return () => clearTimeout(jeda)
+  }, [adaData])
 
-  if (!muat.siap) {
-    return (
-      <div className="dh" aria-busy="true">
-        <Kerangka label="Memuat detail barang" baris={4} />
-      </div>
-    )
-  }
+  if (!muat.siap) return <KerangkaDetail />
   if (muat.galat) {
     return (
       <div className="dh">
-        <GalatForm pesan={`${muat.galat} Tekan Coba lagi untuk memuat detail barang.`} onUlang={() => muat.ulang()} />
+        <GalatForm pesan={`${muat.galat} Cek koneksi internet, lalu tekan Coba lagi untuk memuat detail barang.`} onUlang={() => muat.ulang()} />
       </div>
     )
   }
@@ -90,7 +127,7 @@ export default function DetailBarang({ id }) {
   const skala = panjang <= 10 ? 1 : panjang <= 14 ? 0.72 : 0.58
 
   return (
-    <div className="dt dt-lihat">
+    <div className="dt dt-lihat" ref={akar}>
       <Goresan bentuk="detail" kelas="dt-coretan dt-coretan-a" tunda="0s" />
       <Goresan bentuk="detail" kelas="dt-coretan dt-coretan-b" tunda="0.5s" />
       <header className="dt-kepala">
@@ -118,10 +155,10 @@ export default function DetailBarang({ id }) {
           )}
         </div>
         <dl className="dh-total">
-          <Total ikon={<IkonKotak arah="keluar" krem />} judul="Jumlah Barang Keluar:" nilai={data ? `${formatAngka(data.jumlah.terjual)} ${barang.satuan}` : '-'} />
-          <Total ikon={<IkonKotak arah="masuk" krem />} judul="Jumlah Barang Masuk:" nilai={data ? `${formatAngka(data.jumlah.masuk)} ${barang.satuan}` : '-'} />
+          <Total ikon={<IkonKotak arah="keluar" krem />} judul="Jumlah Barang Keluar:" nilai={data ? <Bergulir nilai={data.jumlah.terjual} kunci={`dt-${barang.id}-keluar`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
+          <Total ikon={<IkonKotak arah="masuk" krem />} judul="Jumlah Barang Masuk:" nilai={data ? <Bergulir nilai={data.jumlah.masuk} kunci={`dt-${barang.id}-masuk`} diam={gulirSelesai} format={(n) => `${formatAngka(n)} ${barang.satuan}`} /> : '-'} />
           <Total ikon={<img src="/assets/detail/total-beli.svg" alt="" />} judul="Total Pembelian Barang" nilai={data ? formatRupiah(data.pembelian) : '-'} />
-          <Total ikon={<img src="/assets/detail/total-jual.svg" alt="" />} judul="Total Penjualan Barang" nilai={data ? formatRupiah(data.penjualan) : '-'} />
+          <Total ikon={<img src="/assets/detail/total-jual.svg" alt="" />} judul="Total Penjualan Barang" nilai={data ? <Bergulir nilai={data.penjualan} kunci={`dt-${barang.id}-jual`} diam={gulirSelesai} format={formatRupiah} /> : '-'} />
         </dl>
         <GrafikRiwayat rentang={rentang} onRentang={setRentang} muat={riwayat} />
         <div className="dt-aksi">

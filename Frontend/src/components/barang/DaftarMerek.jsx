@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { GalatForm, IsiTombol } from '../ui/Status.jsx'
+import { AlasanKunci } from '../akun/Auth.jsx'
+import { PESAN_MEREK_KOSONG, alasanSimpanMerek, galatTindakan, pesanStokDisimpan } from '../../lib/keadaanBarang.js'
+import { umumkan } from '../../lib/useStatus.js'
 import { Isian } from '../akun/DetailTambah.jsx'
 import { FotoMerek } from './Foto.jsx'
 import { stokTanpaMerek } from '../../lib/barangApi.js'
@@ -67,14 +70,19 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
     setGalatServer('')
     try {
       await onSimpan({ perubahan: susunPerubahan([merek], { [merek.merekId]: stok }), hapus: hapus ? [merek.merekId] : [] })
+      umumkan(hapus ? `${merek.nama} dihapus dari daftar` : pesanStokDisimpan(merek.nama))
       tutup()
     } catch (e) {
-      setGalatServer(e.message || 'Stok merek belum tersimpan. Cek koneksi, lalu tekan Simpan lagi.')
+      setGalatServer(galatTindakan(e, 'Menyimpan stok', online))
     } finally {
       setSibuk(false)
     }
   }
 
+  const salah = mengubah && !merek.tetap ? periksa(stok) : null
+  const berubah = hapus || susunPerubahan([merek], { [merek.merekId]: stok }).length > 0
+  const alasan = mengubah ? alasanSimpanMerek({ sibuk, online, berubah, galatInput: Boolean(salah) }) : null
+  const idAlasan = `alasan-simpan-${merek.merekId}`
   const hargaJual = formatRupiah(barang.harga)
   const hargaBeli = barang.hargaBeli === null ? 'Belum diisi' : formatRupiah(barang.hargaBeli)
 
@@ -100,10 +108,10 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
                 <button
                   type="button"
                   className="dt-tombol-kecil dt-tombol-gelap"
-                  onClick={simpan}
-                  disabled={sibuk || !online}
+                  onClick={() => (alasan ? null : simpan())}
+                  aria-disabled={alasan ? 'true' : undefined}
+                  aria-describedby={alasan ? idAlasan : undefined}
                   aria-busy={sibuk || undefined}
-                  title={online ? undefined : 'Butuh internet untuk menyimpan.'}
                 >
                   <IsiTombol sibuk={sibuk}>Simpan</IsiTombol>
                 </button>
@@ -114,7 +122,8 @@ function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }
               </button>
             )}
           </div>
-          {galatServer ? <GalatForm pesan={galatServer} /> : null}
+          <AlasanKunci id={idAlasan} teks={alasan} />
+          {galatServer ? <GalatForm pesan={galatServer} onUlang={simpan} /> : null}
           <div className="dt-isian-kisi">
             <Isian label="Harga Beli *" value={hargaBeli} readOnly tabIndex={-1} />
             <Isian label="Harga Jual *" value={hargaJual} readOnly tabIndex={-1} />
@@ -147,7 +156,7 @@ export default function DaftarMerek({ barang, sembunyi, online, onSimpan, onUbah
         ) : null}
       </div>
       {baris.length === 0 ? (
-        <p className="dt-kosong">Belum ada stok per merek. Catat barang masuk atau tambahkan merek lewat Tambah Barang.</p>
+        <p className="dt-kosong">{PESAN_MEREK_KOSONG}</p>
       ) : (
         <ul className="dt-daftar">
           {baris.map((r) => (

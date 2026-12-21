@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Goresan from './Goresan.jsx'
 import { BarisKunci } from './Auth.jsx'
+import { IsiTombol } from '../ui/Status.jsx'
 import BackButton from '../ui/BackButton.jsx'
 import { alasanDetail } from '../../lib/kunci.js'
 import { FotoMerek } from '../barang/Foto.jsx'
@@ -263,10 +264,10 @@ export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, hal
         <div className="dt-aksi">
           <BarisKunci id="alasan-detail" teks={alasan}>
             <button type="button" className="dt-tombol" onClick={simpan} aria-disabled={alasan ? 'true' : undefined} aria-describedby={alasan ? 'alasan-detail' : undefined}>
-              {sibuk ? 'Menyimpan ...' : 'Selesaikan Penambahan'}
+              <IsiTombol sibuk={sibuk}>Selesaikan Penambahan</IsiTombol>
             </button>
           </BarisKunci>
-          <button type="button" className="dt-tombol" onClick={onBatal}>
+          <button type="button" className="dt-tombol" onClick={onBatal} disabled={sibuk}>
             Batalkan Penambahan
           </button>
         </div>

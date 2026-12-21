@@ -1,12 +1,14 @@
-import { Galat, Kerangka } from '../laporan/Keadaan.jsx'
+import { useEffect, useState } from 'react'
+import { Galat } from '../laporan/Keadaan.jsx'
 import { JENIS_HARI, RENTANG, jalurBusur, modelGrafik } from '../../lib/riwayatAgregat.js'
 import { formatAngka } from '../../lib/format.js'
+import { PESAN_HARI_KOSONG, PESAN_RENTANG_KOSONG } from '../../lib/keadaanBarang.js'
 
 const TINGGI = 160
 const LEBAR_KELOMPOK = 56
 
 function Pai({ model }) {
-  if (model.kosong) return <p className="lp-kosong">Belum ada transaksi barang ini hari ini.</p>
+  if (model.kosong) return <p className="lp-kosong">{PESAN_HARI_KOSONG}</p>
   return (
     <div className="rw-pai">
       <svg viewBox="0 0 200 200" role="img" aria-label="Transaksi barang hari ini per jenis">
@@ -32,8 +34,14 @@ function Pai({ model }) {
   )
 }
 
+let sudahDigambar = false
+
 function Batang({ model }) {
-  if (model.kosong) return <p className="lp-kosong">Belum ada barang masuk atau terjual pada rentang ini.</p>
+  const [gambar] = useState(() => !sudahDigambar)
+  useEffect(() => {
+    sudahDigambar = true
+  }, [])
+  if (model.kosong) return <p className="lp-kosong">{PESAN_RENTANG_KOSONG}</p>
   const lebar = Math.max(model.batang.length * LEBAR_KELOMPOK + 40, 200)
   const skala = (n) => (n / model.maks) * TINGGI
   return (
@@ -47,7 +55,8 @@ function Batang({ model }) {
             </text>
           </g>
         ))}
-        <line x1="32" x2={lebar} y1={TINGGI + 4} y2={TINGGI + 4} className="rw-sumbu" />
+        <line x1="32" x2={lebar} y1={TINGGI + 4} y2={TINGGI + 4} className="rw-sumbu" pathLength="1" data-gambar={gambar ? '' : undefined} />
+        <line x1="32" x2="32" y1="0" y2={TINGGI + 4} className="rw-sumbu" pathLength="1" data-gambar={gambar ? '' : undefined} />
         {model.batang.map((b, i) => {
           const x = 40 + i * LEBAR_KELOMPOK
           return (
@@ -94,9 +103,9 @@ export default function GrafikRiwayat({ rentang, onRentang, muat }) {
         ))}
       </div>
       {muat.galat ? (
-        <Galat pesan={`${muat.galat} Tekan Coba lagi untuk memuat grafik.`} onUlang={() => muat.ulang()} />
+        <Galat pesan={`${muat.galat} Cek koneksi internet, lalu tekan Coba lagi untuk memuat grafik.`} onUlang={() => muat.ulang()} />
       ) : !muat.siap || !model ? (
-        <Kerangka label="Memuat grafik" baris={2} />
+        <span className="kerangka rw-kerangka" role="status" aria-busy="true" aria-label="Memuat grafik" />
       ) : model.rentang === 'hari' ? (
         <Pai model={model} />
       ) : (
