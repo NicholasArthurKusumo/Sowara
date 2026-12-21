@@ -18,6 +18,9 @@ const OnboardingWarung = lazy(() => import('./pages/OnboardingWarung.jsx'))
 const OnboardingBarang = lazy(() => import('./pages/OnboardingBarang.jsx'))
 const Beranda = lazy(() => import('./pages/Beranda.jsx'))
 const Barang = lazy(() => import('./pages/Barang.jsx'))
+const PilihBarang = lazy(() => import('./pages/PilihBarang.jsx'))
+const TambahBarang = lazy(() => import('./pages/TambahBarang.jsx'))
+const DetailBarang = lazy(() => import('./pages/DetailBarang.jsx'))
 const Analisa = lazy(() => import('./pages/Analisa.jsx'))
 const DetailHarian = lazy(() => import('./pages/DetailHarian.jsx'))
 const DetailMingguan = lazy(() => import('./pages/DetailMingguan.jsx'))
@@ -36,12 +39,16 @@ const RUTE = {
   '/beranda': { akses: 'app', judul: 'Beranda | Sowara', deskripsi: 'Rekam suara, konfirmasi catatan, dan lihat transaksi hari ini.', tanpaLatar: true, tampil: () => <Beranda /> },
   '/detail-harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi hari ini.', tanpaLatar: true, tampil: () => <Sementara judul="Detail Harian" /> },
   '/barang': { akses: 'app', judul: 'Daftar barang | Sowara', deskripsi: 'Daftar barang di warungmu.', tampil: () => <Barang /> },
+  '/barang/pilih': { akses: 'app', judul: 'Pilih barang | Sowara', deskripsi: 'Pilih barang untuk dihapus dari daftar.', tampil: () => <PilihBarang /> },
+  '/barang/tambah': { akses: 'app', judul: 'Tambah barang | Sowara', deskripsi: 'Tambah barang baru ke daftar warungmu.', polos: true, tampil: () => <TambahBarang /> },
   '/analisa': { akses: 'app', judul: 'Analisa penjualan | Sowara', deskripsi: 'Analisa penjualan warungmu.', tanpaLatar: true, tampil: () => <Analisa /> },
   '/analisa/harian': { akses: 'app', judul: 'Detail harian | Sowara', deskripsi: 'Transaksi pada satu tanggal.', tanpaLatar: true, tampil: () => <DetailHarian /> },
   '/analisa/minggu': { akses: 'app', judul: 'Detail mingguan | Sowara', deskripsi: 'Transaksi dalam satu minggu.', tanpaLatar: true, tampil: () => <DetailMingguan /> },
   '/pengaturan': { akses: 'app', judul: 'Pengaturan | Sowara', deskripsi: 'Pengaturan akun dan warung.', tanpaLatar: true, tampil: () => <Pengaturan /> },
   '/pengaturan/warung': { akses: 'app', judul: 'Data warung | Sowara', deskripsi: 'Ubah nama dan alamat warungmu.', tanpaLatar: true, tampil: () => <DataWarung /> },
 }
+
+const RUTE_BARANG = { akses: 'app', polos: true, judul: 'Detail barang | Sowara', deskripsi: 'Rincian stok, merek, dan riwayat satu barang.', tampil: (rute) => <DetailBarang id={Number(rute.slice('/barang/'.length))} /> }
 
 const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: (rute) => <DetailTransaksi kunci={decodeURIComponent(rute.slice('/transaksi/'.length))} /> }
 
@@ -60,7 +67,7 @@ export default function App() {
   const rute = useRute()
   const sesi = useStore(sesiStore)
   const warung = useStore(warungStore)
-  const definisi = RUTE[rute] ?? (rute.startsWith('/transaksi/') ? RUTE_TRANSAKSI : undefined)
+  const definisi = RUTE[rute] ?? (rute.startsWith('/transaksi/') ? RUTE_TRANSAKSI : /^\/barang\/\d+$/.test(rute) ? RUTE_BARANG : undefined)
   const tujuan = tentukanTujuan(rute, definisi, sesi, warung)
   const aktif = tujuan || !definisi ? null : definisi
 
@@ -78,7 +85,7 @@ export default function App() {
   if (tujuan && !sekeluarga) return null
   const halaman = sekeluarga ?? definisi ?? TAK_ADA
   const isi =
-    halaman.akses === 'app' ? (
+    halaman.akses === 'app' && !halaman.polos ? (
       <AppShell>
         <PagarHalaman key={rute}>
           <Suspense fallback={null}>
@@ -88,7 +95,7 @@ export default function App() {
       </AppShell>
     ) : (
       <PagarHalaman key={rute}>
-        <Suspense fallback={null}>{halaman.tampil()}</Suspense>
+        <Suspense fallback={null}>{halaman.tampil(rute)}</Suspense>
       </PagarHalaman>
     )
 

@@ -16,7 +16,7 @@ function teks(nilai) {
 
 const BATAS_PERBESAR = 2.5
 
-function FotoKepala({ item }) {
+export function FotoKepala({ item }) {
   const kotak = useRef(null)
   const asli = useRef(null)
   const [cukup, setCukup] = useState(true)
@@ -70,7 +70,7 @@ function periksaAngka(nilai) {
   return Number.isNaN(uraiAngka(nilai)) ? 'Isi angka 0 atau lebih, misalnya 2,5.' : null
 }
 
-function Isian({ label, galat, ...sisa }) {
+export function Isian({ label, galat, ...sisa }) {
   const id = useId()
   return (
     <div className="dt-isian">
@@ -133,9 +133,9 @@ function BarisMerek({ nama, gambar, nilai, galat, umum, galatUmum, lain, onTamba
   )
 }
 
-export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, halangan = null }) {
+export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, halangan = null, awalIsian = null }) {
   const [sibuk, setSibuk] = useState(false)
-  const awal = bacaIsianBarang(katalog.produkId)
+  const awal = awalIsian ?? bacaIsianBarang(katalog.produkId)
   const polos = katalog.merek.length === 0
   const [baris, setBaris] = useState(() => {
     const isi = Object.fromEntries(awal.map((r) => [r.merekId ?? 'tanpa', { hargaBeli: teks(r.hargaBeli), harga: teks(r.harga), stok: teks(r.stok) }]))

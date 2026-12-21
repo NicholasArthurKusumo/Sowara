@@ -40,6 +40,12 @@ export const stokMerekSchema = z
    .min(1)
    .max(200);
 
+export const RENTANG_RIWAYAT = ['hari', 'minggu', 'bulan'] as const;
+
+export const riwayatQuerySchema = z.object({
+   rentang: z.enum(RENTANG_RIWAYAT).default('minggu'),
+});
+
 export type BarangInput = z.infer<typeof barangSchema>;
 
 export type UbahBarangInput = z.infer<typeof ubahBarangSchema>;

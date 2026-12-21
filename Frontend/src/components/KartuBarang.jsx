@@ -1,52 +1,81 @@
-import { useState } from 'react'
-import Ikon from './ui/Ikon.jsx'
-import { formatAngka, formatRupiah } from '../lib/format.js'
+import { useEffect, useRef } from 'react'
+import { FotoBarang } from './barang/Foto.jsx'
+import { buatTekanLama } from '../lib/tekanLama.js'
+import { KATEGORI } from '../services/katalog.js'
 
-export default function KartuBarang({ barang, terpilih, onPilih, tampilkanStok = true, tampilkanHarga = true, lepas = false, keterangan }) {
-  const [gagal, setGagal] = useState(false)
-  const habis = barang.stok <= 0
-  const isi = (
-    <>
-      <span className="kartu-foto">
-        {barang.foto && !gagal ? (
-          <img src={barang.foto} alt="" loading="lazy" onError={() => setGagal(true)} />
-        ) : (
-          <span className="kartu-label" aria-hidden="true">
-            {barang.nama}
-          </span>
-        )}
-      </span>
-      <span className={barang.foto && !gagal ? 'kartu-nama' : 'sr-saja'}>{barang.nama}</span>
-      <span className="kartu-teks">
-        {keterangan ? <span className="kartu-rincian">{keterangan}</span> : null}
-        {tampilkanStok ? (
-          <span className={habis ? 'kartu-rincian kartu-habis angka' : 'kartu-rincian angka'}>
-            {habis ? 'Stok habis' : `Stok ${formatAngka(barang.stok)} ${barang.satuan}`}
-          </span>
-        ) : null}
-        {tampilkanHarga ? (
-          barang.harga > 0 ? (
-            <span className="kartu-rincian angka">{formatRupiah(barang.harga)}</span>
-          ) : (
-            <span className="tag">Harga belum diisi</span>
-          )
-        ) : null}
-      </span>
-      {terpilih ? <Ikon nama="centang" className="kartu-centang" /> : null}
-    </>
-  )
+export default function KartuBarang({ barang, varian = 'daftar', terpilih = false, onPilih, saatTahan }) {
+  const redam = useRef(false)
+  const tekan = useRef(null)
+  const pegangan = useRef(saatTahan)
+  pegangan.current = saatTahan
+  if (!tekan.current && saatTahan) {
+    tekan.current = buatTekanLama({
+      saatTahan: () => {
+        redam.current = true
+        pegangan.current?.(barang.id)
+      },
+    })
+  }
+  useEffect(() => () => tekan.current?.batal(), [])
 
-  const kelas = lepas ? 'kartu-barang kartu-lepas' : 'kartu-barang padat'
-  if (!onPilih) return <div className={kelas}>{isi}</div>
+  const pilih = varian === 'pilih'
+  const label = KATEGORI[barang.kategori?.[0]] ?? ''
+  const tahan = tekan.current
+    ? {
+        onPointerDown: (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return
+          redam.current = false
+          tekan.current.turun(e.clientX, e.clientY)
+        },
+        onPointerMove: (e) => tekan.current.geser(e.clientX, e.clientY),
+        onPointerUp: () => {
+          redam.current = tekan.current.naik() !== 'tekan'
+        },
+        onPointerLeave: () => {
+          tekan.current.batal()
+          redam.current = false
+        },
+        onPointerCancel: () => {
+          tekan.current.batal()
+          redam.current = false
+        },
+        onKeyDown: () => {
+          redam.current = false
+        },
+        onContextMenu: (e) => e.preventDefault(),
+      }
+    : {}
 
   return (
     <button
       type="button"
-      className={kelas}
-      aria-pressed={terpilih}
-      onClick={() => onPilih(barang.id)}
+      className="kb"
+      data-varian={varian}
+      data-terpilih={terpilih ? '' : undefined}
+      {...(pilih ? { role: 'checkbox', 'aria-checked': Boolean(terpilih) } : {})}
+      onClick={() => {
+        if (redam.current) {
+          redam.current = false
+          return
+        }
+        onPilih(barang.id)
+      }}
+      {...tahan}
     >
-      {isi}
+      <span className="kb-label">{label}</span>
+      {pilih ? (
+        <span className="kb-kotak" aria-hidden="true">
+          <img className="kb-kotak-garis" src="/assets/barang/kotak-kosong.svg" alt="" />
+          {terpilih ? <img className="kb-kotak-centang" src="/assets/barang/kotak-centang.svg" alt="" /> : null}
+        </span>
+      ) : null}
+      <span className="kb-dalam">
+        <span className="kb-foto">
+          <FotoBarang item={barang} />
+        </span>
+        <span className="kb-nama">{barang.nama}</span>
+        {pilih ? null : <span className="kb-lihat">Lihat Detail Item</span>}
+      </span>
     </button>
   )
 }

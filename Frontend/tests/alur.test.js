@@ -26,7 +26,7 @@ const { simpanStokMerek } = await import('../src/services/barang.js')
 const { konfirmasi, tambahDariEkstraksi } = await import('../src/services/antrean.js')
 const { muatContoh } = await import('../src/store/dataContoh.js')
 const { ubahNamaAkun, daftar, daftarGoogle, masuk, keluar, simpanWarung, tujuanSetelahMasuk, hapusDataTransaksi, hapusAkun, akunButuhSandi, verifikasiSandi, akunAktif, ubahEmail, ubahPassword, sandiTampilAkun, akunBisaLihatSandi } = await import('../src/services/auth.js')
-const { aturPengaturan, hitungCatatanLama, nyalakanSimpanSebulan, bersihkanBilaAktif } = await import('../src/services/pengaturan.js')
+const { aturPengaturan } = await import('../src/services/pengaturan.js')
 const { tentukanRingan } = await import('../src/lib/ringan.js')
 const { alasanMasuk, alasanDaftar, alasanWarung, alasanDetail, alasanSelesai } = await import('../src/lib/kunci.js')
 const { migrasiData } = await import('../src/store/migrasi.js')
@@ -490,32 +490,18 @@ test('konfirmasi otomatis: baris tidak ragu terkonfirmasi, baris ragu tetap, ant
   assert.equal(stores.barangStore.ambil().find((b) => b.id === 'P-telur-ayam-ras').stok, stokTelur - 2)
 })
 
-test('simpan 1 bulan menghapus catatan lebih dari 30 hari dan stok tetap', async () => {
+test('simpan 1 bulan hanya menyembunyikan: catatan lama dan stok tidak berubah', async () => {
   await muatContoh()
   const sekarang = Date.now()
   stores.penjualanStore.atur([
     { id: 'j31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', jumlah: 1, hargaSatuan: 1 },
     { id: 'j29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', jumlah: 1, hargaSatuan: 1 },
   ])
-  stores.masukStore.atur([
-    { id: 'm31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', jumlah: 1 },
-    { id: 'm29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', jumlah: 1 },
-  ])
-  stores.penyesuaianStore.atur([
-    { id: 's31', waktu: sekarang - 31 * HARI, barangId: 'P-beras', selisih: 1 },
-    { id: 's29', waktu: sekarang - 29 * HARI, barangId: 'P-beras', selisih: 1 },
-  ])
   const stokSebelum = JSON.stringify(stores.barangStore.ambil())
-  assert.equal(hitungCatatanLama(sekarang), 3)
-  bersihkanBilaAktif(sekarang)
-  assert.equal(stores.penjualanStore.ambil().length, 2)
-  nyalakanSimpanSebulan(sekarang)
-  assert.deepEqual(stores.penjualanStore.ambil().map((c) => c.id), ['j29'])
-  assert.deepEqual(stores.masukStore.ambil().map((c) => c.id), ['m29'])
-  assert.deepEqual(stores.penyesuaianStore.ambil().map((c) => c.id), ['s29'])
+  aturPengaturan({ simpanSebulan: true })
+  assert.deepEqual(stores.penjualanStore.ambil().map((c) => c.id), ['j31', 'j29'])
   assert.equal(stores.pengaturanStore.ambil().simpanSebulan, true)
   assert.equal(JSON.stringify(stores.barangStore.ambil()), stokSebelum)
-  assert.equal(hitungCatatanLama(sekarang), 0)
 })
 
 test('hapus data transaksi menyisakan barang, stok, warung, akun, dan sesi', async () => {

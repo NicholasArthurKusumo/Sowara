@@ -14,6 +14,24 @@ export const barangRepository = {
 
    stok: () => prisma.stokBarang.findMany(),
 
+   cari: (id: number) => prisma.barang.findUnique({ where: { id } }),
+
+   transaksiRentang: (barangId: number, dari: Date, sampai: Date) =>
+      prisma.transaksi.findMany({
+         where: {
+            barangId,
+            status: 'tersimpan',
+            jenis: { in: ['terjual', 'masuk', 'habis', 'penyesuaian'] },
+            tanggal: { gte: dari, lte: sampai },
+         },
+         select: {
+            tanggal: true,
+            jenis: true,
+            jumlahDasar: true,
+            total: true,
+         },
+      }),
+
    ubah: async (id: number, { harga, hargaBeli }: UbahBarangInput) => {
       try {
          return await prisma.barang.update({

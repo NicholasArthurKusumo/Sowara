@@ -19,8 +19,8 @@ export function useMuat(ambil, kunci = '') {
     return () => pemutus.abort()
   }, [kunci, ulangan, online])
 
-  const ulang = useCallback(() => {
-    setHasil({ kunci: null })
+  const ulang = useCallback((senyap = false) => {
+    if (senyap !== true) setHasil({ kunci: null })
     setUlangan((n) => n + 1)
   }, [])
 

@@ -25,7 +25,7 @@ function Notifikasi() {
 
 function latar(rute) {
   if (rute.startsWith('/pengaturan')) return 'krem'
-  const kisi = rute === '/beranda' || rute === '/detail-harian' || rute.startsWith('/analisa') || rute.startsWith('/transaksi/')
+  const kisi = rute === '/beranda' || rute === '/detail-harian' || rute.startsWith('/analisa') || rute.startsWith('/transaksi/') || rute === '/barang' || rute === '/barang/pilih'
   return kisi ? 'kisi' : undefined
 }
 
