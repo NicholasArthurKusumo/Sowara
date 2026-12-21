@@ -68,7 +68,12 @@
   color: var(--text);
 }
 
+.kartu-lepas {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .kartu-lepas .kartu-foto {
+  grid-template-columns: minmax(0, 1fr);
   border: 0;
   background: transparent;
   overflow: visible;

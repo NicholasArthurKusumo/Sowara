@@ -133,9 +133,9 @@ function BarisMerek({ nama, gambar, nilai, galat, umum, galatUmum, lain, onTamba
   )
 }
 
-export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, halangan = null }) {
+export default function DetailTambah({ katalog, onSelesai, onBatal, onKirim, halangan = null, awalIsian = null }) {
   const [sibuk, setSibuk] = useState(false)
-  const awal = bacaIsianBarang(katalog.produkId)
+  const awal = awalIsian ?? bacaIsianBarang(katalog.produkId)
   const polos = katalog.merek.length === 0
   const [baris, setBaris] = useState(() => {
     const isi = Object.fromEntries(awal.map((r) => [r.merekId ?? 'tanpa', { hargaBeli: teks(r.hargaBeli), harga: teks(r.harga), stok: teks(r.stok) }]))

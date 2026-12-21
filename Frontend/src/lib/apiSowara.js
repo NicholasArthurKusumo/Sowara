@@ -25,7 +25,7 @@ async function minta(jalur, { method = 'GET', badan, batas = BATAS_MS, tetapKiri
 export const ekstraksi = async (teks) =>
   (await minta('/ekstraksi', { method: 'POST', badan: { teks }, batas: BATAS_EKSTRAKSI_MS })).data
 
-export const daftarBarang = async () => (await minta('/barang')).data
+export const daftarBarang = async (sinyal) => (await minta('/barang', { sinyal })).data
 
 export const tambahBarang = async (badan) => (await minta('/barang', { method: 'POST', badan })).data
 
