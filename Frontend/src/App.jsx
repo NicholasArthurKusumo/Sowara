@@ -6,7 +6,7 @@ import Kosong from './pages/Kosong.jsx'
 import Landing from './pages/Landing.jsx'
 import { pindah, useRute } from './lib/router.jsx'
 import { useHead } from './lib/head.js'
-import { langkahOnboarding } from './services/auth.js'
+import { tentukanTujuan } from './lib/penjaga.js'
 import { sesiStore, warungStore } from './store/index.js'
 import { useStore } from './store/buatStore.js'
 import PagarHalaman from './lib/PagarHalaman.js'
@@ -53,15 +53,6 @@ const RUTE_BARANG = { akses: 'app', polos: true, transisi: true, judul: 'Detail 
 const RUTE_TRANSAKSI = { akses: 'app', judul: 'Detail transaksi | Sowara', deskripsi: 'Rincian satu transaksi.', tanpaLatar: true, tampil: (rute) => <DetailTransaksi kunci={decodeURIComponent(rute.slice('/transaksi/'.length))} /> }
 
 const TAK_ADA = { akses: 'publik', hero: true, judul: 'Halaman tidak ditemukan | Sowara', deskripsi: 'Halaman yang kamu cari tidak ada.', tampil: () => <Kosong judul="Halaman tidak ditemukan" /> }
-
-function tentukanTujuan(rute, definisi, sesi, warung) {
-  if (!definisi) return null
-  if (definisi.akses === 'tamu' && sesi) return warung.onboardingSelesai ? '/beranda' : langkahOnboarding(warung)
-  if (definisi.akses !== 'publik' && definisi.akses !== 'tamu' && !sesi) return '/masuk'
-  if (definisi.akses === 'app' && !warung.onboardingSelesai) return langkahOnboarding(warung)
-  if (rute.startsWith('/onboarding') && warung.onboardingSelesai) return '/beranda'
-  return null
-}
 
 export default function App() {
   const rute = useRute()

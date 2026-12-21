@@ -85,7 +85,9 @@ export default function KartuBarang({ barang, varian = 'daftar', terpilih = fals
       {pilih ? (
         <span className="kb-kotak" aria-hidden="true">
           <img className="kb-kotak-garis" src="/assets/barang/kotak-kosong.svg" alt="" />
-          {terpilih ? <img className="kb-kotak-centang" src="/assets/barang/kotak-centang.svg" alt="" /> : null}
+          <svg className="kb-kotak-centang" viewBox="0 0 37 28" focusable="false">
+            <path d="M1 14L5.375 9.66667L14.125 18.3333L31.625 1L36 5.33333L14.125 27L1 14Z" pathLength="1" />
+          </svg>
         </span>
       ) : null}
       <span className="kb-dalam">

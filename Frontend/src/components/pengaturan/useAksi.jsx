@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import DialogAksi from './DialogAksi.jsx'
 import { pindah } from '../../lib/router.jsx'
 import { umumkan } from '../../lib/useStatus.js'
-import { akunAktif, akunButuhSandi, keluar } from '../../services/auth.js'
+import { akunAktif, akunButuhSandi, keluarKeLanding } from '../../services/auth.js'
 import { hapusSemuaTransaksi } from '../../services/dataWarung.js'
 
 const AKSI = {
@@ -22,10 +22,7 @@ const AKSI = {
   },
   keluar: {
     isi: 'Kamu akan keluar dari akun. Data warungmu tetap tersimpan.',
-    jalankan: () => {
-      keluar()
-      pindah('/')
-    },
+    jalankan: () => keluarKeLanding(pindah),
   },
 }
 

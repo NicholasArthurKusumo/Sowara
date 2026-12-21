@@ -23,7 +23,7 @@ export default function PencarianBarang({ kueri, onKueri, kategori, onKategori }
         </button>
       </div>
       {buka ? (
-        <div id="bf-filter">
+        <div id="bf-filter" className="bf-filter">
           <FilterKategori nilai={kategori} onUbah={onKategori} />
         </div>
       ) : null}

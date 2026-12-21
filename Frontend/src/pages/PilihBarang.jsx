@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import BackButton from '../components/ui/BackButton.jsx'
 import Dialog from '../components/ui/Dialog.jsx'
 import Tombol from '../components/ui/Tombol.jsx'
@@ -9,6 +9,8 @@ import PencarianBarang from '../components/barang/PencarianBarang.jsx'
 import { sembunyikan } from '../lib/barangSembunyi.js'
 import { alihPilihan, pilihSemua } from '../lib/pilihSemua.js'
 import { pindah } from '../lib/router.jsx'
+import { bolehGerak } from '../lib/gerak.js'
+import { jadwalHapus, selisihPosisi } from '../lib/animasiBarang.js'
 import { saringBarang } from '../lib/saringBarang.js'
 import { alasanHapusBarang, alasanPilihSemua, keadaanGrid, pesanDihapus } from '../lib/keadaanBarang.js'
 import { useDaftarBarang } from '../lib/useDaftarBarang.js'
@@ -21,12 +23,26 @@ function awalPilihan() {
   return Number.isInteger(id) && id > 0 ? [id] : []
 }
 
+function catatPosisi(akar, kecuali = []) {
+  const hasil = {}
+  akar?.querySelectorAll('.bf-grid > li[data-id]').forEach((li) => {
+    const id = li.getAttribute('data-id')
+    if (kecuali.includes(Number(id))) return
+    const r = li.getBoundingClientRect()
+    hasil[id] = { x: r.left, y: r.top }
+  })
+  return hasil
+}
+
 export default function PilihBarang() {
   const { muat, daftar, warung } = useDaftarBarang()
   const [kueri, setKueri] = useState('')
   const [kategori, setKategori] = useState(null)
   const [terpilih, setTerpilih] = useState(awalPilihan)
   const [konfirmasi, setKonfirmasi] = useState(false)
+  const [keluar, setKeluar] = useState([])
+  const posisi = useRef(null)
+  const hidup = useRef(true)
   const akar = useRef(null)
 
   const tampil = useMemo(() => saringBarang(daftar, { kueri, kategori }), [daftar, kueri, kategori])
@@ -38,12 +54,48 @@ export default function PilihBarang() {
   const alasanHapus = alasanHapusBarang(aktif.length)
   const alasanSemua = alasanPilihSemua(tampil.length)
 
+  useEffect(() => {
+    hidup.current = true
+    return () => {
+      hidup.current = false
+    }
+  }, [])
+
+  useLayoutEffect(() => {
+    const awal = posisi.current
+    if (!awal || !akar.current) return
+    posisi.current = null
+    const akhir = catatPosisi(akar.current)
+    selisihPosisi(awal, akhir).forEach(({ id, dx, dy }) => {
+      akar.current
+        .querySelector(`.bf-grid > li[data-id="${id}"]`)
+        ?.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: jadwalHapus(true).tata, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' })
+    })
+  }, [tampil])
+
   function hapus() {
-    sembunyikan(warung, aktif)
-    umumkan(pesanDihapus(daftar.filter((b) => aktif.includes(b.id)).map((b) => b.nama)))
+    const ids = aktif
+    umumkan(pesanDihapus(daftar.filter((b) => ids.includes(b.id)).map((b) => b.nama)))
     setKonfirmasi(false)
-    setTerpilih([])
-    pindah('/barang')
+    const jadwal = jadwalHapus(bolehGerak())
+    const selesai = () => {
+      sembunyikan(warung, ids)
+      setTerpilih([])
+      setKeluar([])
+    }
+    if (!jadwal.animasi) {
+      selesai()
+      pindah('/barang')
+      return
+    }
+    setKeluar(ids)
+    setTimeout(() => {
+      posisi.current = catatPosisi(akar.current, ids)
+      selesai()
+      setTimeout(() => {
+        if (hidup.current) pindah('/barang')
+      }, jadwal.tata)
+    }, jadwal.keluar)
   }
 
   return (
@@ -65,7 +117,7 @@ export default function PilihBarang() {
           >
             <ul className="bf-grid" aria-label="Pilih barang">
               {tampil.map((b) => (
-                <li key={b.id}>
+                <li key={b.id} data-id={b.id} data-keluar={keluar.includes(b.id) ? '' : undefined}>
                   <KartuBarang
                     barang={b}
                     varian="pilih"
@@ -81,7 +133,7 @@ export default function PilihBarang() {
           <AlasanKunci id="alasan-hapus" teks={alasanHapus} />
           <button
             type="button"
-            className="bf-pil"
+            className="bf-pil bf-pil-hapus"
             style={{ '--i': 0 }}
             aria-disabled={alasanHapus ? 'true' : undefined}
             aria-describedby={alasanHapus ? 'alasan-hapus' : undefined}
@@ -107,6 +159,7 @@ export default function PilihBarang() {
       </div>
       {konfirmasi ? (
         <Dialog
+          kelas="dialog-hapus"
           terbuka
           onTutup={() => setKonfirmasi(false)}
           judul={`Hapus ${aktif.length} barang dari daftar?`}
@@ -115,7 +168,7 @@ export default function PilihBarang() {
               <Tombol varian="teks" onClick={() => setKonfirmasi(false)}>
                 Batal
               </Tombol>
-              <Tombol varian="primer" data-fokus onClick={hapus}>
+              <Tombol varian="primer" className="hapus-pink" data-fokus onClick={hapus}>
                 Hapus
               </Tombol>
             </div>
