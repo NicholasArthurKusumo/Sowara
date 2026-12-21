@@ -1,0 +1,169 @@
+import { useState } from 'react'
+import { GalatForm, IsiTombol } from '../ui/Status.jsx'
+import { Isian } from '../akun/DetailTambah.jsx'
+import { FotoMerek } from './Foto.jsx'
+import { stokTanpaMerek } from '../../lib/barangApi.js'
+import { bulat3, formatAngka, formatRupiah, uraiAngka } from '../../lib/format.js'
+
+function periksa(nilai) {
+  if (String(nilai).trim() === '') return 'Wajib diisi.'
+  const angka = uraiAngka(nilai)
+  return Number.isNaN(angka) ? 'Isi angka 0 atau lebih, misalnya 2,5.' : null
+}
+
+const teks = (n) => (n == null ? '' : String(n).replace('.', ','))
+
+export function barisMerek(barang, sembunyi) {
+  const tutup = new Set(sembunyi)
+  const baris = barang.stokMerek.filter((r) => !tutup.has(r.merekId))
+  const sisa = stokTanpaMerek(barang)
+  return sisa > 0 && !tutup.has('tanpa-merek')
+    ? [...baris, { merekId: 'tanpa-merek', nama: 'Tanpa Merek', stok: sisa, tetap: true }]
+    : baris
+}
+
+export function susunPerubahan(baris, draf) {
+  return baris
+    .filter((r) => !r.tetap && draf[r.merekId] !== undefined && bulat3(uraiAngka(draf[r.merekId])) !== bulat3(r.stok))
+    .map((r) => ({ merek_id: r.merekId, stok: bulat3(uraiAngka(draf[r.merekId])) }))
+}
+
+function Gambar({ merek }) {
+  if (merek.tetap) return <img className="dt-ikon-tanpa" src="/assets/akun/tanpa-merek.svg" alt="" width="50" height="50" />
+  return <FotoMerek merek={merek} kelas="dt-merek-foto" />
+}
+
+function Baris({ barang, merek, online, terkunci, onMulai, onSelesai, onSimpan }) {
+  const [mengubah, setMengubah] = useState(false)
+  const [stok, setStok] = useState('')
+  const [hapus, setHapus] = useState(false)
+  const [galat, setGalat] = useState(null)
+  const [galatServer, setGalatServer] = useState('')
+  const [sibuk, setSibuk] = useState(false)
+
+  function mulai() {
+    setStok(teks(merek.stok))
+    setHapus(false)
+    setGalat(null)
+    setGalatServer('')
+    setMengubah(true)
+    onMulai()
+  }
+
+  function tutup() {
+    setMengubah(false)
+    setHapus(false)
+    setGalat(null)
+    setGalatServer('')
+    onSelesai()
+  }
+
+  async function simpan() {
+    if (sibuk) return
+    const pesan = merek.tetap ? null : periksa(stok)
+    setGalat(pesan)
+    if (pesan) return
+    setSibuk(true)
+    setGalatServer('')
+    try {
+      await onSimpan({ perubahan: susunPerubahan([merek], { [merek.merekId]: stok }), hapus: hapus ? [merek.merekId] : [] })
+      tutup()
+    } catch (e) {
+      setGalatServer(e.message || 'Stok merek belum tersimpan. Cek koneksi, lalu tekan Simpan lagi.')
+    } finally {
+      setSibuk(false)
+    }
+  }
+
+  const hargaJual = formatRupiah(barang.harga)
+  const hargaBeli = barang.hargaBeli === null ? 'Belum diisi' : formatRupiah(barang.hargaBeli)
+
+  return (
+    <li className="dt-merek" data-aktif={mengubah ? '' : undefined} data-hapus={hapus ? '' : undefined}>
+      <div className="dt-merek-dalam">
+        <div className="dt-merek-gambar">
+          <Gambar merek={merek} />
+        </div>
+        <div className="dt-merek-isi">
+          <div className="dt-merek-kepala">
+            <p className="dt-merek-nama">{merek.nama}</p>
+            {mengubah ? (
+              <div className="dt-merek-aksi">
+                {merek.tetap ? null : (
+                  <button type="button" className="dt-tombol-kecil dt-tombol-pink" onClick={() => setHapus((x) => !x)} disabled={sibuk} aria-pressed={hapus}>
+                    {hapus ? 'Urungkan' : 'Hapus'}
+                  </button>
+                )}
+                <button type="button" className="dt-tombol-kecil dt-tombol-pink" onClick={tutup} disabled={sibuk}>
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="dt-tombol-kecil dt-tombol-gelap"
+                  onClick={simpan}
+                  disabled={sibuk || !online}
+                  aria-busy={sibuk || undefined}
+                  title={online ? undefined : 'Butuh internet untuk menyimpan.'}
+                >
+                  <IsiTombol sibuk={sibuk}>Simpan</IsiTombol>
+                </button>
+              </div>
+            ) : (
+              <button type="button" className="dt-tombol-kecil" onClick={mulai} disabled={terkunci} aria-label={`Kelola ${merek.nama}`}>
+                Kelola
+              </button>
+            )}
+          </div>
+          {galatServer ? <GalatForm pesan={galatServer} /> : null}
+          <div className="dt-isian-kisi">
+            <Isian label="Harga Beli *" value={hargaBeli} readOnly tabIndex={-1} />
+            <Isian label="Harga Jual *" value={hargaJual} readOnly tabIndex={-1} />
+            {mengubah && !merek.tetap ? (
+              <Isian label="Stok Saat ini *" inputMode="decimal" value={stok} galat={galat} onChange={(e) => setStok(e.target.value)} />
+            ) : (
+              <Isian label="Stok Saat ini *" value={`${formatAngka(merek.stok)} ${barang.satuan}`} readOnly tabIndex={-1} />
+            )}
+            {mengubah ? <Isian label="Satuan Stok Utama" value={barang.satuan} readOnly tabIndex={-1} /> : null}
+          </div>
+          {hapus ? <p className="dt-merek-catatan">Akan dihapus dari daftar saat kamu menekan Simpan.</p> : null}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export default function DaftarMerek({ barang, sembunyi, online, onSimpan, onUbahHarga }) {
+  const [aktif, setAktif] = useState(0)
+  const baris = barisMerek(barang, sembunyi)
+  return (
+    <section className="dt-panel" aria-labelledby="judul-merek">
+      <div className="dt-panel-kepala">
+        <img src="/assets/akun/keranjang-panel.svg" alt="" width="37" height="33" />
+        <h2 id="judul-merek">Daftar Merek {barang.nama}</h2>
+        {onUbahHarga ? (
+          <button type="button" className="dt-tombol-kecil dt-ubah-harga" onClick={onUbahHarga}>
+            Ubah harga
+          </button>
+        ) : null}
+      </div>
+      {baris.length === 0 ? (
+        <p className="dt-kosong">Belum ada stok per merek. Catat barang masuk atau tambahkan merek lewat Tambah Barang.</p>
+      ) : (
+        <ul className="dt-daftar">
+          {baris.map((r) => (
+            <Baris
+              key={r.merekId}
+              barang={barang}
+              merek={r}
+              online={online}
+              terkunci={false}
+              onMulai={() => setAktif((n) => n + 1)}
+              onSelesai={() => setAktif((n) => Math.max(0, n - 1))}
+              onSimpan={onSimpan}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

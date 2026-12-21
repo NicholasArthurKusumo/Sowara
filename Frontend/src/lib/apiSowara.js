@@ -56,3 +56,6 @@ export const transaksiHarian = (tanggal, sinyal) => minta(`/transaksi-harian?tan
 export const hapusDataTransaksi = async () => (await minta('/data-transaksi', { method: 'DELETE' })).data
 
 export const prediksi = (sinyal) => minta('/prediksi', { sinyal })
+
+export const riwayatBarang = async (id, rentang, sinyal) =>
+  (await minta(`/barang/${id}/riwayat?rentang=${rentang}`, { sinyal })).data

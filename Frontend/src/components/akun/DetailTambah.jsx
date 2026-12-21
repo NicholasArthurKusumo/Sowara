@@ -16,7 +16,7 @@ function teks(nilai) {
 
 const BATAS_PERBESAR = 2.5
 
-function FotoKepala({ item }) {
+export function FotoKepala({ item }) {
   const kotak = useRef(null)
   const asli = useRef(null)
   const [cukup, setCukup] = useState(true)
@@ -70,7 +70,7 @@ function periksaAngka(nilai) {
   return Number.isNaN(uraiAngka(nilai)) ? 'Isi angka 0 atau lebih, misalnya 2,5.' : null
 }
 
-function Isian({ label, galat, ...sisa }) {
+export function Isian({ label, galat, ...sisa }) {
   const id = useId()
   return (
     <div className="dt-isian">
